@@ -45,21 +45,21 @@ namespace Production_planning
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle43 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle44 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle45 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle46 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle47 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle48 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle49 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle50 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle51 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle52 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle53 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle54 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle55 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle56 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle13 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle14 = new System.Windows.Forms.DataGridViewCellStyle();
             this.materialTabControl1 = new MaterialSkin.Controls.MaterialTabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
@@ -147,8 +147,10 @@ namespace Production_planning
             this.ColumnHeader3 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.ColumnHeader4 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.ColumnHeader5 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.columnHeader7 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.materialLabel3 = new MaterialSkin.Controls.MaterialLabel();
             this.tableLayoutPanel11 = new System.Windows.Forms.TableLayoutPanel();
+            this.materialLabel6 = new MaterialSkin.Controls.MaterialLabel();
             this.tableLayoutPanel12 = new System.Windows.Forms.TableLayoutPanel();
             this.buttonTemplateDelete = new MaterialSkin.Controls.MaterialButton();
             this.buttonTemplateEdit = new MaterialSkin.Controls.MaterialButton();
@@ -159,6 +161,7 @@ namespace Production_planning
             this.columnHeader23 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader24 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.tableLayoutPanel13 = new System.Windows.Forms.TableLayoutPanel();
+            this.materialLabel7 = new MaterialSkin.Controls.MaterialLabel();
             this.tableLayoutPanel14 = new System.Windows.Forms.TableLayoutPanel();
             this.buttonBrigadeDelete = new MaterialSkin.Controls.MaterialButton();
             this.buttonBrigadeEdit = new MaterialSkin.Controls.MaterialButton();
@@ -179,6 +182,15 @@ namespace Production_planning
             this.materialSwitchAbsencesTypeShowAll = new MaterialSkin.Controls.MaterialSwitch();
             this.dataGridViewAbsences = new Production_planning.Form1.DoubleBufferedDataGridView();
             this.tabPagePositions = new System.Windows.Forms.TabPage();
+            this.tableLayoutPanel27 = new System.Windows.Forms.TableLayoutPanel();
+            this.tableLayoutPanel28 = new System.Windows.Forms.TableLayoutPanel();
+            this.tableLayoutPanel29 = new System.Windows.Forms.TableLayoutPanel();
+            this.materialButtonPositionAdd = new MaterialSkin.Controls.MaterialButton();
+            this.materialButtonPositionEdit = new MaterialSkin.Controls.MaterialButton();
+            this.materialButtonPositionDeactivate = new MaterialSkin.Controls.MaterialButton();
+            this.materialButtonPositionDelete = new MaterialSkin.Controls.MaterialButton();
+            this.materialSwitchPositionShowAll = new MaterialSkin.Controls.MaterialSwitch();
+            this.dataGridViewPositions = new Production_planning.Form1.DoubleBufferedDataGridView();
             this.materialTabSelector1 = new MaterialSkin.Controls.MaterialTabSelector();
             this.tabPage7 = new System.Windows.Forms.TabPage();
             this.imageList = new System.Windows.Forms.ImageList(this.components);
@@ -191,15 +203,7 @@ namespace Production_planning
             this.materialCheckbox7 = new MaterialSkin.Controls.MaterialCheckbox();
             this.materialCheckbox8 = new MaterialSkin.Controls.MaterialCheckbox();
             this.materialCheckbox9 = new MaterialSkin.Controls.MaterialCheckbox();
-            this.tableLayoutPanel27 = new System.Windows.Forms.TableLayoutPanel();
-            this.tableLayoutPanel28 = new System.Windows.Forms.TableLayoutPanel();
-            this.tableLayoutPanel29 = new System.Windows.Forms.TableLayoutPanel();
-            this.materialButtonPositionAdd = new MaterialSkin.Controls.MaterialButton();
-            this.materialButtonPositionEdit = new MaterialSkin.Controls.MaterialButton();
-            this.materialButtonPositionDeactivate = new MaterialSkin.Controls.MaterialButton();
-            this.materialButtonPositionDelete = new MaterialSkin.Controls.MaterialButton();
-            this.materialSwitchPositionShowAll = new MaterialSkin.Controls.MaterialSwitch();
-            this.dataGridViewPositions = new Production_planning.Form1.DoubleBufferedDataGridView();
+            this.columnHeader8 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.materialTabControl1.SuspendLayout();
             this.tabPage1.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
@@ -299,30 +303,30 @@ namespace Production_planning
             // 
             this.dataGridPlanning.AllowUserToAddRows = false;
             this.dataGridPlanning.AllowUserToDeleteRows = false;
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.dataGridPlanning.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle43.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.dataGridPlanning.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle43;
             this.dataGridPlanning.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
             this.dataGridPlanning.BackgroundColor = System.Drawing.SystemColors.Control;
             this.dataGridPlanning.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle2.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle2.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dataGridPlanning.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle44.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle44.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle44.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle44.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle44.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle44.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle44.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridPlanning.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle44;
             this.dataGridPlanning.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.dataGridPlanning.ColumnHeadersVisible = false;
             this.dataGridPlanning.Cursor = System.Windows.Forms.Cursors.Hand;
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.TopLeft;
-            dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Window;
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle3.ForeColor = System.Drawing.SystemColors.ControlText;
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dataGridPlanning.DefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle45.Alignment = System.Windows.Forms.DataGridViewContentAlignment.TopLeft;
+            dataGridViewCellStyle45.BackColor = System.Drawing.SystemColors.Window;
+            dataGridViewCellStyle45.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle45.ForeColor = System.Drawing.SystemColors.ControlText;
+            dataGridViewCellStyle45.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle45.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle45.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dataGridPlanning.DefaultCellStyle = dataGridViewCellStyle45;
             this.dataGridPlanning.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dataGridPlanning.Location = new System.Drawing.Point(3, 63);
             this.dataGridPlanning.MultiSelect = false;
@@ -588,14 +592,14 @@ namespace Production_planning
             this.dataGridViewPlan.AllowUserToDeleteRows = false;
             this.dataGridViewPlan.BackgroundColor = System.Drawing.SystemColors.Control;
             this.dataGridViewPlan.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle4.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle4.Font = new System.Drawing.Font("Arial Narrow", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle4.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dataGridViewPlan.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle46.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle46.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle46.Font = new System.Drawing.Font("Arial Narrow", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle46.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle46.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle46.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle46.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridViewPlan.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle46;
             this.dataGridViewPlan.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridViewPlan.Cursor = System.Windows.Forms.Cursors.Hand;
             this.dataGridViewPlan.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -804,42 +808,42 @@ namespace Production_planning
             this.gridViewAbsence.AllowUserToDeleteRows = false;
             this.gridViewAbsence.AllowUserToResizeColumns = false;
             this.gridViewAbsence.AllowUserToResizeRows = false;
-            dataGridViewCellStyle5.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.gridViewAbsence.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle47.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.gridViewAbsence.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle47;
             this.gridViewAbsence.BackgroundColor = System.Drawing.SystemColors.Control;
             this.gridViewAbsence.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle6.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle6.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle6.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridViewAbsence.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle48.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle48.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle48.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle48.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle48.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle48.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle48.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridViewAbsence.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle48;
             this.gridViewAbsence.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.gridViewAbsence.ColumnHeadersVisible = false;
             this.gridViewAbsence.Cursor = System.Windows.Forms.Cursors.Hand;
-            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle7.BackColor = System.Drawing.SystemColors.Window;
-            dataGridViewCellStyle7.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle7.ForeColor = System.Drawing.SystemColors.ControlText;
-            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gridViewAbsence.DefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle49.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle49.BackColor = System.Drawing.SystemColors.Window;
+            dataGridViewCellStyle49.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle49.ForeColor = System.Drawing.SystemColors.ControlText;
+            dataGridViewCellStyle49.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle49.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle49.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridViewAbsence.DefaultCellStyle = dataGridViewCellStyle49;
             this.gridViewAbsence.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gridViewAbsence.Location = new System.Drawing.Point(3, 8);
             this.gridViewAbsence.MultiSelect = false;
             this.gridViewAbsence.Name = "gridViewAbsence";
             this.gridViewAbsence.ReadOnly = true;
-            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle8.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle8.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle8.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridViewAbsence.RowHeadersDefaultCellStyle = dataGridViewCellStyle8;
+            dataGridViewCellStyle50.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle50.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle50.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle50.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle50.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle50.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle50.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridViewAbsence.RowHeadersDefaultCellStyle = dataGridViewCellStyle50;
             this.gridViewAbsence.RowHeadersVisible = false;
             this.gridViewAbsence.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.AutoSizeToAllHeaders;
             this.gridViewAbsence.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
@@ -1745,19 +1749,19 @@ namespace Production_planning
             // tableLayoutPanel8
             // 
             this.tableLayoutPanel8.ColumnCount = 3;
-            this.tableLayoutPanel8.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel8.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel8.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel8.Controls.Add(this.tableLayoutPanel9, 0, 0);
-            this.tableLayoutPanel8.Controls.Add(this.tableLayoutPanel11, 0, 1);
-            this.tableLayoutPanel8.Controls.Add(this.tableLayoutPanel13, 2, 0);
+            this.tableLayoutPanel8.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
+            this.tableLayoutPanel8.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel8.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
+            this.tableLayoutPanel8.Controls.Add(this.tableLayoutPanel9, 1, 0);
+            this.tableLayoutPanel8.Controls.Add(this.tableLayoutPanel11, 1, 1);
+            this.tableLayoutPanel8.Controls.Add(this.tableLayoutPanel13, 1, 2);
             this.tableLayoutPanel8.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel8.Location = new System.Drawing.Point(3, 3);
             this.tableLayoutPanel8.Name = "tableLayoutPanel8";
-            this.tableLayoutPanel8.RowCount = 2;
-            this.tableLayoutPanel8.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel8.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel8.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel8.RowCount = 3;
+            this.tableLayoutPanel8.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
+            this.tableLayoutPanel8.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
+            this.tableLayoutPanel8.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
             this.tableLayoutPanel8.Size = new System.Drawing.Size(1220, 514);
             this.tableLayoutPanel8.TabIndex = 0;
             // 
@@ -1770,13 +1774,13 @@ namespace Production_planning
             this.tableLayoutPanel9.Controls.Add(this.listViewShiftsDef, 0, 1);
             this.tableLayoutPanel9.Controls.Add(this.materialLabel3, 0, 0);
             this.tableLayoutPanel9.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel9.Location = new System.Drawing.Point(3, 3);
+            this.tableLayoutPanel9.Location = new System.Drawing.Point(8, 3);
             this.tableLayoutPanel9.Name = "tableLayoutPanel9";
             this.tableLayoutPanel9.RowCount = 3;
             this.tableLayoutPanel9.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutPanel9.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel9.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel9.Size = new System.Drawing.Size(594, 251);
+            this.tableLayoutPanel9.Size = new System.Drawing.Size(1204, 165);
             this.tableLayoutPanel9.TabIndex = 0;
             // 
             // tableLayoutPanel10
@@ -1787,7 +1791,7 @@ namespace Production_planning
             this.tableLayoutPanel10.Controls.Add(this.buttonShiftAdd, 0, 0);
             this.tableLayoutPanel10.Controls.Add(this.buttonShiftDelete, 0, 2);
             this.tableLayoutPanel10.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel10.Location = new System.Drawing.Point(547, 23);
+            this.tableLayoutPanel10.Location = new System.Drawing.Point(1157, 23);
             this.tableLayoutPanel10.Name = "tableLayoutPanel10";
             this.tableLayoutPanel10.RowCount = 5;
             this.tableLayoutPanel10.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
@@ -1795,7 +1799,7 @@ namespace Production_planning
             this.tableLayoutPanel10.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
             this.tableLayoutPanel10.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
             this.tableLayoutPanel10.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel10.Size = new System.Drawing.Size(44, 205);
+            this.tableLayoutPanel10.Size = new System.Drawing.Size(44, 119);
             this.tableLayoutPanel10.TabIndex = 0;
             // 
             // buttonShiftEdit
@@ -1874,7 +1878,8 @@ namespace Production_planning
             this.ColumnHeader2,
             this.ColumnHeader3,
             this.ColumnHeader4,
-            this.ColumnHeader5});
+            this.ColumnHeader5,
+            this.columnHeader7});
             this.listViewShiftsDef.Depth = 0;
             this.listViewShiftsDef.Dock = System.Windows.Forms.DockStyle.Fill;
             this.listViewShiftsDef.FullRowSelect = true;
@@ -1887,7 +1892,7 @@ namespace Production_planning
             this.listViewShiftsDef.MultiSelect = false;
             this.listViewShiftsDef.Name = "listViewShiftsDef";
             this.listViewShiftsDef.OwnerDraw = true;
-            this.listViewShiftsDef.Size = new System.Drawing.Size(538, 205);
+            this.listViewShiftsDef.Size = new System.Drawing.Size(1148, 119);
             this.listViewShiftsDef.TabIndex = 1;
             this.listViewShiftsDef.UseCompatibleStateImageBehavior = false;
             this.listViewShiftsDef.View = System.Windows.Forms.View.Details;
@@ -1897,26 +1902,37 @@ namespace Production_planning
             // ColumnHeader1
             // 
             this.ColumnHeader1.Text = "№";
-            this.ColumnHeader1.Width = 25;
+            this.ColumnHeader1.Width = 30;
             // 
             // ColumnHeader2
             // 
             this.ColumnHeader2.Text = "Смена";
+            this.ColumnHeader2.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.ColumnHeader2.Width = 70;
             // 
             // ColumnHeader3
             // 
             this.ColumnHeader3.Text = "Название";
-            this.ColumnHeader3.Width = 160;
+            this.ColumnHeader3.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.ColumnHeader3.Width = 300;
             // 
             // ColumnHeader4
             // 
             this.ColumnHeader4.Text = "Начало";
-            this.ColumnHeader4.Width = 120;
+            this.ColumnHeader4.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.ColumnHeader4.Width = 200;
             // 
             // ColumnHeader5
             // 
             this.ColumnHeader5.Text = "Завершение";
-            this.ColumnHeader5.Width = 120;
+            this.ColumnHeader5.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.ColumnHeader5.Width = 200;
+            // 
+            // columnHeader7
+            // 
+            this.columnHeader7.Text = "Описание";
+            this.columnHeader7.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.columnHeader7.Width = 300;
             // 
             // materialLabel3
             // 
@@ -1927,7 +1943,7 @@ namespace Production_planning
             this.materialLabel3.Location = new System.Drawing.Point(3, 0);
             this.materialLabel3.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialLabel3.Name = "materialLabel3";
-            this.materialLabel3.Size = new System.Drawing.Size(538, 20);
+            this.materialLabel3.Size = new System.Drawing.Size(1148, 20);
             this.materialLabel3.TabIndex = 2;
             this.materialLabel3.Text = "Список смен";
             // 
@@ -1936,17 +1952,31 @@ namespace Production_planning
             this.tableLayoutPanel11.ColumnCount = 2;
             this.tableLayoutPanel11.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel11.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 50F));
+            this.tableLayoutPanel11.Controls.Add(this.materialLabel6, 0, 0);
             this.tableLayoutPanel11.Controls.Add(this.tableLayoutPanel12, 1, 1);
             this.tableLayoutPanel11.Controls.Add(this.listViewShiftCycle, 0, 1);
             this.tableLayoutPanel11.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel11.Location = new System.Drawing.Point(3, 260);
+            this.tableLayoutPanel11.Location = new System.Drawing.Point(8, 174);
             this.tableLayoutPanel11.Name = "tableLayoutPanel11";
             this.tableLayoutPanel11.RowCount = 3;
             this.tableLayoutPanel11.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutPanel11.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel11.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel11.Size = new System.Drawing.Size(594, 251);
+            this.tableLayoutPanel11.Size = new System.Drawing.Size(1204, 165);
             this.tableLayoutPanel11.TabIndex = 1;
+            // 
+            // materialLabel6
+            // 
+            this.materialLabel6.AutoSize = true;
+            this.materialLabel6.Depth = 0;
+            this.materialLabel6.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialLabel6.Font = new System.Drawing.Font("Roboto", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.materialLabel6.Location = new System.Drawing.Point(3, 0);
+            this.materialLabel6.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialLabel6.Name = "materialLabel6";
+            this.materialLabel6.Size = new System.Drawing.Size(1148, 20);
+            this.materialLabel6.TabIndex = 3;
+            this.materialLabel6.Text = "Шаблоны";
             // 
             // tableLayoutPanel12
             // 
@@ -1956,7 +1986,7 @@ namespace Production_planning
             this.tableLayoutPanel12.Controls.Add(this.buttonTemplateEdit, 0, 1);
             this.tableLayoutPanel12.Controls.Add(this.buttonTemplateAdd, 0, 0);
             this.tableLayoutPanel12.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel12.Location = new System.Drawing.Point(547, 23);
+            this.tableLayoutPanel12.Location = new System.Drawing.Point(1157, 23);
             this.tableLayoutPanel12.Name = "tableLayoutPanel12";
             this.tableLayoutPanel12.RowCount = 5;
             this.tableLayoutPanel12.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
@@ -1964,7 +1994,7 @@ namespace Production_planning
             this.tableLayoutPanel12.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
             this.tableLayoutPanel12.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
             this.tableLayoutPanel12.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel12.Size = new System.Drawing.Size(44, 205);
+            this.tableLayoutPanel12.Size = new System.Drawing.Size(44, 119);
             this.tableLayoutPanel12.TabIndex = 0;
             // 
             // buttonTemplateDelete
@@ -2055,7 +2085,7 @@ namespace Production_planning
             this.listViewShiftCycle.MultiSelect = false;
             this.listViewShiftCycle.Name = "listViewShiftCycle";
             this.listViewShiftCycle.OwnerDraw = true;
-            this.listViewShiftCycle.Size = new System.Drawing.Size(538, 205);
+            this.listViewShiftCycle.Size = new System.Drawing.Size(1148, 119);
             this.listViewShiftCycle.TabIndex = 1;
             this.listViewShiftCycle.UseCompatibleStateImageBehavior = false;
             this.listViewShiftCycle.View = System.Windows.Forms.View.Details;
@@ -2070,16 +2100,19 @@ namespace Production_planning
             // columnHeader22
             // 
             this.columnHeader22.Text = "Название";
-            this.columnHeader22.Width = 200;
+            this.columnHeader22.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.columnHeader22.Width = 370;
             // 
             // columnHeader23
             // 
-            this.columnHeader23.Text = "Длина";
-            this.columnHeader23.Width = 80;
+            this.columnHeader23.Text = "Продолжительность";
+            this.columnHeader23.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.columnHeader23.Width = 180;
             // 
             // columnHeader24
             // 
             this.columnHeader24.Text = "Шаблон";
+            this.columnHeader24.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
             this.columnHeader24.Width = 400;
             // 
             // tableLayoutPanel13
@@ -2087,17 +2120,31 @@ namespace Production_planning
             this.tableLayoutPanel13.ColumnCount = 2;
             this.tableLayoutPanel13.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel13.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 50F));
+            this.tableLayoutPanel13.Controls.Add(this.materialLabel7, 0, 0);
             this.tableLayoutPanel13.Controls.Add(this.tableLayoutPanel14, 1, 1);
             this.tableLayoutPanel13.Controls.Add(this.listViewShiftTemplate, 0, 1);
             this.tableLayoutPanel13.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel13.Location = new System.Drawing.Point(623, 3);
+            this.tableLayoutPanel13.Location = new System.Drawing.Point(8, 345);
             this.tableLayoutPanel13.Name = "tableLayoutPanel13";
             this.tableLayoutPanel13.RowCount = 3;
             this.tableLayoutPanel13.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutPanel13.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel13.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel13.Size = new System.Drawing.Size(594, 251);
+            this.tableLayoutPanel13.Size = new System.Drawing.Size(1204, 166);
             this.tableLayoutPanel13.TabIndex = 2;
+            // 
+            // materialLabel7
+            // 
+            this.materialLabel7.AutoSize = true;
+            this.materialLabel7.Depth = 0;
+            this.materialLabel7.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialLabel7.Font = new System.Drawing.Font("Roboto", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.materialLabel7.Location = new System.Drawing.Point(3, 0);
+            this.materialLabel7.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialLabel7.Name = "materialLabel7";
+            this.materialLabel7.Size = new System.Drawing.Size(1148, 20);
+            this.materialLabel7.TabIndex = 3;
+            this.materialLabel7.Text = "Список смен";
             // 
             // tableLayoutPanel14
             // 
@@ -2107,7 +2154,7 @@ namespace Production_planning
             this.tableLayoutPanel14.Controls.Add(this.buttonBrigadeEdit, 0, 1);
             this.tableLayoutPanel14.Controls.Add(this.buttonBrigadeAdd, 0, 0);
             this.tableLayoutPanel14.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel14.Location = new System.Drawing.Point(547, 23);
+            this.tableLayoutPanel14.Location = new System.Drawing.Point(1157, 23);
             this.tableLayoutPanel14.Name = "tableLayoutPanel14";
             this.tableLayoutPanel14.RowCount = 5;
             this.tableLayoutPanel14.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
@@ -2115,7 +2162,7 @@ namespace Production_planning
             this.tableLayoutPanel14.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
             this.tableLayoutPanel14.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
             this.tableLayoutPanel14.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel14.Size = new System.Drawing.Size(44, 205);
+            this.tableLayoutPanel14.Size = new System.Drawing.Size(44, 120);
             this.tableLayoutPanel14.TabIndex = 0;
             // 
             // buttonBrigadeDelete
@@ -2193,7 +2240,8 @@ namespace Production_planning
             this.columnHeader31,
             this.columnHeader32,
             this.columnHeader33,
-            this.columnHeader34});
+            this.columnHeader34,
+            this.columnHeader8});
             this.listViewShiftTemplate.Depth = 0;
             this.listViewShiftTemplate.Dock = System.Windows.Forms.DockStyle.Fill;
             this.listViewShiftTemplate.FullRowSelect = true;
@@ -2206,7 +2254,7 @@ namespace Production_planning
             this.listViewShiftTemplate.MultiSelect = false;
             this.listViewShiftTemplate.Name = "listViewShiftTemplate";
             this.listViewShiftTemplate.OwnerDraw = true;
-            this.listViewShiftTemplate.Size = new System.Drawing.Size(538, 205);
+            this.listViewShiftTemplate.Size = new System.Drawing.Size(1148, 120);
             this.listViewShiftTemplate.TabIndex = 1;
             this.listViewShiftTemplate.UseCompatibleStateImageBehavior = false;
             this.listViewShiftTemplate.View = System.Windows.Forms.View.Details;
@@ -2221,17 +2269,20 @@ namespace Production_planning
             // columnHeader32
             // 
             this.columnHeader32.Text = "Название";
-            this.columnHeader32.Width = 196;
+            this.columnHeader32.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.columnHeader32.Width = 370;
             // 
             // columnHeader33
             // 
             this.columnHeader33.Text = "Шаблон";
-            this.columnHeader33.Width = 200;
+            this.columnHeader33.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.columnHeader33.Width = 300;
             // 
             // columnHeader34
             // 
             this.columnHeader34.Text = "Начальная дата";
-            this.columnHeader34.Width = 120;
+            this.columnHeader34.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.columnHeader34.Width = 200;
             // 
             // tabPageAbsenceType
             // 
@@ -2408,38 +2459,38 @@ namespace Production_planning
             this.dataGridViewAbsences.AllowUserToAddRows = false;
             this.dataGridViewAbsences.AllowUserToDeleteRows = false;
             this.dataGridViewAbsences.BackgroundColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle9.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle9.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle9.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dataGridViewAbsences.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle9;
+            dataGridViewCellStyle51.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle51.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle51.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle51.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle51.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle51.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle51.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridViewAbsences.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle51;
             this.dataGridViewAbsences.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridViewAbsences.ColumnHeadersVisible = false;
             this.dataGridViewAbsences.Cursor = System.Windows.Forms.Cursors.Hand;
-            dataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle10.BackColor = System.Drawing.SystemColors.Window;
-            dataGridViewCellStyle10.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle10.ForeColor = System.Drawing.SystemColors.ControlText;
-            dataGridViewCellStyle10.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle10.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle10.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dataGridViewAbsences.DefaultCellStyle = dataGridViewCellStyle10;
+            dataGridViewCellStyle52.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle52.BackColor = System.Drawing.SystemColors.Window;
+            dataGridViewCellStyle52.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle52.ForeColor = System.Drawing.SystemColors.ControlText;
+            dataGridViewCellStyle52.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle52.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle52.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dataGridViewAbsences.DefaultCellStyle = dataGridViewCellStyle52;
             this.dataGridViewAbsences.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dataGridViewAbsences.Location = new System.Drawing.Point(3, 58);
             this.dataGridViewAbsences.MultiSelect = false;
             this.dataGridViewAbsences.Name = "dataGridViewAbsences";
             this.dataGridViewAbsences.ReadOnly = true;
-            dataGridViewCellStyle11.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle11.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle11.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle11.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle11.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle11.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle11.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dataGridViewAbsences.RowHeadersDefaultCellStyle = dataGridViewCellStyle11;
+            dataGridViewCellStyle53.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle53.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle53.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle53.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle53.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle53.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle53.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridViewAbsences.RowHeadersDefaultCellStyle = dataGridViewCellStyle53;
             this.dataGridViewAbsences.RowHeadersVisible = false;
             this.dataGridViewAbsences.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dataGridViewAbsences.Size = new System.Drawing.Size(1198, 447);
@@ -2460,6 +2511,202 @@ namespace Production_planning
             this.tabPagePositions.TabIndex = 2;
             this.tabPagePositions.Text = "Должности";
             this.tabPagePositions.UseVisualStyleBackColor = true;
+            // 
+            // tableLayoutPanel27
+            // 
+            this.tableLayoutPanel27.AutoScroll = true;
+            this.tableLayoutPanel27.ColumnCount = 3;
+            this.tableLayoutPanel27.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
+            this.tableLayoutPanel27.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel27.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
+            this.tableLayoutPanel27.Controls.Add(this.tableLayoutPanel28, 1, 3);
+            this.tableLayoutPanel27.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableLayoutPanel27.Location = new System.Drawing.Point(3, 3);
+            this.tableLayoutPanel27.Name = "tableLayoutPanel27";
+            this.tableLayoutPanel27.RowCount = 4;
+            this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel27.Size = new System.Drawing.Size(1220, 514);
+            this.tableLayoutPanel27.TabIndex = 5;
+            // 
+            // tableLayoutPanel28
+            // 
+            this.tableLayoutPanel28.ColumnCount = 1;
+            this.tableLayoutPanel28.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel28.Controls.Add(this.tableLayoutPanel29, 0, 0);
+            this.tableLayoutPanel28.Controls.Add(this.dataGridViewPositions, 0, 1);
+            this.tableLayoutPanel28.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableLayoutPanel28.Location = new System.Drawing.Point(8, 3);
+            this.tableLayoutPanel28.Name = "tableLayoutPanel28";
+            this.tableLayoutPanel28.RowCount = 2;
+            this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
+            this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel28.Size = new System.Drawing.Size(1204, 508);
+            this.tableLayoutPanel28.TabIndex = 0;
+            // 
+            // tableLayoutPanel29
+            // 
+            this.tableLayoutPanel29.ColumnCount = 6;
+            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 160F));
+            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 160F));
+            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 160F));
+            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 50F));
+            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 200F));
+            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel29.Controls.Add(this.materialButtonPositionAdd, 0, 0);
+            this.tableLayoutPanel29.Controls.Add(this.materialButtonPositionEdit, 1, 0);
+            this.tableLayoutPanel29.Controls.Add(this.materialButtonPositionDeactivate, 2, 0);
+            this.tableLayoutPanel29.Controls.Add(this.materialButtonPositionDelete, 3, 0);
+            this.tableLayoutPanel29.Controls.Add(this.materialSwitchPositionShowAll, 4, 0);
+            this.tableLayoutPanel29.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableLayoutPanel29.Location = new System.Drawing.Point(3, 3);
+            this.tableLayoutPanel29.Name = "tableLayoutPanel29";
+            this.tableLayoutPanel29.RowCount = 1;
+            this.tableLayoutPanel29.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel29.Size = new System.Drawing.Size(1198, 49);
+            this.tableLayoutPanel29.TabIndex = 0;
+            // 
+            // materialButtonPositionAdd
+            // 
+            this.materialButtonPositionAdd.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.materialButtonPositionAdd.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.materialButtonPositionAdd.Depth = 0;
+            this.materialButtonPositionAdd.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialButtonPositionAdd.HighEmphasis = true;
+            this.materialButtonPositionAdd.Icon = null;
+            this.materialButtonPositionAdd.Location = new System.Drawing.Point(4, 6);
+            this.materialButtonPositionAdd.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            this.materialButtonPositionAdd.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialButtonPositionAdd.Name = "materialButtonPositionAdd";
+            this.materialButtonPositionAdd.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.materialButtonPositionAdd.Size = new System.Drawing.Size(152, 37);
+            this.materialButtonPositionAdd.TabIndex = 0;
+            this.materialButtonPositionAdd.Text = "Добавить";
+            this.materialButtonPositionAdd.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            this.materialButtonPositionAdd.UseAccentColor = false;
+            this.materialButtonPositionAdd.UseVisualStyleBackColor = true;
+            // 
+            // materialButtonPositionEdit
+            // 
+            this.materialButtonPositionEdit.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.materialButtonPositionEdit.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.materialButtonPositionEdit.Depth = 0;
+            this.materialButtonPositionEdit.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialButtonPositionEdit.HighEmphasis = true;
+            this.materialButtonPositionEdit.Icon = null;
+            this.materialButtonPositionEdit.Location = new System.Drawing.Point(164, 6);
+            this.materialButtonPositionEdit.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            this.materialButtonPositionEdit.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialButtonPositionEdit.Name = "materialButtonPositionEdit";
+            this.materialButtonPositionEdit.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.materialButtonPositionEdit.Size = new System.Drawing.Size(152, 37);
+            this.materialButtonPositionEdit.TabIndex = 1;
+            this.materialButtonPositionEdit.Text = "Редактировать";
+            this.materialButtonPositionEdit.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            this.materialButtonPositionEdit.UseAccentColor = false;
+            this.materialButtonPositionEdit.UseVisualStyleBackColor = true;
+            // 
+            // materialButtonPositionDeactivate
+            // 
+            this.materialButtonPositionDeactivate.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.materialButtonPositionDeactivate.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.materialButtonPositionDeactivate.Depth = 0;
+            this.materialButtonPositionDeactivate.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialButtonPositionDeactivate.HighEmphasis = true;
+            this.materialButtonPositionDeactivate.Icon = null;
+            this.materialButtonPositionDeactivate.Location = new System.Drawing.Point(324, 6);
+            this.materialButtonPositionDeactivate.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            this.materialButtonPositionDeactivate.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialButtonPositionDeactivate.Name = "materialButtonPositionDeactivate";
+            this.materialButtonPositionDeactivate.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.materialButtonPositionDeactivate.Size = new System.Drawing.Size(152, 37);
+            this.materialButtonPositionDeactivate.TabIndex = 2;
+            this.materialButtonPositionDeactivate.Text = "Деактивировать";
+            this.materialButtonPositionDeactivate.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            this.materialButtonPositionDeactivate.UseAccentColor = false;
+            this.materialButtonPositionDeactivate.UseVisualStyleBackColor = true;
+            // 
+            // materialButtonPositionDelete
+            // 
+            this.materialButtonPositionDelete.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.materialButtonPositionDelete.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.materialButtonPositionDelete.Depth = 0;
+            this.materialButtonPositionDelete.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialButtonPositionDelete.HighEmphasis = true;
+            this.materialButtonPositionDelete.Icon = null;
+            this.materialButtonPositionDelete.Location = new System.Drawing.Point(484, 6);
+            this.materialButtonPositionDelete.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            this.materialButtonPositionDelete.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialButtonPositionDelete.Name = "materialButtonPositionDelete";
+            this.materialButtonPositionDelete.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.materialButtonPositionDelete.Size = new System.Drawing.Size(42, 37);
+            this.materialButtonPositionDelete.TabIndex = 3;
+            this.materialButtonPositionDelete.Text = "🗑";
+            this.materialButtonPositionDelete.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            this.materialButtonPositionDelete.UseAccentColor = true;
+            this.materialButtonPositionDelete.UseVisualStyleBackColor = true;
+            // 
+            // materialSwitchPositionShowAll
+            // 
+            this.materialSwitchPositionShowAll.AutoSize = true;
+            this.materialSwitchPositionShowAll.Depth = 0;
+            this.materialSwitchPositionShowAll.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialSwitchPositionShowAll.Location = new System.Drawing.Point(530, 0);
+            this.materialSwitchPositionShowAll.Margin = new System.Windows.Forms.Padding(0);
+            this.materialSwitchPositionShowAll.MouseLocation = new System.Drawing.Point(-1, -1);
+            this.materialSwitchPositionShowAll.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialSwitchPositionShowAll.Name = "materialSwitchPositionShowAll";
+            this.materialSwitchPositionShowAll.Ripple = true;
+            this.materialSwitchPositionShowAll.Size = new System.Drawing.Size(200, 49);
+            this.materialSwitchPositionShowAll.TabIndex = 4;
+            this.materialSwitchPositionShowAll.Text = "  отображать все";
+            this.materialSwitchPositionShowAll.UseVisualStyleBackColor = true;
+            // 
+            // dataGridViewPositions
+            // 
+            this.dataGridViewPositions.AllowUserToAddRows = false;
+            this.dataGridViewPositions.AllowUserToDeleteRows = false;
+            this.dataGridViewPositions.BackgroundColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle54.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle54.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle54.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle54.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle54.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle54.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle54.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridViewPositions.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle54;
+            this.dataGridViewPositions.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dataGridViewPositions.ColumnHeadersVisible = false;
+            this.dataGridViewPositions.Cursor = System.Windows.Forms.Cursors.Hand;
+            dataGridViewCellStyle55.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle55.BackColor = System.Drawing.SystemColors.Window;
+            dataGridViewCellStyle55.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle55.ForeColor = System.Drawing.SystemColors.ControlText;
+            dataGridViewCellStyle55.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle55.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle55.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dataGridViewPositions.DefaultCellStyle = dataGridViewCellStyle55;
+            this.dataGridViewPositions.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dataGridViewPositions.Location = new System.Drawing.Point(3, 58);
+            this.dataGridViewPositions.MultiSelect = false;
+            this.dataGridViewPositions.Name = "dataGridViewPositions";
+            this.dataGridViewPositions.ReadOnly = true;
+            dataGridViewCellStyle56.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle56.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle56.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            dataGridViewCellStyle56.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle56.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle56.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle56.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridViewPositions.RowHeadersDefaultCellStyle = dataGridViewCellStyle56;
+            this.dataGridViewPositions.RowHeadersVisible = false;
+            this.dataGridViewPositions.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dataGridViewPositions.Size = new System.Drawing.Size(1198, 447);
+            this.dataGridViewPositions.TabIndex = 2;
             // 
             // materialTabSelector1
             // 
@@ -2643,201 +2890,10 @@ namespace Production_planning
             this.materialCheckbox9.ThreeState = true;
             this.materialCheckbox9.UseVisualStyleBackColor = true;
             // 
-            // tableLayoutPanel27
+            // columnHeader8
             // 
-            this.tableLayoutPanel27.AutoScroll = true;
-            this.tableLayoutPanel27.ColumnCount = 3;
-            this.tableLayoutPanel27.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
-            this.tableLayoutPanel27.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel27.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
-            this.tableLayoutPanel27.Controls.Add(this.tableLayoutPanel28, 1, 3);
-            this.tableLayoutPanel27.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel27.Location = new System.Drawing.Point(3, 3);
-            this.tableLayoutPanel27.Name = "tableLayoutPanel27";
-            this.tableLayoutPanel27.RowCount = 4;
-            this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel27.Size = new System.Drawing.Size(1220, 514);
-            this.tableLayoutPanel27.TabIndex = 5;
-            // 
-            // tableLayoutPanel28
-            // 
-            this.tableLayoutPanel28.ColumnCount = 1;
-            this.tableLayoutPanel28.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel28.Controls.Add(this.tableLayoutPanel29, 0, 0);
-            this.tableLayoutPanel28.Controls.Add(this.dataGridViewPositions, 0, 1);
-            this.tableLayoutPanel28.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel28.Location = new System.Drawing.Point(8, 3);
-            this.tableLayoutPanel28.Name = "tableLayoutPanel28";
-            this.tableLayoutPanel28.RowCount = 2;
-            this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
-            this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel28.Size = new System.Drawing.Size(1204, 508);
-            this.tableLayoutPanel28.TabIndex = 0;
-            // 
-            // tableLayoutPanel29
-            // 
-            this.tableLayoutPanel29.ColumnCount = 6;
-            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 160F));
-            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 160F));
-            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 160F));
-            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 50F));
-            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 200F));
-            this.tableLayoutPanel29.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel29.Controls.Add(this.materialButtonPositionAdd, 0, 0);
-            this.tableLayoutPanel29.Controls.Add(this.materialButtonPositionEdit, 1, 0);
-            this.tableLayoutPanel29.Controls.Add(this.materialButtonPositionDeactivate, 2, 0);
-            this.tableLayoutPanel29.Controls.Add(this.materialButtonPositionDelete, 3, 0);
-            this.tableLayoutPanel29.Controls.Add(this.materialSwitchPositionShowAll, 4, 0);
-            this.tableLayoutPanel29.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel29.Location = new System.Drawing.Point(3, 3);
-            this.tableLayoutPanel29.Name = "tableLayoutPanel29";
-            this.tableLayoutPanel29.RowCount = 1;
-            this.tableLayoutPanel29.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel29.Size = new System.Drawing.Size(1198, 49);
-            this.tableLayoutPanel29.TabIndex = 0;
-            // 
-            // materialButtonPositionAdd
-            // 
-            this.materialButtonPositionAdd.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.materialButtonPositionAdd.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            this.materialButtonPositionAdd.Depth = 0;
-            this.materialButtonPositionAdd.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.materialButtonPositionAdd.HighEmphasis = true;
-            this.materialButtonPositionAdd.Icon = null;
-            this.materialButtonPositionAdd.Location = new System.Drawing.Point(4, 6);
-            this.materialButtonPositionAdd.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            this.materialButtonPositionAdd.MouseState = MaterialSkin.MouseState.HOVER;
-            this.materialButtonPositionAdd.Name = "materialButtonPositionAdd";
-            this.materialButtonPositionAdd.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.materialButtonPositionAdd.Size = new System.Drawing.Size(152, 37);
-            this.materialButtonPositionAdd.TabIndex = 0;
-            this.materialButtonPositionAdd.Text = "Добавить";
-            this.materialButtonPositionAdd.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            this.materialButtonPositionAdd.UseAccentColor = false;
-            this.materialButtonPositionAdd.UseVisualStyleBackColor = true;
-            // 
-            // materialButtonPositionEdit
-            // 
-            this.materialButtonPositionEdit.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.materialButtonPositionEdit.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            this.materialButtonPositionEdit.Depth = 0;
-            this.materialButtonPositionEdit.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.materialButtonPositionEdit.HighEmphasis = true;
-            this.materialButtonPositionEdit.Icon = null;
-            this.materialButtonPositionEdit.Location = new System.Drawing.Point(164, 6);
-            this.materialButtonPositionEdit.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            this.materialButtonPositionEdit.MouseState = MaterialSkin.MouseState.HOVER;
-            this.materialButtonPositionEdit.Name = "materialButtonPositionEdit";
-            this.materialButtonPositionEdit.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.materialButtonPositionEdit.Size = new System.Drawing.Size(152, 37);
-            this.materialButtonPositionEdit.TabIndex = 1;
-            this.materialButtonPositionEdit.Text = "Редактировать";
-            this.materialButtonPositionEdit.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            this.materialButtonPositionEdit.UseAccentColor = false;
-            this.materialButtonPositionEdit.UseVisualStyleBackColor = true;
-            // 
-            // materialButtonPositionDeactivate
-            // 
-            this.materialButtonPositionDeactivate.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.materialButtonPositionDeactivate.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            this.materialButtonPositionDeactivate.Depth = 0;
-            this.materialButtonPositionDeactivate.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.materialButtonPositionDeactivate.HighEmphasis = true;
-            this.materialButtonPositionDeactivate.Icon = null;
-            this.materialButtonPositionDeactivate.Location = new System.Drawing.Point(324, 6);
-            this.materialButtonPositionDeactivate.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            this.materialButtonPositionDeactivate.MouseState = MaterialSkin.MouseState.HOVER;
-            this.materialButtonPositionDeactivate.Name = "materialButtonPositionDeactivate";
-            this.materialButtonPositionDeactivate.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.materialButtonPositionDeactivate.Size = new System.Drawing.Size(152, 37);
-            this.materialButtonPositionDeactivate.TabIndex = 2;
-            this.materialButtonPositionDeactivate.Text = "Деактивировать";
-            this.materialButtonPositionDeactivate.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            this.materialButtonPositionDeactivate.UseAccentColor = false;
-            this.materialButtonPositionDeactivate.UseVisualStyleBackColor = true;
-            // 
-            // materialButtonPositionDelete
-            // 
-            this.materialButtonPositionDelete.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.materialButtonPositionDelete.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            this.materialButtonPositionDelete.Depth = 0;
-            this.materialButtonPositionDelete.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.materialButtonPositionDelete.HighEmphasis = true;
-            this.materialButtonPositionDelete.Icon = null;
-            this.materialButtonPositionDelete.Location = new System.Drawing.Point(484, 6);
-            this.materialButtonPositionDelete.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            this.materialButtonPositionDelete.MouseState = MaterialSkin.MouseState.HOVER;
-            this.materialButtonPositionDelete.Name = "materialButtonPositionDelete";
-            this.materialButtonPositionDelete.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.materialButtonPositionDelete.Size = new System.Drawing.Size(42, 37);
-            this.materialButtonPositionDelete.TabIndex = 3;
-            this.materialButtonPositionDelete.Text = "🗑";
-            this.materialButtonPositionDelete.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            this.materialButtonPositionDelete.UseAccentColor = true;
-            this.materialButtonPositionDelete.UseVisualStyleBackColor = true;
-            // 
-            // materialSwitchPositionShowAll
-            // 
-            this.materialSwitchPositionShowAll.AutoSize = true;
-            this.materialSwitchPositionShowAll.Depth = 0;
-            this.materialSwitchPositionShowAll.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.materialSwitchPositionShowAll.Location = new System.Drawing.Point(530, 0);
-            this.materialSwitchPositionShowAll.Margin = new System.Windows.Forms.Padding(0);
-            this.materialSwitchPositionShowAll.MouseLocation = new System.Drawing.Point(-1, -1);
-            this.materialSwitchPositionShowAll.MouseState = MaterialSkin.MouseState.HOVER;
-            this.materialSwitchPositionShowAll.Name = "materialSwitchPositionShowAll";
-            this.materialSwitchPositionShowAll.Ripple = true;
-            this.materialSwitchPositionShowAll.Size = new System.Drawing.Size(200, 49);
-            this.materialSwitchPositionShowAll.TabIndex = 4;
-            this.materialSwitchPositionShowAll.Text = "  отображать все";
-            this.materialSwitchPositionShowAll.UseVisualStyleBackColor = true;
-            // 
-            // dataGridViewPositions
-            // 
-            this.dataGridViewPositions.AllowUserToAddRows = false;
-            this.dataGridViewPositions.AllowUserToDeleteRows = false;
-            this.dataGridViewPositions.BackgroundColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle12.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle12.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle12.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle12.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle12.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle12.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dataGridViewPositions.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle12;
-            this.dataGridViewPositions.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridViewPositions.ColumnHeadersVisible = false;
-            this.dataGridViewPositions.Cursor = System.Windows.Forms.Cursors.Hand;
-            dataGridViewCellStyle13.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle13.BackColor = System.Drawing.SystemColors.Window;
-            dataGridViewCellStyle13.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle13.ForeColor = System.Drawing.SystemColors.ControlText;
-            dataGridViewCellStyle13.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle13.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle13.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dataGridViewPositions.DefaultCellStyle = dataGridViewCellStyle13;
-            this.dataGridViewPositions.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dataGridViewPositions.Location = new System.Drawing.Point(3, 58);
-            this.dataGridViewPositions.MultiSelect = false;
-            this.dataGridViewPositions.Name = "dataGridViewPositions";
-            this.dataGridViewPositions.ReadOnly = true;
-            dataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle14.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle14.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            dataGridViewCellStyle14.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle14.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle14.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle14.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dataGridViewPositions.RowHeadersDefaultCellStyle = dataGridViewCellStyle14;
-            this.dataGridViewPositions.RowHeadersVisible = false;
-            this.dataGridViewPositions.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dataGridViewPositions.Size = new System.Drawing.Size(1198, 447);
-            this.dataGridViewPositions.TabIndex = 2;
+            this.columnHeader8.Text = "Применимость";
+            this.columnHeader8.Width = 400;
             // 
             // Form1
             // 
@@ -2895,9 +2951,11 @@ namespace Production_planning
             this.tableLayoutPanel10.ResumeLayout(false);
             this.tableLayoutPanel10.PerformLayout();
             this.tableLayoutPanel11.ResumeLayout(false);
+            this.tableLayoutPanel11.PerformLayout();
             this.tableLayoutPanel12.ResumeLayout(false);
             this.tableLayoutPanel12.PerformLayout();
             this.tableLayoutPanel13.ResumeLayout(false);
+            this.tableLayoutPanel13.PerformLayout();
             this.tableLayoutPanel14.ResumeLayout(false);
             this.tableLayoutPanel14.PerformLayout();
             this.tabPageAbsenceType.ResumeLayout(false);
@@ -3058,6 +3116,10 @@ namespace Production_planning
         private MaterialSkin.Controls.MaterialButton materialButtonPositionDelete;
         private MaterialSkin.Controls.MaterialSwitch materialSwitchPositionShowAll;
         private DoubleBufferedDataGridView dataGridViewPositions;
+        private MaterialSkin.Controls.MaterialLabel materialLabel6;
+        private MaterialSkin.Controls.MaterialLabel materialLabel7;
+        private ColumnHeader columnHeader7;
+        private ColumnHeader columnHeader8;
     }
 }
 

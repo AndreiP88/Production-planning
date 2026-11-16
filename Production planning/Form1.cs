@@ -3,7 +3,6 @@ using data.Models;
 using database;
 using MaterialSkin;
 using MaterialSkin.Controls;
-using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -15,7 +14,6 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Windows.Forms.VisualStyles;
 
 namespace Production_planning
 {
@@ -55,6 +53,13 @@ namespace Production_planning
         //private int _firstVisibleColumnIndex = -1;
         private int _horizontalPixelOffset = 0;
         private bool _editShift = false;
+
+        private readonly Dictionary<string, ScheduleTargetType> _targetTypeMapping = new Dictionary<string, ScheduleTargetType>
+        {
+            { "Универсальный", ScheduleTargetType.Universal },
+            { "Для рабочих мест", ScheduleTargetType.Equipment },
+            { "Для сотрудников", ScheduleTargetType.Employee }
+        };
 
         private async void Form1_Load(object sender, EventArgs e)
         {
@@ -1674,6 +1679,32 @@ namespace Production_planning
             listViewShiftsDef.FocusedItem = null;
         }
 
+        private void AdjustColumnWidths(MaterialListView listView)
+        {
+            if (listView.Columns.Count == 0) return;
+
+            listView.BeginUpdate();
+
+            // Подстраиваем все колонки по содержимому и заголовкам
+            /*foreach (ColumnHeader column in listView.Columns)
+            {
+                column.Width = -1;
+            }*/
+
+            //listView.AutoResizeColumns(ColumnHeaderAutoResizeStyle.ColumnContent);
+
+            /*for (int i = 0; i < listView.Columns.Count; i++)
+            {
+                listView.Columns[i].Width = -1;
+            }*/
+
+            // Растягиваем последнюю колонку на оставшуюся ширину
+            listView.Columns[listView.Columns.Count - 1].Width = -2;
+
+            listView.EndUpdate();
+        }
+
+
         private async Task AddShiftsDefinitionToListView()
         {
             if (shiftDefinitions == null) return;
@@ -1689,17 +1720,29 @@ namespace Production_planning
                 string startTime = (shift.ShiftNumber == 0) ? "" : shift.StartTime.ToString(@"hh\:mm");
                 string endTime = (shift.ShiftNumber == 0) ? "" : shift.EndTime.ToString(@"hh\:mm");
 
+                TimeSpan duration = (shift.ShiftNumber == 0) ? TimeSpan.Zero : (shift.EndTime - shift.StartTime);
+
+                if (duration < TimeSpan.Zero)
+                {
+                    duration += TimeSpan.FromDays(1); // Прибавляем 24 часа
+                }
+
+                string durationStr = (shift.ShiftNumber == 0) ? "" : "Продолжительность  смены: " + duration.ToString(@"hh\:mm");
+
                 lvItem.Text = index.ToString();
                 lvItem.SubItems.Add(shift.ShiftNumber.ToString());
                 lvItem.SubItems.Add(shift.Name);
                 lvItem.SubItems.Add(startTime);
                 lvItem.SubItems.Add(endTime);
+                lvItem.SubItems.Add(durationStr);
 
                 listViewShiftsDef.Items.Add(lvItem);
 
                 index++;
             }
-            
+
+
+            AdjustColumnWidths(listViewShiftsDef);
         }
 
         private async Task UpdateScheduleCycle()
@@ -1744,6 +1787,8 @@ namespace Production_planning
                 index++;
             }
 
+            AdjustColumnWidths(listViewShiftCycle);
+
         }
 
         private async Task UpdateScheduleTemplate()
@@ -1775,12 +1820,14 @@ namespace Production_planning
                 lvItem.SubItems.Add(template.Name);
                 lvItem.SubItems.Add(template.CycleName);
                 lvItem.SubItems.Add(template.BaseDate.ToString("dd.MM.yyyy"));
+                lvItem.SubItems.Add(_targetTypeMapping(template.TargetType));
 
                 listViewShiftTemplate.Items.Add(lvItem);
 
                 index++;
             }
 
+            AdjustColumnWidths(listViewShiftTemplate);
         }
 
         private async void materialTabControl1_SelectedIndexChangedAsync(object sender, EventArgs e)
@@ -1853,6 +1900,11 @@ namespace Production_planning
             if (index == 4)
             {
                 await LoadAreaListToListBox();
+            }
+
+            if (index == 5)
+            {
+                await UpdateDataTab();
             }
         }
 
@@ -3436,6 +3488,11 @@ namespace Production_planning
         }
 
         private async void materialTabControl2_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            await UpdateDataTab();
+        }
+
+        private async Task UpdateDataTab()
         {
             int index = materialTabControl2.SelectedIndex;
 
