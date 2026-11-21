@@ -1804,6 +1804,19 @@ namespace Production_planning
             await AddScheduleTemplateToListView();
         }
 
+        private string GetTargetTypeDisplayName(ScheduleTargetType targetType)
+        {
+            var pair = _targetTypeMapping.FirstOrDefault(x => x.Value == targetType);
+            if (!string.IsNullOrEmpty(pair.Key))
+            {
+                return pair.Key;
+            }
+
+            // Если вдруг в базе пришло что-то нестандартное, возвращаем как есть
+            return null;
+        }
+
+
         private async Task AddScheduleTemplateToListView()
         {
             if (scheduleTemplates == null) return;
@@ -1820,7 +1833,8 @@ namespace Production_planning
                 lvItem.SubItems.Add(template.Name);
                 lvItem.SubItems.Add(template.CycleName);
                 lvItem.SubItems.Add(template.BaseDate.ToString("dd.MM.yyyy"));
-                lvItem.SubItems.Add(_targetTypeMapping(template.TargetType));
+                //lvItem.SubItems.Add(template.TargetTypeRaw);
+                lvItem.SubItems.Add(GetTargetTypeDisplayName(template.TargetType));
 
                 listViewShiftTemplate.Items.Add(lvItem);
 
