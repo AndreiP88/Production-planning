@@ -129,6 +129,12 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="FormAddPosition.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormAddPosition.Designer.cs">
+      <DependentUpon>FormAddPosition.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormAddArea.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -230,6 +236,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormAddPosition.resx">
+      <DependentUpon>FormAddPosition.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormAddArea.resx">
       <DependentUpon>FormAddArea.cs</DependentUpon>

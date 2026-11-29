@@ -56,13 +56,13 @@
             this.tableLayoutPanel1.Controls.Add(this.tableLayoutPanel2, 1, 1);
             this.tableLayoutPanel1.Controls.Add(this.tableLayoutPanel3, 1, 2);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel1.Location = new System.Drawing.Point(3, 88);
+            this.tableLayoutPanel1.Location = new System.Drawing.Point(3, 81);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 3;
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
+            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 9F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 50F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(734, 308);
+            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 46F));
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(734, 284);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
             // tableLayoutPanel2
@@ -73,13 +73,13 @@
             this.tableLayoutPanel2.Controls.Add(this.textBoxDescription, 0, 2);
             this.tableLayoutPanel2.Controls.Add(this.tableLayoutPanel4, 0, 1);
             this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel2.Location = new System.Drawing.Point(13, 13);
+            this.tableLayoutPanel2.Location = new System.Drawing.Point(13, 12);
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
             this.tableLayoutPanel2.RowCount = 3;
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 60F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 60F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel2.Size = new System.Drawing.Size(708, 242);
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(708, 223);
             this.tableLayoutPanel2.TabIndex = 0;
             // 
             // tableLayoutPanel5
@@ -94,7 +94,7 @@
             this.tableLayoutPanel5.Name = "tableLayoutPanel5";
             this.tableLayoutPanel5.RowCount = 1;
             this.tableLayoutPanel5.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel5.Size = new System.Drawing.Size(702, 54);
+            this.tableLayoutPanel5.Size = new System.Drawing.Size(702, 49);
             this.tableLayoutPanel5.TabIndex = 3;
             // 
             // textBoxName
@@ -127,7 +127,7 @@
             this.textBoxDescription.HideSelection = true;
             this.textBoxDescription.Hint = "Примечание";
             this.textBoxDescription.LeadingIcon = null;
-            this.textBoxDescription.Location = new System.Drawing.Point(3, 123);
+            this.textBoxDescription.Location = new System.Drawing.Point(3, 113);
             this.textBoxDescription.MaxLength = 32767;
             this.textBoxDescription.MouseState = MaterialSkin.MouseState.OUT;
             this.textBoxDescription.Name = "textBoxDescription";
@@ -157,11 +157,11 @@
             this.tableLayoutPanel4.Controls.Add(this.btnSelectColor, 1, 0);
             this.tableLayoutPanel4.Controls.Add(this.panelColorPreview, 0, 0);
             this.tableLayoutPanel4.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel4.Location = new System.Drawing.Point(3, 63);
+            this.tableLayoutPanel4.Location = new System.Drawing.Point(3, 58);
             this.tableLayoutPanel4.Name = "tableLayoutPanel4";
             this.tableLayoutPanel4.RowCount = 1;
             this.tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel4.Size = new System.Drawing.Size(702, 54);
+            this.tableLayoutPanel4.Size = new System.Drawing.Size(702, 49);
             this.tableLayoutPanel4.TabIndex = 5;
             // 
             // switchEndDateRequired
@@ -175,7 +175,7 @@
             this.switchEndDateRequired.MouseState = MaterialSkin.MouseState.HOVER;
             this.switchEndDateRequired.Name = "switchEndDateRequired";
             this.switchEndDateRequired.Ripple = true;
-            this.switchEndDateRequired.Size = new System.Drawing.Size(512, 54);
+            this.switchEndDateRequired.Size = new System.Drawing.Size(512, 49);
             this.switchEndDateRequired.TabIndex = 2;
             this.switchEndDateRequired.Text = "  обязательно указание даты завершения";
             this.switchEndDateRequired.UseVisualStyleBackColor = true;
@@ -193,7 +193,7 @@
             this.btnSelectColor.MouseState = MaterialSkin.MouseState.HOVER;
             this.btnSelectColor.Name = "btnSelectColor";
             this.btnSelectColor.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.btnSelectColor.Size = new System.Drawing.Size(112, 42);
+            this.btnSelectColor.Size = new System.Drawing.Size(112, 37);
             this.btnSelectColor.TabIndex = 3;
             this.btnSelectColor.Text = "Выбрать цвет";
             this.btnSelectColor.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -206,7 +206,7 @@
             this.panelColorPreview.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelColorPreview.Location = new System.Drawing.Point(3, 3);
             this.panelColorPreview.Name = "panelColorPreview";
-            this.panelColorPreview.Size = new System.Drawing.Size(49, 48);
+            this.panelColorPreview.Size = new System.Drawing.Size(49, 43);
             this.panelColorPreview.TabIndex = 4;
             // 
             // tableLayoutPanel3
@@ -218,11 +218,11 @@
             this.tableLayoutPanel3.Controls.Add(this.materialButtonSave, 1, 0);
             this.tableLayoutPanel3.Controls.Add(this.materialButton2, 2, 0);
             this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 261);
+            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 241);
             this.tableLayoutPanel3.Name = "tableLayoutPanel3";
             this.tableLayoutPanel3.RowCount = 1;
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel3.Size = new System.Drawing.Size(708, 44);
+            this.tableLayoutPanel3.Size = new System.Drawing.Size(708, 40);
             this.tableLayoutPanel3.TabIndex = 2;
             // 
             // materialButtonSave
@@ -239,7 +239,7 @@
             this.materialButtonSave.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialButtonSave.Name = "materialButtonSave";
             this.materialButtonSave.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.materialButtonSave.Size = new System.Drawing.Size(112, 32);
+            this.materialButtonSave.Size = new System.Drawing.Size(112, 28);
             this.materialButtonSave.TabIndex = 0;
             this.materialButtonSave.Text = "Добавить";
             this.materialButtonSave.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -261,7 +261,7 @@
             this.materialButton2.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialButton2.Name = "materialButton2";
             this.materialButton2.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.materialButton2.Size = new System.Drawing.Size(112, 32);
+            this.materialButton2.Size = new System.Drawing.Size(112, 28);
             this.materialButton2.TabIndex = 1;
             this.materialButton2.Text = "Отмена";
             this.materialButton2.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -270,15 +270,15 @@
             // 
             // FormAddAbsenceType
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(740, 399);
+            this.ClientSize = new System.Drawing.Size(740, 368);
             this.Controls.Add(this.tableLayoutPanel1);
             this.FormStyle = MaterialSkin.Controls.MaterialForm.FormStyles.ActionBar_64;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "FormAddAbsenceType";
-            this.Padding = new System.Windows.Forms.Padding(3, 88, 3, 3);
+            this.Padding = new System.Windows.Forms.Padding(3, 81, 3, 3);
             this.Sizable = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Причина отсутствия";

@@ -30,11 +30,14 @@ namespace Production_planning
 
             gridViewAbsence.DefaultCellStyle.SelectionBackColor = gridViewAbsence.DefaultCellStyle.BackColor;
             gridViewAbsence.DefaultCellStyle.SelectionForeColor = gridViewAbsence.DefaultCellStyle.ForeColor;
+
+            dataGridViewPositions.DefaultCellStyle.SelectionBackColor = dataGridViewPositions.DefaultCellStyle.BackColor;
+            dataGridViewPositions.DefaultCellStyle.SelectionForeColor = dataGridViewPositions.DefaultCellStyle.ForeColor;
         }
         private ConnectionParameter parameter = new ConnectionParameter();
 
         CancellationTokenSource cancelTokenSource;
-
+        private List<PositionModel> _positionsList;
         private List<PositionLookupDto> _positions;
         private List<int> _employeeShortsIndexes = new List<int>();
 
@@ -3522,6 +3525,12 @@ namespace Production_planning
                 await LoadAbsenceTypesGridAsync();
                 dataGridViewAbsences_SelectionChanged(null, null);
             }
+
+            if (index == 2)
+            {
+                await LoadPositionsGridAsync();
+                dataGridViewPositions_SelectionChanged(null, null);
+            }
         }
 
         // =========================================================================
@@ -3545,8 +3554,6 @@ namespace Production_planning
                 grid.DefaultCellStyle.SelectionForeColor = grid.DefaultCellStyle.ForeColor;
                 grid.AllowUserToResizeRows = false;
                 grid.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-
-
 
                 grid.SuspendLayout();
                 grid.Rows.Clear();
@@ -3897,7 +3904,7 @@ namespace Production_planning
             {
                 var grid = (DataGridView)sender;
 
-                if (dataGridViewAbsences.CurrentRow == null || dataGridViewAbsences.CurrentRow.Tag == null) return;
+                if (grid.CurrentRow == null || grid.CurrentRow.Tag == null) return;
 
                 ulong id = (ulong)grid.CurrentRow.Tag;
                 var selectedItem = _absenceTypes.Find(x => x.Id == id);
@@ -3942,6 +3949,345 @@ namespace Production_planning
             }
         }
 
-        
+
+        // =========================================================================
+        // МОДУЛЬ УПРАВЛЕНИЯ ДОЛЖНОСТЯМИ
+        // =========================================================================
+        private async Task LoadPositionsGridAsync()
+        {
+            DataGridView gridPositions = dataGridViewPositions;
+
+            try
+            {
+                var param = new ConnectionParameter();
+                var service = new PositionService(param.GetMySQLConnectionString());
+
+                bool showAll = materialSwitchShowAllPositions.Checked;
+                _positionsList = await service.GetPositionsAsync(showAll);
+
+                gridPositions.DefaultCellStyle.SelectionBackColor = gridPositions.DefaultCellStyle.BackColor;
+                gridPositions.DefaultCellStyle.SelectionForeColor = gridPositions.DefaultCellStyle.ForeColor;
+                gridPositions.AllowUserToResizeRows = false;
+                gridPositions.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+
+                gridPositions.SuspendLayout();
+                gridPositions.Rows.Clear();
+                gridPositions.Columns.Clear();
+
+                // Настройка колонок
+                gridPositions.Columns.Add("Id", "ID");
+                gridPositions.Columns.Add("Number", "№");
+                gridPositions.Columns.Add("Name", "Наименование должности");
+                gridPositions.Columns.Add("Role", "Уровень доступа");
+                gridPositions.Columns.Add("Status", "Статус");
+                gridPositions.Columns.Add("Description", "Описание / Примечание");
+
+                int rowFirst = gridPositions.Rows.Add();
+
+                gridPositions.Rows[rowFirst].Height = 40;
+
+                GridHelper.MergeCells(gridPositions, "№", rowFirst, 1, 1, 1, Color.Gray, Color.White, gridPositions.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridPositions, "Наименование должности", rowFirst, 2, 1, 1, Color.Gray, Color.White, gridPositions.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridPositions, "Уровень доступа", rowFirst, 3, 1, 1, Color.Gray, Color.White, gridPositions.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridPositions, "Статус", rowFirst, 4, 1, 1, Color.Gray, Color.White, gridPositions.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridPositions, "Описание / Примечание", rowFirst, 5, 1, 1, Color.Gray, Color.White, gridPositions.Font, StringAlignment.Center, StringAlignment.Center);
+                
+                gridPositions.Columns["Id"].Visible = false;
+                gridPositions.Columns["Number"].Width = 20;
+                gridPositions.Columns["Name"].Width = 340;
+                gridPositions.Columns["Role"].Width = 300;
+                gridPositions.Columns["Status"].Width = 140;
+
+                gridPositions.Columns["Status"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                // Динамическое растягивание последнего столбца
+                gridPositions.Columns["Description"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                gridPositions.Columns["Description"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+
+                foreach (var item in _positionsList)
+                {
+                    int rowIndex = gridPositions.Rows.Add();
+                    var row = gridPositions.Rows[rowIndex];
+
+                    gridPositions.Rows[rowIndex].Height = 30;
+
+                    GridHelper.MergeCells(gridPositions, rowIndex.ToString(), rowIndex, 1, 1, 1, Color.Gray, Color.White, gridPositions.Font, StringAlignment.Center, StringAlignment.Center);
+
+                    row.Tag = item.Id;
+                    row.Cells["Name"].Value = item.Name;
+                    row.Cells["Role"].Value = item.SystemRoleDisplay;
+                    row.Cells["Status"].Value = item.IsActive ? "Активна" : "В архиве";
+                    row.Cells["Description"].Value = item.Description;
+
+                    if (!item.IsActive)
+                    {
+                        row.DefaultCellStyle.ForeColor = Color.Gray;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки должностей: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                gridPositions.ResumeLayout();
+                dataGridViewPositions_SelectionChanged(null, null); // Обновляем доступность кнопок
+            }
+        }
+        private async void materialButtonPositionAdd_Click(object sender, EventArgs e)
+        {
+            using (var form = new FormAddPosition())
+            {
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    var param = new ConnectionParameter();
+                    var service = new PositionService(param.GetMySQLConnectionString());
+
+                    if (await service.CreatePositionAsync(form.ResultModel))
+                    {
+                        await LoadPositionsGridAsync();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Не удалось добавить должность в базу данных.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+        }
+
+        private async void materialButtonPositionEdit_Click(object sender, EventArgs e)
+        {
+            DataGridView gridPositions = dataGridViewPositions;
+
+            if (gridPositions.CurrentRow?.Tag == null) return;
+
+            ulong id = (ulong)gridPositions.CurrentRow.Tag;
+            var current = _positionsList.Find(x => x.Id == id);
+            if (current == null) return;
+
+            using (var form = new FormAddPosition(current))
+            {
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    var param = new ConnectionParameter();
+                    var service = new PositionService(param.GetMySQLConnectionString());
+
+                    if (await service.UpdatePositionAsync(form.ResultModel))
+                    {
+                        await LoadPositionsGridAsync();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Не удалось сохранить изменения.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                }
+            }
+        }
+
+        private async void materialButtonPositionDeactivate_Click(object sender, EventArgs e)
+        {
+            if (dataGridViewPositions.CurrentRow?.Tag == null) return;
+
+            ulong id = (ulong)dataGridViewPositions.CurrentRow.Tag;
+            var current = _positionsList.Find(x => x.Id == id);
+            if (current == null) return;
+
+            var param = new ConnectionParameter();
+            var service = new PositionService(param.GetMySQLConnectionString());
+
+            if (await service.UpdatePositionStatusAsync(id, !current.IsActive))
+            {
+                await LoadPositionsGridAsync();
+            }
+        }
+
+        private async void materialButtonPositionDelete_Click(object sender, EventArgs e)
+        {
+            if (dataGridViewPositions.CurrentRow?.Tag == null) return;
+
+            ulong id = (ulong)dataGridViewPositions.CurrentRow.Tag;
+            var current = _positionsList.Find(x => x.Id == id);
+            if (current == null) return;
+
+            var param = new ConnectionParameter();
+            var service = new PositionService(param.GetMySQLConnectionString());
+
+            if (await service.IsPositionUsedAsync(id))
+            {
+                var ask = MessageBox.Show(
+                    $"Должность «{current.Name}» привязана к сотрудникам в базе данных, поэтому её полное удаление невозможно.\n\n" +
+                    "Перенести её в архив? Она сохранится в истории, но исчезнет из списков для новых назначений.",
+                    "Защита данных", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                if (ask == DialogResult.Yes)
+                {
+                    await service.UpdatePositionStatusAsync(id, false);
+                    await LoadPositionsGridAsync();
+                }
+            }
+            else
+            {
+                var ask = MessageBox.Show(
+                    $"Вы уверены, что хотите навсегда удалить должность «{current.Name}»?",
+                    "Подтверждение удаления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+                if (ask == DialogResult.Yes)
+                {
+                    await service.DeletePositionAsync(id);
+                    await LoadPositionsGridAsync();
+                }
+            }
+        }
+
+        private async void materialSwitchShowAllPositions_CheckedChanged(object sender, EventArgs e)
+        {
+            await LoadPositionsGridAsync();
+        }
+
+        private void dataGridViewPositions_SelectionChanged(object sender, EventArgs e)
+        {
+            bool isSelected = dataGridViewPositions.CurrentRow != null && dataGridViewPositions.CurrentRow.Tag != null;
+
+            materialButtonPositionEdit.Enabled = isSelected;
+            materialButtonPositionDelete.Enabled = isSelected;
+            materialButtonPositionDeactivate.Enabled = isSelected;
+
+            if (isSelected)
+            {
+                ulong id = (ulong)dataGridViewPositions.CurrentRow.Tag;
+                var current = _positionsList.Find(x => x.Id == id);
+                if (current != null)
+                {
+                    materialButtonPositionDeactivate.Text = current.IsActive ? "В архив" : "Восстановить";
+                    return;
+                }
+            }
+
+            materialButtonPositionDeactivate.Text = "В архив";
+        }
+
+        private void dataGridViewPositions_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.RowIndex <= 0) return;
+            // Игнорируем клики по шапке таблицы (индекс -1)
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            var grid = (DataGridView)sender;
+
+            // 1. Если кликнули по первой строке (индекс 0) — запрещаем её выделять
+            if (e.RowIndex == 0)
+            {
+                grid.ClearSelection();
+                return;
+            }
+
+            grid.Invalidate();
+        }
+
+        private void dataGridViewPositions_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            if (e.RowIndex == 0) return;
+
+            var grid = (DataGridView)sender;
+
+            // ПРОВЕРКА №2: Проверяем, является ли текущая рисуемая строка АКТИВНОЙ (выбранной пользователем)
+            if (grid.CurrentRow != null && grid.CurrentRow.Index == e.RowIndex)
+            {
+                // Берем границы строки с небольшим отступом внутрь, чтобы линия не обрезалась
+                Rectangle bounds = new Rectangle(
+                    e.RowBounds.Left + 0,
+                    e.RowBounds.Top + 0,
+                    e.RowBounds.Width - 1,
+                    e.RowBounds.Height - 1
+                );
+
+                // Рисуем рамку ярким цветом для теста
+                using (Pen pen = new Pen(Color.Orange, 2))
+                {
+                    e.Graphics.DrawRectangle(pen, bounds);
+                }
+            }
+        }
+
+        private void dataGridViewPositions_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            // Игнорируем шапку таблицы и пустые строки
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            // Находим ячейки, у которых задан кастомный цвет (например, колонка "Цвет индикатора" или дни в плане)
+            // Укажите здесь индекс или имя вашей цветной колонки (например, "Color" или индекс >= 4 для дней)
+            if (e.ColumnIndex == 3 || e.ColumnIndex >= 4)
+            {
+                // 🌟 ГЛАВНЫЙ СЕКРЕТ: Если ячейка выделена, мы принудительно заставляем WinForms
+                // использовать её оригинальный BackColor вместо системного SelectionBackColor!
+                if ((e.State & DataGridViewElementStates.Selected) != 0)
+                {
+                    // Задаем цвет фона выделения равным её собственному цвету ячейки
+                    e.CellStyle.SelectionBackColor = e.CellStyle.BackColor;
+
+                    // Цвет текста выделения делаем контрастным (черным)
+                    e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
+                }
+            }
+        }
+
+        private async void dataGridViewPositions_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            /*
+          ulong id = (ulong)gridPositions.CurrentRow.Tag;
+            var current = _positionsList.Find(x => x.Id == id);
+            if (current == null) return;
+
+            using (var form = new FormAddPosition(current))
+            {
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    var param = new ConnectionParameter();
+                    var service = new PositionService(param.GetMySQLConnectionString());
+
+                    if (await service.UpdatePositionAsync(form.ResultModel))
+                    {
+                        await LoadPositionsGridAsync();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Не удалось сохранить изменения.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                }
+            }
+          */
+            if (e.RowIndex >= 1)
+            {
+                var gridPositions = (DataGridView)sender;
+
+                if (gridPositions.CurrentRow == null || gridPositions.CurrentRow.Tag == null) return;
+
+                ulong id = (ulong)gridPositions.CurrentRow.Tag;
+                var selectedItem = _positionsList.Find(x => x.Id == id);
+
+                if (selectedItem == null) return;
+
+                using (var form = new FormAddPosition(selectedItem))
+                {
+                    if (form.ShowDialog() == DialogResult.OK)
+                    {
+                        var param = new ConnectionParameter();
+                        var service = new PositionService(param.GetMySQLConnectionString());
+
+                        if (await service.UpdatePositionAsync(form.ResultModel))
+                        {
+                            await LoadPositionsGridAsync();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Не удалось сохранить изменения.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
+                    }
+                }
+            }
+        }
     }
 }

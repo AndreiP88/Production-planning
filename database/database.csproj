@@ -82,6 +82,7 @@
   <ItemGroup>
     <Compile Include="ConnectionParameter.cs" />
     <Compile Include="EmployeeService.cs" />
+    <Compile Include="PositionService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ReportEquipShift.cs" />
     <Compile Include="ReportStaffing.cs" />
