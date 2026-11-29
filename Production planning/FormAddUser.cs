@@ -16,7 +16,7 @@ namespace Production_planning
         private EmployeeFullCard _employee;
 
         private List<ExternalEmployeeModel> _externalEmployees;
-        private List<PositionLookupDto> _positions;
+        private List<PositionModel> _positions;
         private List<EquipmentLookupDto> _equipments;
         private List<ScheduleTemplateModel> _schedules;
 
@@ -110,15 +110,15 @@ namespace Production_planning
 
             _positions?.Clear();
 
-            EmployeeManagementService employeeService = new EmployeeManagementService(parameter.GetMySQLConnectionString());
+            PositionService employeeService = new PositionService(parameter.GetMySQLConnectionString());
 
             try
             {
-                _positions = await employeeService.GetPositionsLookupAsync();
+                _positions = await employeeService.GetPositionsAsync(_edit);
 
                 comboBoxPositions.Items.Clear();
 
-                foreach (PositionLookupDto position in _positions)
+                foreach (PositionModel position in _positions)
                 {
                     comboBoxPositions.Items.Add(position.DisplayText);
                 }

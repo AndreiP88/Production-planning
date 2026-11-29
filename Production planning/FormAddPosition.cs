@@ -67,7 +67,7 @@ namespace Production_planning
 
             if (comboBoxSystemRole.SelectedValue == null)
             {
-                MessageBox.Show("Выберите уровень доступа (системную роль)!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Выберите уровень доступа!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 this.DialogResult = DialogResult.None;
                 return;
             }

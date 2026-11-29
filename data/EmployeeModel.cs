@@ -108,18 +108,7 @@ namespace data
         // 🌟 Свойство для отображения в Комбобоксе: "Должность | ФИО"
         public string DisplayText => $"[{employee_speciality_name}] — {FullName}";
     }
-    /// <summary>
-    /// Модель должности
-    /// </summary>
-    public class PositionLookupDto
-    {
-        public ulong Id { get; set; }
-        public string Name { get; set; }
-        public string SystemRole { get; set; } // 'worker', 'master', 'chief'
 
-        // Понятное отображение в интерфейсе, если нужно вывести роль рядом
-        public string DisplayText => $"{Name} ({SystemRole})";
-    }
     public class PeriodUpdateBuffer
     {
         public ulong? AssignmentId { get; set; } // Ключевое поле! ID строки из базы данных

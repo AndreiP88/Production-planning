@@ -38,7 +38,7 @@ namespace Production_planning
 
         CancellationTokenSource cancelTokenSource;
         private List<PositionModel> _positionsList;
-        private List<PositionLookupDto> _positions;
+        //private List<PositionLookupDto> _positions;
         private List<int> _employeeShortsIndexes = new List<int>();
 
         List<WorkAreaInfo> workAreaInfo;
@@ -2735,17 +2735,17 @@ namespace Production_planning
         {
             ConnectionParameter parameter = new ConnectionParameter();
 
-            _positions?.Clear();
+            _positionsList?.Clear();
 
-            EmployeeManagementService employeeService = new EmployeeManagementService(parameter.GetMySQLConnectionString());
+            PositionService employeeService = new PositionService(parameter.GetMySQLConnectionString());
 
             try
             {
-                _positions = await employeeService.GetPositionsLookupAsync();
+                _positionsList = await employeeService.GetPositionsAsync(true);
 
                 comboBoxUserPosition.Items.Clear();
 
-                foreach (PositionLookupDto position in _positions)
+                foreach (PositionModel position in _positionsList)
                 {
                     comboBoxUserPosition.Items.Add(position.Name);
                 }
@@ -2767,7 +2767,7 @@ namespace Production_planning
             {
                 for (int i = 0; i < employeeShorts?.Count; i++)
                 {
-                    if (employeeShorts[i].CurrentPositionID == _positions[comboBoxUserPosition.SelectedIndex].Id)
+                    if (employeeShorts[i].CurrentPositionID == _positionsList[comboBoxUserPosition.SelectedIndex].Id)
                     {
                         _employeeShortsIndexes.Add(i);
 
@@ -2809,7 +2809,7 @@ namespace Production_planning
                 if (!isNewUser)
                 {
                     if (listBoxUsers.SelectedIndex == -1 || comboBoxUserPosition.SelectedIndex == -1) return;
-                    currentSelectedPositionId = _positions[comboBoxUserPosition.SelectedIndex].Id;
+                    currentSelectedPositionId = _positionsList[comboBoxUserPosition.SelectedIndex].Id;
                 }
 
                 // Открываем универсальную форму (передаем 0 для нового или ID для редактирования)
@@ -2834,7 +2834,7 @@ namespace Production_planning
                         if (createdUser != null)
                         {
                             // Переключаем комбобокс на должность нового сотрудника
-                            int newPosIndex = _positions.FindIndex(p => p.Id == createdUser.CurrentPositionID);
+                            int newPosIndex = _positionsList.FindIndex(p => p.Id == createdUser.CurrentPositionID);
                             if (newPosIndex != -1)
                             {
                                 comboBoxUserPosition.SelectedIndex = newPosIndex;
@@ -2845,7 +2845,7 @@ namespace Production_planning
                     {
                         // СЦЕНАРИЙ Б: РЕДАКТИРОВАНИЕ СУЩЕСТВУЮЩЕГО СОТРУДНИКА
                         // Остаемся в той должности, которая была открыта до редактирования
-                        int targetPosIndex = _positions.FindIndex(p => p.Id == currentSelectedPositionId);
+                        int targetPosIndex = _positionsList.FindIndex(p => p.Id == currentSelectedPositionId);
                         if (targetPosIndex != -1)
                         {
                             comboBoxUserPosition.SelectedIndex = targetPosIndex;
@@ -2901,7 +2901,7 @@ namespace Production_planning
                 if (listBoxUsers.SelectedIndex == -1 || comboBoxUserPosition.SelectedIndex == -1) return;
 
                 // 1. Запоминаем ID текущей должности и ID выбранного сотрудника
-                ulong currentSelectedPositionId = _positions[comboBoxUserPosition.SelectedIndex].Id;
+                ulong currentSelectedPositionId = _positionsList[comboBoxUserPosition.SelectedIndex].Id;
                 int selectedUserIndex = listBoxUsers.SelectedIndex;
                 int index = _employeeShortsIndexes[selectedUserIndex];
                 ulong userId = employeeShorts[index].Id;
@@ -2916,7 +2916,7 @@ namespace Production_planning
                     await LoadPositions();
 
                     // 3. Ищем индекс сохраненной должности в обновленном списке _positions
-                    int targetPosIndex = _positions.FindIndex(p => p.Id == currentSelectedPositionId);
+                    int targetPosIndex = _positionsList.FindIndex(p => p.Id == currentSelectedPositionId);
 
                     if (targetPosIndex != -1)
                     {

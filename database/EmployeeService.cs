@@ -769,18 +769,9 @@ namespace Production_planning
         // РАЗДЕЛ 3: СПРАВОЧНИКИ ДЛЯ КОМБОБОКСОВ ФОРМЫ (ДОЛЖНОСТИ И СТАНКИ)
         // =========================================================================
 
-        /// <summary>
-        /// Возвращает список всех должностей в системе
-        /// </summary>
-        public async Task<List<PositionLookupDto>> GetPositionsLookupAsync()
-        {
-            string sql = "SELECT id AS Id, name AS Name, system_role AS SystemRole FROM positions ORDER BY name ASC;";
-            using (var conn = new MySqlConnection(_connectionString))
-            {
-                var res = await conn.QueryAsync<PositionLookupDto>(sql);
-                return res.ToList();
-            }
-        }
+
+
+
 
         public string GetShortName(string lastName, string firstName, string patronymic)
         {

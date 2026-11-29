@@ -35,7 +35,7 @@ namespace database
                 sql += " WHERE is_active = 1";
             }
 
-            sql += " ORDER BY id;";
+            sql += " ORDER BY name ASC;";
 
             using (var conn = new MySqlConnection(_connectionString))
             {

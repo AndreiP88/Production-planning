@@ -10,7 +10,7 @@ namespace Production_planning
 {
     public partial class FormSelectUserPosition : MaterialForm
     {
-        private List<PositionLookupDto> _positions;
+        private List<PositionModel> _positions;
         private ulong _userId;
 
         // ПУБЛИЧНЫЕ СВОЙСТВА: Их будет считывать основная форма после закрытия этого окна
@@ -46,13 +46,13 @@ namespace Production_planning
 
             try
             {
-                EmployeeManagementService employeeService = new EmployeeManagementService(parameter.GetMySQLConnectionString());
+                PositionService employeeService = new PositionService(parameter.GetMySQLConnectionString());
 
-                _positions = await employeeService.GetPositionsLookupAsync();
+                _positions = await employeeService.GetPositionsAsync(false);
 
                 comboBoxPositions.Items.Clear();
 
-                foreach (PositionLookupDto position in _positions)
+                foreach (PositionModel position in _positions)
                 {
                     comboBoxPositions.Items.Add(position.Name);
                 }

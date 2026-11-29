@@ -12,6 +12,7 @@ namespace data
 
         public bool IsActive { get; set; }
         public string Description { get; set; }
+        public string DisplayText => $"{Name}";
 
         // Словарь для перевода системных ролей в понятный интерфейс
         public static readonly Dictionary<string, string> RoleDisplayNames = new Dictionary<string, string>
