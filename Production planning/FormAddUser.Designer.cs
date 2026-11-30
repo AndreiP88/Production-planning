@@ -496,7 +496,7 @@
             this.comboBoxTemplates.Depth = 0;
             this.comboBoxTemplates.Dock = System.Windows.Forms.DockStyle.Fill;
             this.comboBoxTemplates.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-            this.comboBoxTemplates.DropDownHeight = 174;
+            this.comboBoxTemplates.DropDownHeight = 432;
             this.comboBoxTemplates.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBoxTemplates.DropDownWidth = 121;
             this.comboBoxTemplates.Font = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -506,6 +506,7 @@
             this.comboBoxTemplates.IntegralHeight = false;
             this.comboBoxTemplates.ItemHeight = 43;
             this.comboBoxTemplates.Location = new System.Drawing.Point(3, 375);
+            this.comboBoxTemplates.MaxDropDownItems = 10;
             this.comboBoxTemplates.MouseState = MaterialSkin.MouseState.OUT;
             this.comboBoxTemplates.Name = "comboBoxTemplates";
             this.comboBoxTemplates.Size = new System.Drawing.Size(525, 49);
@@ -520,7 +521,7 @@
             this.comboBoxPositions.Depth = 0;
             this.comboBoxPositions.Dock = System.Windows.Forms.DockStyle.Fill;
             this.comboBoxPositions.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-            this.comboBoxPositions.DropDownHeight = 174;
+            this.comboBoxPositions.DropDownHeight = 432;
             this.comboBoxPositions.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBoxPositions.DropDownWidth = 121;
             this.comboBoxPositions.Font = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -530,6 +531,7 @@
             this.comboBoxPositions.IntegralHeight = false;
             this.comboBoxPositions.ItemHeight = 43;
             this.comboBoxPositions.Location = new System.Drawing.Point(3, 127);
+            this.comboBoxPositions.MaxDropDownItems = 10;
             this.comboBoxPositions.MouseState = MaterialSkin.MouseState.OUT;
             this.comboBoxPositions.Name = "comboBoxPositions";
             this.comboBoxPositions.Size = new System.Drawing.Size(525, 49);
@@ -543,7 +545,7 @@
             this.comboBoxEquipments.Depth = 0;
             this.comboBoxEquipments.Dock = System.Windows.Forms.DockStyle.Fill;
             this.comboBoxEquipments.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-            this.comboBoxEquipments.DropDownHeight = 174;
+            this.comboBoxEquipments.DropDownHeight = 432;
             this.comboBoxEquipments.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBoxEquipments.DropDownWidth = 121;
             this.comboBoxEquipments.Font = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -553,6 +555,7 @@
             this.comboBoxEquipments.IntegralHeight = false;
             this.comboBoxEquipments.ItemHeight = 43;
             this.comboBoxEquipments.Location = new System.Drawing.Point(3, 251);
+            this.comboBoxEquipments.MaxDropDownItems = 10;
             this.comboBoxEquipments.MouseState = MaterialSkin.MouseState.OUT;
             this.comboBoxEquipments.Name = "comboBoxEquipments";
             this.comboBoxEquipments.Size = new System.Drawing.Size(525, 49);
@@ -808,6 +811,7 @@
             this.dateTimePicker1.Name = "dateTimePicker1";
             this.dateTimePicker1.Size = new System.Drawing.Size(0, 21);
             this.dateTimePicker1.TabIndex = 2;
+            this.dateTimePicker1.CloseUp += new System.EventHandler(this.dateTimePicker1_CloseUp);
             this.dateTimePicker1.ValueChanged += new System.EventHandler(this.dateTimePicker1_ValueChanged);
             // 
             // textBoxDateHire
@@ -961,7 +965,7 @@
             this.comboBoxExternalStaff.Depth = 0;
             this.comboBoxExternalStaff.Dock = System.Windows.Forms.DockStyle.Fill;
             this.comboBoxExternalStaff.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-            this.comboBoxExternalStaff.DropDownHeight = 174;
+            this.comboBoxExternalStaff.DropDownHeight = 432;
             this.comboBoxExternalStaff.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBoxExternalStaff.DropDownWidth = 121;
             this.comboBoxExternalStaff.Enabled = false;
@@ -972,6 +976,7 @@
             this.comboBoxExternalStaff.IntegralHeight = false;
             this.comboBoxExternalStaff.ItemHeight = 43;
             this.comboBoxExternalStaff.Location = new System.Drawing.Point(13, 12);
+            this.comboBoxExternalStaff.MaxDropDownItems = 10;
             this.comboBoxExternalStaff.MouseState = MaterialSkin.MouseState.OUT;
             this.comboBoxExternalStaff.Name = "comboBoxExternalStaff";
             this.comboBoxExternalStaff.Size = new System.Drawing.Size(904, 49);

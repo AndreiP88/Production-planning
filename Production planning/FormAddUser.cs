@@ -490,7 +490,9 @@ namespace Production_planning
 
             // Записываем дату в нужном формате в MaterialTextBox
             textBoxDateHire.Text = dateTimePicker1.Value.ToString("dd.MM.yyyy");
-
+        }
+        private void dateTimePicker1_CloseUp(object sender, EventArgs e)
+        {
             // Возвращаем фокус на текстовое поле
             textBoxDateHire.Focus();
         }
@@ -588,17 +590,29 @@ namespace Production_planning
             }
         }
 
+        private void EnabledElements(bool enabled)
+        {
+            textBoxDateHire.Enabled = enabled;
+            buttonCalendarHire.Enabled = enabled;
+
+            textBoxDateFire.Visible = !enabled;
+            buttonCalendarFire.Visible = !enabled;
+
+            comboBoxPositions.Enabled = enabled;
+            tableLayoutPanel9.Enabled = enabled;
+
+            comboBoxEquipments.Enabled = enabled;
+            tableLayoutPanel7.Enabled = enabled;
+
+            comboBoxTemplates.Enabled = enabled;
+            tableLayoutPanel4.Enabled = enabled;
+        }
+
         private void buttonDecommission_Click(object sender, EventArgs e)
         {
             if (_isActive)
             {
                 _isActive = false;
-
-                textBoxDateHire.Enabled = false;
-                buttonCalendarHire.Enabled = false;
-
-                textBoxDateFire.Visible = true;
-                buttonCalendarFire.Visible = true;
 
                 _periodBuffer.NewValidFrom = null;
 
@@ -609,12 +623,6 @@ namespace Production_planning
             else
             {
                 _isActive = true;
-
-                textBoxDateHire.Enabled = true;
-                buttonCalendarHire.Enabled = true;
-
-                textBoxDateFire.Visible = false;
-                buttonCalendarFire.Visible = false;
 
                 if (_originalPeriodFireDate != null)
                 {
@@ -630,6 +638,8 @@ namespace Production_planning
                     buttonFire.Text = "Уволить";
                 }
             }
+
+            EnabledElements(_isActive);
         }
 
         private void comboBoxTemplates_SelectedIndexChanged(object sender, EventArgs e)
