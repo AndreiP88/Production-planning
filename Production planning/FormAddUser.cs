@@ -170,7 +170,7 @@ namespace Production_planning
 
                 foreach (ScheduleTemplateModel schedule in _schedules)
                 {
-                    comboBoxTemplates.Items.Add(schedule.Name);
+                    comboBoxTemplates.Items.Add(schedule.NameWithNextShift);
                 }
             }
             catch (Exception ex)

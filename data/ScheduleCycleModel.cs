@@ -36,6 +36,7 @@ namespace data
     {
         public int Id { get; set; }
         public string Name { get; set; }
+        public string NameWithNextShift { get; set; }
         public int CycleId { get; set; }
         public string CycleName { get; set; } // Название используемой схемы
         public string TargetTypeRaw { get; set; } // Сюда Dapper запишет строку из ENUM (universal, equipment, employee)

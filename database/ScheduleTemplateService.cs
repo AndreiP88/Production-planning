@@ -121,7 +121,7 @@ namespace database
         /// <summary>
         /// ПОЛУЧИТЬ ВСЕ БРИГАДЫ: Возвращает список бригад с названиями их базовых графиков
         /// </summary>
-        public async Task<List<ScheduleTemplateModel>> GetAllTemplatesAsync(ScheduleTargetType? filterType = null)
+        /*public async Task<List<ScheduleTemplateModel>> GetAllTemplatesAsync(ScheduleTargetType? filterType = null)
         {
             // Базовый SQL-запрос. Добавили выборку поля target_type
             string sql = @"
@@ -158,7 +158,76 @@ namespace database
                 var result = await connection.QueryAsync<ScheduleTemplateModel>(sql);
                 return result.ToList();
             }
+        }*/
+        public async Task<List<ScheduleTemplateModel>> GetAllTemplatesAsync(ScheduleTargetType? filterType = null)
+        {
+            string sql = @"
+                WITH RECURSIVE NextDays AS (
+                    SELECT 0 AS day_offset, CURDATE() AS check_date
+                    UNION ALL
+                    SELECT day_offset + 1, DATE_ADD(CURDATE(), INTERVAL day_offset + 1 DAY)
+                    FROM NextDays
+                    WHERE day_offset < 30
+                ),
+                TemplateShifts AS (
+                    SELECT 
+                        st.id AS template_id,
+                        nd.check_date,
+                        sd.name AS shift_name,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY st.id 
+                            ORDER BY nd.check_date ASC, sd.shift_number ASC
+                        ) AS rn
+                    FROM schedule_templates st
+                    JOIN schedule_cycles sc ON st.cycle_id = sc.id
+                    JOIN NextDays nd ON nd.day_offset < sc.cycle_length
+                    JOIN schedule_cycle_items sci ON sci.cycle_id = sc.id 
+                        AND sci.day_number = (((DATEDIFF(nd.check_date, st.base_date) % sc.cycle_length) + sc.cycle_length) % sc.cycle_length + 1)
+                    JOIN shift_definitions sd ON sci.shift_id = sd.id
+                    WHERE sd.shift_number != 0
+                )
+                SELECT st.id AS Id, 
+                       st.name AS Name,
+                       CASE 
+                           WHEN ts.check_date IS NOT NULL 
+                           THEN CONCAT(st.name, ' (', DATE_FORMAT(ts.check_date, '%d.%m'), ' - ', ts.shift_name, ')')
+                           ELSE st.name 
+                       END AS NameWithNextShift, 
+                       st.base_date AS BaseDate, 
+                       st.cycle_id AS CycleId, 
+                       st.target_type AS TargetTypeRaw,
+                       sc.name AS CycleName
+                FROM schedule_templates st
+                JOIN schedule_cycles sc ON st.cycle_id = sc.id
+                LEFT JOIN TemplateShifts ts ON ts.template_id = st.id AND ts.rn = 1";
+
+            if (filterType.HasValue)
+            {
+                if (filterType.Value == ScheduleTargetType.Equipment)
+                {
+                    sql += " WHERE st.target_type IN ('universal', 'equipment')";
+                }
+                else if (filterType.Value == ScheduleTargetType.Employee)
+                {
+                    sql += " WHERE st.target_type IN ('universal', 'employee')";
+                }
+                else if (filterType.Value == ScheduleTargetType.Universal)
+                {
+                    sql += " WHERE st.target_type = 'universal'";
+                }
+            }
+
+            sql += " ORDER BY st.name;";
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                var result = await connection.QueryAsync<ScheduleTemplateModel>(sql);
+                return result.ToList();
+            }
         }
+
+
+
 
 
         /// <summary>
