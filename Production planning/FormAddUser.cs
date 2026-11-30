@@ -266,6 +266,8 @@ namespace Production_planning
                         buttonFire.Text = "Уволить";
                     }
 
+                    EnabledElements(_isActive);
+
                     _periodBuffer = new PeriodUpdateBuffer
                     {
                         AssignmentId = _employee.CurrentPeriodId, // Передали ID строки!
@@ -554,7 +556,10 @@ namespace Production_planning
         {
             // Записываем дату в нужном формате в MaterialTextBox
             textBoxDateFire.Text = dateTimePicker2.Value.ToString("dd.MM.yyyy");
+        }
 
+        private void dateTimePicker2_CloseUp(object sender, EventArgs e)
+        {
             // Возвращаем фокус на текстовое поле
             textBoxDateFire.Focus();
         }
@@ -751,6 +756,108 @@ namespace Production_planning
                 // если планируете хранить сквозную связь баз данных
                 textBoxLastName.Tag = selectedEmp.id_common_employee;
             }
+        }
+
+        private void buttonCalendarPosition_Click(object sender, EventArgs e)
+        {
+            // Показываем выпадающий календарь стандартного DateTimePicker
+            // Для этого сам datetimePicker1 должен лежать на форме (можно скрыть его)
+            // Проверяем существование даты (защита от 32.01.2026, 29.02.2025 и т.д.)
+            string input = maskedTextBoxPositionDate.Text;
+
+            DateTime parsedDate;
+            bool isValidDate = DateTime.TryParseExact(input, "dd.MM.yyyy",
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out parsedDate);
+
+            if (isValidDate)
+            {
+                dateTimePositionAssign.Value = parsedDate;
+            }
+
+            dateTimePositionAssign.Focus();
+
+            SendKeys.Send("%{DOWN}");
+        }
+
+        private void dateTimePositionAssign_ValueChanged(object sender, EventArgs e)
+        {
+            // Записываем дату в нужном формате в MaterialTextBox
+            maskedTextBoxPositionDate.Text = dateTimePositionAssign.Value.ToString("dd.MM.yyyy");
+        }
+
+        private void dateTimePositionAssign_CloseUp(object sender, EventArgs e)
+        {
+            // Возвращаем фокус на текстовое поле
+            maskedTextBoxPositionDate.Focus();
+        }
+
+        private void buttonCalendarEquipmentAssign_Click(object sender, EventArgs e)
+        {
+            // Показываем выпадающий календарь стандартного DateTimePicker
+            // Для этого сам datetimePicker1 должен лежать на форме (можно скрыть его)
+            // Проверяем существование даты (защита от 32.01.2026, 29.02.2025 и т.д.)
+            string input = maskedTextBoxEquipmentDate.Text;
+
+            DateTime parsedDate;
+            bool isValidDate = DateTime.TryParseExact(input, "dd.MM.yyyy",
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out parsedDate);
+
+            if (isValidDate)
+            {
+                dateTimeEquipAssign.Value = parsedDate;
+            }
+
+            dateTimeEquipAssign.Focus();
+
+            SendKeys.Send("%{DOWN}");
+        }
+
+        private void dateTimeEquipAssign_ValueChanged(object sender, EventArgs e)
+        {
+            // Записываем дату в нужном формате в MaterialTextBox
+            maskedTextBoxEquipmentDate.Text = dateTimeEquipAssign.Value.ToString("dd.MM.yyyy");
+        }
+
+        private void dateTimeEquipAssign_CloseUp(object sender, EventArgs e)
+        {
+            // Возвращаем фокус на текстовое поле
+            maskedTextBoxEquipmentDate.Focus();
+        }
+
+        private void buttonCalendarTemplate_Click(object sender, EventArgs e)
+        {
+            // Показываем выпадающий календарь стандартного DateTimePicker
+            // Для этого сам datetimePicker1 должен лежать на форме (можно скрыть его)
+            // Проверяем существование даты (защита от 32.01.2026, 29.02.2025 и т.д.)
+            string input = maskedTextBoxTemplateDate.Text;
+
+            DateTime parsedDate;
+            bool isValidDate = DateTime.TryParseExact(input, "dd.MM.yyyy",
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out parsedDate);
+
+            if (isValidDate)
+            {
+                dateTimeTemplateAssign.Value = parsedDate;
+            }
+
+            dateTimeTemplateAssign.Focus();
+
+            SendKeys.Send("%{DOWN}");
+        }
+
+        private void dateTimeTemplateAssign_ValueChanged(object sender, EventArgs e)
+        {
+            // Записываем дату в нужном формате в MaterialTextBox
+            maskedTextBoxTemplateDate.Text = dateTimeTemplateAssign.Value.ToString("dd.MM.yyyy");
+        }
+
+        private void dateTimeTemplateAssign_CloseUp(object sender, EventArgs e)
+        {
+            // Возвращаем фокус на текстовое поле
+            maskedTextBoxTemplateDate.Focus();
         }
     }
 }

@@ -55,7 +55,7 @@
             this.buttonPositionAssignNew = new MaterialSkin.Controls.MaterialButton();
             this.buttonCalendarPosition = new MaterialSkin.Controls.MaterialButton();
             this.maskedTextBoxPositionDate = new MaterialSkin.Controls.MaterialMaskedTextBox();
-            this.dateTimePicker3 = new System.Windows.Forms.DateTimePicker();
+            this.dateTimePositionAssign = new System.Windows.Forms.DateTimePicker();
             this.tableLayoutPanel7 = new System.Windows.Forms.TableLayoutPanel();
             this.buttonCalendarEquipmentAssign = new MaterialSkin.Controls.MaterialButton();
             this.maskedTextBoxEquipmentDate = new MaterialSkin.Controls.MaterialMaskedTextBox();
@@ -72,6 +72,8 @@
             this.materialButton1 = new MaterialSkin.Controls.MaterialButton();
             this.materialButton2 = new MaterialSkin.Controls.MaterialButton();
             this.tableLayoutPanel6 = new System.Windows.Forms.TableLayoutPanel();
+            this.dateTimeEquipAssign = new System.Windows.Forms.DateTimePicker();
+            this.dateTimeTemplateAssign = new System.Windows.Forms.DateTimePicker();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
             this.tableLayoutPanel10.SuspendLayout();
@@ -367,9 +369,10 @@
             // 
             this.tableLayoutPanel4.ColumnCount = 4;
             this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 40F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
+            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 0F));
             this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 50F));
             this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 60F));
+            this.tableLayoutPanel4.Controls.Add(this.dateTimeTemplateAssign, 1, 0);
             this.tableLayoutPanel4.Controls.Add(this.buttonCalendarTemplate, 2, 0);
             this.tableLayoutPanel4.Controls.Add(this.maskedTextBoxTemplateDate, 0, 0);
             this.tableLayoutPanel4.Controls.Add(this.ButtonTemplateAssignNew, 3, 0);
@@ -390,7 +393,7 @@
             this.buttonCalendarTemplate.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.buttonCalendarTemplate.HighEmphasis = true;
             this.buttonCalendarTemplate.Icon = null;
-            this.buttonCalendarTemplate.Location = new System.Drawing.Point(197, 6);
+            this.buttonCalendarTemplate.Location = new System.Drawing.Point(194, 6);
             this.buttonCalendarTemplate.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.buttonCalendarTemplate.MouseState = MaterialSkin.MouseState.HOVER;
             this.buttonCalendarTemplate.Name = "buttonCalendarTemplate";
@@ -401,6 +404,7 @@
             this.buttonCalendarTemplate.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             this.buttonCalendarTemplate.UseAccentColor = false;
             this.buttonCalendarTemplate.UseVisualStyleBackColor = true;
+            this.buttonCalendarTemplate.Click += new System.EventHandler(this.buttonCalendarTemplate_Click);
             // 
             // maskedTextBoxTemplateDate
             // 
@@ -435,7 +439,7 @@
             this.maskedTextBoxTemplateDate.SelectionLength = 0;
             this.maskedTextBoxTemplateDate.SelectionStart = 0;
             this.maskedTextBoxTemplateDate.ShortcutsEnabled = true;
-            this.maskedTextBoxTemplateDate.Size = new System.Drawing.Size(182, 48);
+            this.maskedTextBoxTemplateDate.Size = new System.Drawing.Size(184, 48);
             this.maskedTextBoxTemplateDate.SkipLiterals = true;
             this.maskedTextBoxTemplateDate.TabIndex = 4;
             this.maskedTextBoxTemplateDate.TabStop = false;
@@ -454,12 +458,12 @@
             this.ButtonTemplateAssignNew.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ButtonTemplateAssignNew.HighEmphasis = true;
             this.ButtonTemplateAssignNew.Icon = null;
-            this.ButtonTemplateAssignNew.Location = new System.Drawing.Point(247, 6);
+            this.ButtonTemplateAssignNew.Location = new System.Drawing.Point(244, 6);
             this.ButtonTemplateAssignNew.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.ButtonTemplateAssignNew.MouseState = MaterialSkin.MouseState.HOVER;
             this.ButtonTemplateAssignNew.Name = "ButtonTemplateAssignNew";
             this.ButtonTemplateAssignNew.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.ButtonTemplateAssignNew.Size = new System.Drawing.Size(274, 37);
+            this.ButtonTemplateAssignNew.Size = new System.Drawing.Size(277, 37);
             this.ButtonTemplateAssignNew.TabIndex = 6;
             this.ButtonTemplateAssignNew.Text = "➡️ новый график";
             this.ButtonTemplateAssignNew.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -567,13 +571,13 @@
             // 
             this.tableLayoutPanel9.ColumnCount = 4;
             this.tableLayoutPanel9.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 40F));
-            this.tableLayoutPanel9.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
-            this.tableLayoutPanel9.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 55F));
+            this.tableLayoutPanel9.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 0F));
+            this.tableLayoutPanel9.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 50F));
             this.tableLayoutPanel9.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 60F));
             this.tableLayoutPanel9.Controls.Add(this.buttonPositionAssignNew, 3, 0);
             this.tableLayoutPanel9.Controls.Add(this.buttonCalendarPosition, 2, 0);
             this.tableLayoutPanel9.Controls.Add(this.maskedTextBoxPositionDate, 0, 0);
-            this.tableLayoutPanel9.Controls.Add(this.dateTimePicker3, 1, 0);
+            this.tableLayoutPanel9.Controls.Add(this.dateTimePositionAssign, 1, 0);
             this.tableLayoutPanel9.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel9.Location = new System.Drawing.Point(3, 178);
             this.tableLayoutPanel9.Name = "tableLayoutPanel9";
@@ -590,12 +594,12 @@
             this.buttonPositionAssignNew.Dock = System.Windows.Forms.DockStyle.Fill;
             this.buttonPositionAssignNew.HighEmphasis = true;
             this.buttonPositionAssignNew.Icon = null;
-            this.buttonPositionAssignNew.Location = new System.Drawing.Point(250, 6);
+            this.buttonPositionAssignNew.Location = new System.Drawing.Point(244, 6);
             this.buttonPositionAssignNew.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.buttonPositionAssignNew.MouseState = MaterialSkin.MouseState.HOVER;
             this.buttonPositionAssignNew.Name = "buttonPositionAssignNew";
             this.buttonPositionAssignNew.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.buttonPositionAssignNew.Size = new System.Drawing.Size(271, 37);
+            this.buttonPositionAssignNew.Size = new System.Drawing.Size(277, 37);
             this.buttonPositionAssignNew.TabIndex = 8;
             this.buttonPositionAssignNew.Text = "➡️ Новое назначение";
             this.buttonPositionAssignNew.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -612,17 +616,18 @@
             this.buttonCalendarPosition.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.buttonCalendarPosition.HighEmphasis = true;
             this.buttonCalendarPosition.Icon = null;
-            this.buttonCalendarPosition.Location = new System.Drawing.Point(195, 6);
+            this.buttonCalendarPosition.Location = new System.Drawing.Point(194, 6);
             this.buttonCalendarPosition.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.buttonCalendarPosition.MouseState = MaterialSkin.MouseState.HOVER;
             this.buttonCalendarPosition.Name = "buttonCalendarPosition";
             this.buttonCalendarPosition.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.buttonCalendarPosition.Size = new System.Drawing.Size(47, 37);
+            this.buttonCalendarPosition.Size = new System.Drawing.Size(42, 37);
             this.buttonCalendarPosition.TabIndex = 7;
             this.buttonCalendarPosition.Text = "🗓️";
             this.buttonCalendarPosition.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             this.buttonCalendarPosition.UseAccentColor = false;
             this.buttonCalendarPosition.UseVisualStyleBackColor = true;
+            this.buttonCalendarPosition.Click += new System.EventHandler(this.buttonCalendarPosition_Click);
             // 
             // maskedTextBoxPositionDate
             // 
@@ -657,7 +662,7 @@
             this.maskedTextBoxPositionDate.SelectionLength = 0;
             this.maskedTextBoxPositionDate.SelectionStart = 0;
             this.maskedTextBoxPositionDate.ShortcutsEnabled = true;
-            this.maskedTextBoxPositionDate.Size = new System.Drawing.Size(180, 48);
+            this.maskedTextBoxPositionDate.Size = new System.Drawing.Size(184, 48);
             this.maskedTextBoxPositionDate.SkipLiterals = true;
             this.maskedTextBoxPositionDate.TabIndex = 5;
             this.maskedTextBoxPositionDate.TabStop = false;
@@ -668,20 +673,23 @@
             this.maskedTextBoxPositionDate.UseSystemPasswordChar = false;
             this.maskedTextBoxPositionDate.ValidatingType = null;
             // 
-            // dateTimePicker3
+            // dateTimePositionAssign
             // 
-            this.dateTimePicker3.Location = new System.Drawing.Point(189, 3);
-            this.dateTimePicker3.Name = "dateTimePicker3";
-            this.dateTimePicker3.Size = new System.Drawing.Size(1, 21);
-            this.dateTimePicker3.TabIndex = 6;
+            this.dateTimePositionAssign.Location = new System.Drawing.Point(193, 3);
+            this.dateTimePositionAssign.Name = "dateTimePositionAssign";
+            this.dateTimePositionAssign.Size = new System.Drawing.Size(0, 21);
+            this.dateTimePositionAssign.TabIndex = 6;
+            this.dateTimePositionAssign.CloseUp += new System.EventHandler(this.dateTimePositionAssign_CloseUp);
+            this.dateTimePositionAssign.ValueChanged += new System.EventHandler(this.dateTimePositionAssign_ValueChanged);
             // 
             // tableLayoutPanel7
             // 
             this.tableLayoutPanel7.ColumnCount = 4;
             this.tableLayoutPanel7.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 40F));
-            this.tableLayoutPanel7.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
+            this.tableLayoutPanel7.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 0F));
             this.tableLayoutPanel7.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 50F));
             this.tableLayoutPanel7.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 60F));
+            this.tableLayoutPanel7.Controls.Add(this.dateTimeEquipAssign, 1, 0);
             this.tableLayoutPanel7.Controls.Add(this.buttonCalendarEquipmentAssign, 2, 0);
             this.tableLayoutPanel7.Controls.Add(this.maskedTextBoxEquipmentDate, 0, 0);
             this.tableLayoutPanel7.Controls.Add(this.buttonEquipmentAssignNew, 3, 0);
@@ -702,7 +710,7 @@
             this.buttonCalendarEquipmentAssign.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.buttonCalendarEquipmentAssign.HighEmphasis = true;
             this.buttonCalendarEquipmentAssign.Icon = null;
-            this.buttonCalendarEquipmentAssign.Location = new System.Drawing.Point(197, 6);
+            this.buttonCalendarEquipmentAssign.Location = new System.Drawing.Point(194, 6);
             this.buttonCalendarEquipmentAssign.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.buttonCalendarEquipmentAssign.MouseState = MaterialSkin.MouseState.HOVER;
             this.buttonCalendarEquipmentAssign.Name = "buttonCalendarEquipmentAssign";
@@ -713,6 +721,7 @@
             this.buttonCalendarEquipmentAssign.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             this.buttonCalendarEquipmentAssign.UseAccentColor = false;
             this.buttonCalendarEquipmentAssign.UseVisualStyleBackColor = true;
+            this.buttonCalendarEquipmentAssign.Click += new System.EventHandler(this.buttonCalendarEquipmentAssign_Click);
             // 
             // maskedTextBoxEquipmentDate
             // 
@@ -747,7 +756,7 @@
             this.maskedTextBoxEquipmentDate.SelectionLength = 0;
             this.maskedTextBoxEquipmentDate.SelectionStart = 0;
             this.maskedTextBoxEquipmentDate.ShortcutsEnabled = true;
-            this.maskedTextBoxEquipmentDate.Size = new System.Drawing.Size(182, 48);
+            this.maskedTextBoxEquipmentDate.Size = new System.Drawing.Size(184, 48);
             this.maskedTextBoxEquipmentDate.SkipLiterals = true;
             this.maskedTextBoxEquipmentDate.TabIndex = 4;
             this.maskedTextBoxEquipmentDate.TabStop = false;
@@ -766,12 +775,12 @@
             this.buttonEquipmentAssignNew.Dock = System.Windows.Forms.DockStyle.Fill;
             this.buttonEquipmentAssignNew.HighEmphasis = true;
             this.buttonEquipmentAssignNew.Icon = null;
-            this.buttonEquipmentAssignNew.Location = new System.Drawing.Point(247, 6);
+            this.buttonEquipmentAssignNew.Location = new System.Drawing.Point(244, 6);
             this.buttonEquipmentAssignNew.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.buttonEquipmentAssignNew.MouseState = MaterialSkin.MouseState.HOVER;
             this.buttonEquipmentAssignNew.Name = "buttonEquipmentAssignNew";
             this.buttonEquipmentAssignNew.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.buttonEquipmentAssignNew.Size = new System.Drawing.Size(274, 37);
+            this.buttonEquipmentAssignNew.Size = new System.Drawing.Size(277, 37);
             this.buttonEquipmentAssignNew.TabIndex = 6;
             this.buttonEquipmentAssignNew.Text = "➡️ новое рабочее место";
             this.buttonEquipmentAssignNew.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -783,10 +792,10 @@
             // 
             this.tableLayoutPanel5.ColumnCount = 6;
             this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
+            this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 0F));
             this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 50F));
             this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
+            this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 0F));
             this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 51F));
             this.tableLayoutPanel5.Controls.Add(this.dateTimePicker1, 1, 0);
             this.tableLayoutPanel5.Controls.Add(this.textBoxDateHire, 0, 0);
@@ -807,7 +816,7 @@
             this.dateTimePicker1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)));
             this.dateTimePicker1.CalendarFont = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.dateTimePicker1.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dateTimePicker1.Location = new System.Drawing.Point(210, 3);
+            this.dateTimePicker1.Location = new System.Drawing.Point(215, 3);
             this.dateTimePicker1.Name = "dateTimePicker1";
             this.dateTimePicker1.Size = new System.Drawing.Size(0, 21);
             this.dateTimePicker1.TabIndex = 2;
@@ -847,7 +856,7 @@
             this.textBoxDateHire.SelectionLength = 0;
             this.textBoxDateHire.SelectionStart = 0;
             this.textBoxDateHire.ShortcutsEnabled = true;
-            this.textBoxDateHire.Size = new System.Drawing.Size(201, 48);
+            this.textBoxDateHire.Size = new System.Drawing.Size(206, 48);
             this.textBoxDateHire.SkipLiterals = true;
             this.textBoxDateHire.TabIndex = 3;
             this.textBoxDateHire.TabStop = false;
@@ -914,7 +923,7 @@
             this.textBoxDateFire.SelectionLength = 0;
             this.textBoxDateFire.SelectionStart = 0;
             this.textBoxDateFire.ShortcutsEnabled = true;
-            this.textBoxDateFire.Size = new System.Drawing.Size(201, 48);
+            this.textBoxDateFire.Size = new System.Drawing.Size(206, 48);
             this.textBoxDateFire.SkipLiterals = true;
             this.textBoxDateFire.TabIndex = 5;
             this.textBoxDateFire.TabStop = false;
@@ -952,10 +961,11 @@
             // 
             // dateTimePicker2
             // 
-            this.dateTimePicker2.Location = new System.Drawing.Point(472, 3);
+            this.dateTimePicker2.Location = new System.Drawing.Point(477, 3);
             this.dateTimePicker2.Name = "dateTimePicker2";
-            this.dateTimePicker2.Size = new System.Drawing.Size(1, 21);
+            this.dateTimePicker2.Size = new System.Drawing.Size(0, 21);
             this.dateTimePicker2.TabIndex = 8;
+            this.dateTimePicker2.CloseUp += new System.EventHandler(this.dateTimePicker2_CloseUp);
             this.dateTimePicker2.ValueChanged += new System.EventHandler(this.dateTimePicker2_ValueChanged);
             // 
             // comboBoxExternalStaff
@@ -1062,6 +1072,24 @@
             this.tableLayoutPanel6.Size = new System.Drawing.Size(930, 665);
             this.tableLayoutPanel6.TabIndex = 1;
             // 
+            // dateTimeEquipAssign
+            // 
+            this.dateTimeEquipAssign.Location = new System.Drawing.Point(193, 3);
+            this.dateTimeEquipAssign.Name = "dateTimeEquipAssign";
+            this.dateTimeEquipAssign.Size = new System.Drawing.Size(0, 21);
+            this.dateTimeEquipAssign.TabIndex = 7;
+            this.dateTimeEquipAssign.CloseUp += new System.EventHandler(this.dateTimeEquipAssign_CloseUp);
+            this.dateTimeEquipAssign.ValueChanged += new System.EventHandler(this.dateTimeEquipAssign_ValueChanged);
+            // 
+            // dateTimeTemplateAssign
+            // 
+            this.dateTimeTemplateAssign.Location = new System.Drawing.Point(193, 3);
+            this.dateTimeTemplateAssign.Name = "dateTimeTemplateAssign";
+            this.dateTimeTemplateAssign.Size = new System.Drawing.Size(0, 21);
+            this.dateTimeTemplateAssign.TabIndex = 7;
+            this.dateTimeTemplateAssign.CloseUp += new System.EventHandler(this.dateTimeTemplateAssign_CloseUp);
+            this.dateTimeTemplateAssign.ValueChanged += new System.EventHandler(this.dateTimeTemplateAssign_ValueChanged);
+            // 
             // FormAddUser
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
@@ -1131,7 +1159,7 @@
         private MaterialSkin.Controls.MaterialButton buttonPositionAssignNew;
         private MaterialSkin.Controls.MaterialButton buttonCalendarPosition;
         private MaterialSkin.Controls.MaterialMaskedTextBox maskedTextBoxPositionDate;
-        private System.Windows.Forms.DateTimePicker dateTimePicker3;
+        private System.Windows.Forms.DateTimePicker dateTimePositionAssign;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel6;
         private MaterialSkin.Controls.MaterialTextBox textBoxFirstName;
         private MaterialSkin.Controls.MaterialTextBox textBoxMiddleName;
@@ -1145,5 +1173,7 @@
         private MaterialSkin.Controls.MaterialButton materialButton6;
         private MaterialSkin.Controls.MaterialButton materialButton5;
         private System.Windows.Forms.DateTimePicker dateTimePicker2;
+        private System.Windows.Forms.DateTimePicker dateTimeTemplateAssign;
+        private System.Windows.Forms.DateTimePicker dateTimeEquipAssign;
     }
 }

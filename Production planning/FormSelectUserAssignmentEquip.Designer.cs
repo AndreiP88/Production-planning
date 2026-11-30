@@ -60,16 +60,16 @@
             this.tableLayoutPanel1.Controls.Add(this.tableLayoutPanel3, 1, 5);
             this.tableLayoutPanel1.Controls.Add(this.materialLabel1, 1, 3);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel1.Location = new System.Drawing.Point(3, 88);
+            this.tableLayoutPanel1.Location = new System.Drawing.Point(3, 81);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 6;
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 60F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 30F));
+            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 9F));
+            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
+            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 9F));
+            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 28F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 70F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(696, 433);
+            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 65F));
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(696, 400);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
             // tableLayoutPanel4
@@ -77,19 +77,18 @@
             this.tableLayoutPanel4.ColumnCount = 4;
             this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 75F));
             this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 53F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 0F));
+            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 50F));
             this.tableLayoutPanel4.Controls.Add(this.buttonCalendarEquipAssignment, 3, 0);
             this.tableLayoutPanel4.Controls.Add(this.textBoxDateEquipAssignmentStart, 1, 0);
             this.tableLayoutPanel4.Controls.Add(this.comboBoxEquips, 0, 0);
             this.tableLayoutPanel4.Controls.Add(this.dateTimePicker1, 2, 0);
             this.tableLayoutPanel4.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel4.Location = new System.Drawing.Point(13, 13);
+            this.tableLayoutPanel4.Location = new System.Drawing.Point(13, 12);
             this.tableLayoutPanel4.Name = "tableLayoutPanel4";
             this.tableLayoutPanel4.RowCount = 1;
             this.tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel4.Size = new System.Drawing.Size(670, 54);
+            this.tableLayoutPanel4.Size = new System.Drawing.Size(670, 49);
             this.tableLayoutPanel4.TabIndex = 2;
             // 
             // buttonCalendarEquipAssignment
@@ -101,12 +100,12 @@
             this.buttonCalendarEquipAssignment.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.buttonCalendarEquipAssignment.HighEmphasis = true;
             this.buttonCalendarEquipAssignment.Icon = null;
-            this.buttonCalendarEquipAssignment.Location = new System.Drawing.Point(621, 6);
+            this.buttonCalendarEquipAssignment.Location = new System.Drawing.Point(624, 6);
             this.buttonCalendarEquipAssignment.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.buttonCalendarEquipAssignment.MouseState = MaterialSkin.MouseState.HOVER;
             this.buttonCalendarEquipAssignment.Name = "buttonCalendarEquipAssignment";
             this.buttonCalendarEquipAssignment.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.buttonCalendarEquipAssignment.Size = new System.Drawing.Size(45, 42);
+            this.buttonCalendarEquipAssignment.Size = new System.Drawing.Size(42, 37);
             this.buttonCalendarEquipAssignment.TabIndex = 5;
             this.buttonCalendarEquipAssignment.Text = "🗓️";
             this.buttonCalendarEquipAssignment.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -130,7 +129,7 @@
             this.textBoxDateEquipAssignmentStart.Hint = "Начало периода";
             this.textBoxDateEquipAssignmentStart.InsertKeyMode = System.Windows.Forms.InsertKeyMode.Default;
             this.textBoxDateEquipAssignmentStart.LeadingIcon = null;
-            this.textBoxDateEquipAssignmentStart.Location = new System.Drawing.Point(462, 3);
+            this.textBoxDateEquipAssignmentStart.Location = new System.Drawing.Point(468, 3);
             this.textBoxDateEquipAssignmentStart.Mask = "00\\.00\\.0000";
             this.textBoxDateEquipAssignmentStart.MaxLength = 32767;
             this.textBoxDateEquipAssignmentStart.MouseState = MaterialSkin.MouseState.OUT;
@@ -147,7 +146,7 @@
             this.textBoxDateEquipAssignmentStart.SelectionLength = 0;
             this.textBoxDateEquipAssignmentStart.SelectionStart = 0;
             this.textBoxDateEquipAssignmentStart.ShortcutsEnabled = true;
-            this.textBoxDateEquipAssignmentStart.Size = new System.Drawing.Size(147, 48);
+            this.textBoxDateEquipAssignmentStart.Size = new System.Drawing.Size(149, 48);
             this.textBoxDateEquipAssignmentStart.SkipLiterals = true;
             this.textBoxDateEquipAssignmentStart.TabIndex = 4;
             this.textBoxDateEquipAssignmentStart.TabStop = false;
@@ -179,17 +178,18 @@
             this.comboBoxEquips.MaxDropDownItems = 4;
             this.comboBoxEquips.MouseState = MaterialSkin.MouseState.OUT;
             this.comboBoxEquips.Name = "comboBoxEquips";
-            this.comboBoxEquips.Size = new System.Drawing.Size(453, 49);
+            this.comboBoxEquips.Size = new System.Drawing.Size(459, 49);
             this.comboBoxEquips.StartIndex = 0;
             this.comboBoxEquips.TabIndex = 0;
             // 
             // dateTimePicker1
             // 
-            this.dateTimePicker1.Location = new System.Drawing.Point(615, 3);
+            this.dateTimePicker1.Location = new System.Drawing.Point(623, 3);
             this.dateTimePicker1.Name = "dateTimePicker1";
-            this.dateTimePicker1.Size = new System.Drawing.Size(1, 20);
+            this.dateTimePicker1.Size = new System.Drawing.Size(0, 21);
             this.dateTimePicker1.TabIndex = 6;
-            this.dateTimePicker1.ValueChanged += new System.EventHandler(this.dateTimePicker1_ValueChanged_1);
+            this.dateTimePicker1.CloseUp += new System.EventHandler(this.dateTimePicker1_CloseUp);
+            this.dateTimePicker1.ValueChanged += new System.EventHandler(this.dateTimePicker1_ValueChanged);
             // 
             // tableLayoutPanel2
             // 
@@ -197,17 +197,17 @@
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel2.Controls.Add(this.listViewHistoryEquipAssignment, 0, 0);
             this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel2.Location = new System.Drawing.Point(13, 113);
+            this.tableLayoutPanel2.Location = new System.Drawing.Point(13, 104);
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
             this.tableLayoutPanel2.RowCount = 1;
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 247F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 247F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 247F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 247F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 247F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 247F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 247F));
-            this.tableLayoutPanel2.Size = new System.Drawing.Size(670, 247);
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 228F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 228F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 228F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 228F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 228F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 228F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 228F));
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(670, 228);
             this.tableLayoutPanel2.TabIndex = 0;
             // 
             // listViewHistoryEquipAssignment
@@ -225,13 +225,13 @@
             this.listViewHistoryEquipAssignment.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.Nonclickable;
             this.listViewHistoryEquipAssignment.HideSelection = false;
             this.listViewHistoryEquipAssignment.Location = new System.Drawing.Point(3, 3);
-            this.listViewHistoryEquipAssignment.MinimumSize = new System.Drawing.Size(200, 100);
+            this.listViewHistoryEquipAssignment.MinimumSize = new System.Drawing.Size(200, 92);
             this.listViewHistoryEquipAssignment.MouseLocation = new System.Drawing.Point(-1, -1);
             this.listViewHistoryEquipAssignment.MouseState = MaterialSkin.MouseState.OUT;
             this.listViewHistoryEquipAssignment.MultiSelect = false;
             this.listViewHistoryEquipAssignment.Name = "listViewHistoryEquipAssignment";
             this.listViewHistoryEquipAssignment.OwnerDraw = true;
-            this.listViewHistoryEquipAssignment.Size = new System.Drawing.Size(664, 241);
+            this.listViewHistoryEquipAssignment.Size = new System.Drawing.Size(664, 222);
             this.listViewHistoryEquipAssignment.TabIndex = 9;
             this.listViewHistoryEquipAssignment.UseCompatibleStateImageBehavior = false;
             this.listViewHistoryEquipAssignment.View = System.Windows.Forms.View.Details;
@@ -260,11 +260,11 @@
             this.tableLayoutPanel3.Controls.Add(this.materialButton1, 1, 0);
             this.tableLayoutPanel3.Controls.Add(this.materialButton2, 2, 0);
             this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 366);
+            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 338);
             this.tableLayoutPanel3.Name = "tableLayoutPanel3";
             this.tableLayoutPanel3.RowCount = 1;
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel3.Size = new System.Drawing.Size(670, 64);
+            this.tableLayoutPanel3.Size = new System.Drawing.Size(670, 59);
             this.tableLayoutPanel3.TabIndex = 2;
             // 
             // materialButton1
@@ -280,7 +280,7 @@
             this.materialButton1.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialButton1.Name = "materialButton1";
             this.materialButton1.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.materialButton1.Size = new System.Drawing.Size(232, 52);
+            this.materialButton1.Size = new System.Drawing.Size(232, 47);
             this.materialButton1.TabIndex = 0;
             this.materialButton1.Text = "Назначить на новое рабочее место";
             this.materialButton1.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -301,7 +301,7 @@
             this.materialButton2.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialButton2.Name = "materialButton2";
             this.materialButton2.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.materialButton2.Size = new System.Drawing.Size(112, 52);
+            this.materialButton2.Size = new System.Drawing.Size(112, 47);
             this.materialButton2.TabIndex = 1;
             this.materialButton2.Text = "Отмена";
             this.materialButton2.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -315,25 +315,25 @@
             this.materialLabel1.Depth = 0;
             this.materialLabel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.materialLabel1.Font = new System.Drawing.Font("Roboto", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.materialLabel1.Location = new System.Drawing.Point(13, 80);
+            this.materialLabel1.Location = new System.Drawing.Point(13, 73);
             this.materialLabel1.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialLabel1.Name = "materialLabel1";
-            this.materialLabel1.Size = new System.Drawing.Size(670, 30);
+            this.materialLabel1.Size = new System.Drawing.Size(670, 28);
             this.materialLabel1.TabIndex = 10;
             this.materialLabel1.Text = "История назначений";
             this.materialLabel1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // FormSelectUserAssignmentEquip
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(702, 524);
+            this.ClientSize = new System.Drawing.Size(702, 484);
             this.Controls.Add(this.tableLayoutPanel1);
             this.FormStyle = MaterialSkin.Controls.MaterialForm.FormStyles.ActionBar_64;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "FormSelectUserAssignmentEquip";
-            this.Padding = new System.Windows.Forms.Padding(3, 88, 3, 3);
+            this.Padding = new System.Windows.Forms.Padding(3, 81, 3, 3);
             this.Sizable = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Назначение на новое рабочее место";

@@ -140,11 +140,12 @@ namespace Production_planning
         {
             // Записываем дату в нужном формате в MaterialTextBox
             textBoxDateEquipAssignmentStart.Text = dateTimePicker1.Value.ToString("dd.MM.yyyy");
-
+        }
+        private void dateTimePicker1_CloseUp(object sender, EventArgs e)
+        {
             // Возвращаем фокус на текстовое поле
             textBoxDateEquipAssignmentStart.Focus();
         }
-
         private void textBoxDateTemplateStart_Leave(object sender, EventArgs e)
         {
             string input = textBoxDateEquipAssignmentStart.Text;
@@ -197,12 +198,5 @@ namespace Production_planning
 
             SendKeys.Send("%{DOWN}");
         }
-
-        private void dateTimePicker1_ValueChanged_1(object sender, EventArgs e)
-        {
-            textBoxDateEquipAssignmentStart.Text = dateTimePicker1.Value.ToString("dd.MM.yyyy");
-        }
-
-        
     }
 }
