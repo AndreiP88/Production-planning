@@ -272,4 +272,14 @@ namespace data
         Transferred = 3   // ➡️ Переведен на другое оборудование
     }
 
+    public class EmployeeCalendarDayModel
+    {
+        public DateTime DayDate { get; set; }
+        public int DayNumber { get; set; }
+        public int ShiftNumber { get; set; }
+        public string AbsenceName { get; set; }
+        public string AbsenceColor { get; set; }
+        public bool IsEmployed { get; set; }
+    }
+
 }

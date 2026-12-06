@@ -207,6 +207,65 @@ namespace Production_planning
                 return card;
             }
         }
+
+        public async Task<List<EmployeeCalendarDayModel>> GetEmployeeMonthCalendarFromDbAsync(ulong employeeId, DateTime monthDate)
+        {
+            const string sql = @"
+                    WITH RECURSIVE MonthDays AS (
+                        SELECT DATE_FORMAT(@TargetMonthDate, '%Y-%m-01') AS day_date
+                        UNION ALL
+                        SELECT day_date + INTERVAL 1 DAY
+                        FROM MonthDays
+                        WHERE day_date < LAST_DAY(@TargetMonthDate)
+                    )
+                    SELECT 
+                        md.day_date AS DayDate,
+                        DAY(md.day_date) AS DayNumber,
+                        COALESCE((
+                            SELECT sd.shift_number
+                            FROM employee_schedule_assignments esa
+                            JOIN schedule_templates st ON esa.template_id = st.id
+                            JOIN schedule_cycles sc ON st.cycle_id = sc.id
+                            JOIN schedule_cycle_items sci ON sci.cycle_id = sc.id 
+                                AND sci.day_number = (((DATEDIFF(md.day_date, st.base_date) % sc.cycle_length) + sc.cycle_length) % sc.cycle_length + 1)
+                            JOIN shift_definitions sd ON sci.shift_id = sd.id
+                            WHERE esa.employee_id = @EmployeeId 
+                              AND esa.valid_from <= md.day_date
+                            ORDER BY esa.valid_from DESC, esa.id DESC 
+                            LIMIT 1
+                        ), 0) AS ShiftNumber,
+                        abt.name AS AbsenceName,
+                        abt.status_color AS AbsenceColor,
+                        CASE WHEN EXISTS (
+                            SELECT 1 FROM employment_periods ep 
+                            WHERE ep.employee_id = @EmployeeId 
+                              AND md.day_date >= ep.hire_date 
+                              AND (ep.fire_date IS NULL OR md.day_date <= ep.fire_date)
+                        ) THEN 1 ELSE 0 END AS IsEmployed
+                    FROM MonthDays md
+                    LEFT JOIN absences a ON a.id = (
+                        SELECT id FROM absences 
+                        WHERE employee_id = @EmployeeId 
+                          AND md.day_date >= start_date 
+                          AND (end_date IS NULL OR md.day_date <= end_date)
+                        ORDER BY start_date DESC LIMIT 1
+                    )
+                    LEFT JOIN absence_types abt ON a.type_id = abt.id
+                    ORDER BY md.day_date;";
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                var result = await connection.QueryAsync<EmployeeCalendarDayModel>(sql, new
+                {
+                    EmployeeId = employeeId,
+                    TargetMonthDate = monthDate.ToString("yyyy-MM-01")
+                });
+
+                return result.ToList();
+            }
+        }
+
+
         /// <summary>
         /// Получает список всех работающих сотрудников из внешней базы MS SQL Server
         /// </summary>

@@ -126,6 +126,8 @@ namespace Production_planning
 
             materialTabControl1.SelectedIndex = 0;
             materialTabControl1_SelectedIndexChangedAsync(sender, e);
+
+            InitCalendarGrid();
         }
 
         
@@ -2803,6 +2805,145 @@ namespace Production_planning
             await OpenUserCardAsync(userId);
         }
 
+        private DateTime _currentCalendarMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+        private void InitCalendarGrid()
+        {
+            gridEmployeeCalendar.Columns.Clear();
+            gridEmployeeCalendar.Rows.Clear();
+
+            string[] daysOfWeek = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс" };
+            foreach (var day in daysOfWeek)
+            {
+                var col = new DataGridViewTextBoxColumn
+                {
+                    HeaderText = day,
+                    SortMode = DataGridViewColumnSortMode.NotSortable,
+                    AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+                };
+                gridEmployeeCalendar.Columns.Add(col);
+            }
+
+            gridEmployeeCalendar.RowHeadersVisible = false;
+            gridEmployeeCalendar.AllowUserToAddRows = false;
+            gridEmployeeCalendar.AllowUserToResizeRows = false;
+            gridEmployeeCalendar.AllowUserToResizeColumns = false;
+            gridEmployeeCalendar.ReadOnly = true;
+            gridEmployeeCalendar.MultiSelect = false;
+            gridEmployeeCalendar.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            gridEmployeeCalendar.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            gridEmployeeCalendar.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+            // Убираем синее выделение при клике
+            gridEmployeeCalendar.DefaultCellStyle.SelectionBackColor = Color.Transparent;
+            gridEmployeeCalendar.DefaultCellStyle.SelectionForeColor = Color.Black;
+
+            // Добавляем ровно 6 строк (максимальное количество недель в месяце)
+            for (int i = 0; i < 6; i++)
+            {
+                int idx = gridEmployeeCalendar.Rows.Add();
+                gridEmployeeCalendar.Rows[idx].Height = 42;
+            }
+        }
+
+        private async Task LoadEmployeeCalendarAsync(ulong employeeId, DateTime monthDate)
+        {
+            labelEmployeeCalendar.Text = monthDate.ToString("MMMM yyyy", new System.Globalization.CultureInfo("ru-RU"));
+
+            // Получаем данные из БД через Dapper
+            ConnectionParameter parameter = new ConnectionParameter();
+
+            EmployeeManagementService employeeService = new EmployeeManagementService(parameter.GetMySQLConnectionString());
+            var daysData = await employeeService.GetEmployeeMonthCalendarFromDbAsync(employeeId, monthDate);
+
+            // Очищаем ячейки перед заполнением
+            for (int r = 0; r < 6; r++)
+            {
+                for (int c = 0; c < 7; c++)
+                {
+                    var cell = gridEmployeeCalendar.Rows[r].Cells[c];
+                    cell.Value = "";
+                    cell.Style.BackColor = Color.FromArgb(245, 245, 245); // Пустые дни до/после месяца
+                    cell.Style.ForeColor = Color.Black;
+                    cell.ToolTipText = "";
+                }
+            }
+
+            if (daysData.Count == 0) return;
+
+            // Вычисляем день недели первого числа месяца (Пн = 0 ... Вс = 6)
+            int firstDayOfWeek = ((int)daysData[0].DayDate.DayOfWeek + 6) % 7;
+
+            int currentRow = 0;
+            int currentCol = firstDayOfWeek;
+
+            foreach (var day in daysData)
+            {
+                var cell = gridEmployeeCalendar.Rows[currentRow].Cells[currentCol];
+
+                if (!day.IsEmployed)
+                {
+                    // Сотрудник еще не принят или уже уволен
+                    cell.Value = $"{day.DayNumber}\n—";
+                    cell.Style.BackColor = Color.White;
+                    cell.Style.ForeColor = Color.LightGray;
+                }
+                else if (!string.IsNullOrEmpty(day.AbsenceName))
+                {
+                    // Есть отсутствие (больничный, отпуск) — красим в цвет из справочника
+                    cell.Value = $"{day.DayNumber}\n({day.ShiftNumber})";
+                    cell.ToolTipText = $"{day.AbsenceName} (по графику смена: {day.ShiftNumber})";
+
+                    try
+                    {
+                        Color absColor = ColorTranslator.FromHtml(day.AbsenceColor);
+                        cell.Style.BackColor = absColor;
+                        cell.Style.ForeColor = absColor.GetBrightness() < 0.5 ? Color.White : Color.Black;
+                    }
+                    catch
+                    {
+                        cell.Style.BackColor = Color.LightCoral;
+                    }
+                }
+                else
+                {
+                    // Обычный день по графику
+                    string shiftText = day.ShiftNumber == 0 ? "вых" : $"см. {day.ShiftNumber}";
+                    cell.Value = $"{day.DayNumber}\n{shiftText}";
+                    cell.ToolTipText = day.ShiftNumber == 0 ? "Выходной по графику" : $"Рабочая смена №{day.ShiftNumber}";
+
+                    if (day.ShiftNumber == 0)
+                    {
+                        cell.Style.BackColor = Color.White;
+                        cell.Style.ForeColor = Color.Gray;
+                    }
+                    else
+                    {
+                        // Легкая подсветка рабочих смен (например, светло-голубой или мятный)
+                        cell.Style.BackColor = Color.FromArgb(232, 245, 233);
+                        cell.Style.ForeColor = Color.Black;
+                    }
+                }
+
+                // Выделяем сегодняшний день жирным шрифтом
+                if (day.DayDate.Date == DateTime.Today)
+                {
+                    cell.Style.Font = new Font(gridEmployeeCalendar.Font, FontStyle.Bold);
+                }
+
+                // Переход к следующей ячейке календаря
+                currentCol++;
+                if (currentCol > 6)
+                {
+                    currentCol = 0;
+                    currentRow++;
+                }
+            }
+
+            gridEmployeeCalendar.ClearSelection();
+        }
+
+
         private async Task OpenUserCardAsync(ulong userId = 0)
         {
             try
@@ -2899,77 +3040,6 @@ namespace Production_planning
             }
         }
 
-        private async Task ViewFullUserCard()
-        {
-            try
-            {
-                if (listBoxUsers.SelectedIndex == -1 || comboBoxUserPosition.SelectedIndex == -1) return;
-
-                // 1. Запоминаем ID текущей должности и ID выбранного сотрудника
-                ulong currentSelectedPositionId = _positionsList[comboBoxUserPosition.SelectedIndex].Id;
-                int selectedUserIndex = listBoxUsers.SelectedIndex;
-                int index = _employeeShortsIndexes[selectedUserIndex];
-                ulong userId = employeeShorts[index].Id;
-
-                FormAddUser form = new FormAddUser(userId);
-                DialogResult result = form.ShowDialog();
-
-                if (result == DialogResult.OK)
-                {
-                    // 2. Перезагружаем данные из базы
-                    await UpdateUsersShortInfo();
-                    await LoadPositions();
-
-                    // 3. Ищем индекс сохраненной должности в обновленном списке _positions
-                    int targetPosIndex = _positionsList.FindIndex(p => p.Id == currentSelectedPositionId);
-
-                    if (targetPosIndex != -1)
-                    {
-                        comboBoxUserPosition.SelectedIndex = targetPosIndex;
-                    }
-                    else if (comboBoxUserPosition.Items.Count > 0)
-                    {
-                        comboBoxUserPosition.SelectedIndex = 0;
-                    }
-
-                    // 4. Загружаем список сотрудников для выбранной должности
-                    await LoadUserListToListBox();
-
-                    // 5. Ищем отредактированного сотрудника в новом списке по его ID
-                    int targetUserListBoxIndex = -1;
-                    for (int i = 0; i < _employeeShortsIndexes.Count; i++)
-                    {
-                        int cacheIndex = _employeeShortsIndexes[i];
-                        if (employeeShorts[cacheIndex].Id == userId)
-                        {
-                            targetUserListBoxIndex = i;
-                            break;
-                        }
-                    }
-
-                    // 6. Восстанавливаем выделение (или сбрасываем, если должность изменилась)
-                    if (targetUserListBoxIndex != -1)
-                    {
-                        listBoxUsers.SelectedIndex = targetUserListBoxIndex;
-
-                        // Вызываем обновление правых полей (замените на имя вашего обработчика клика по списку)
-                        listBoxUsers_SelectedIndexChanged(listBoxUsers, listBoxUsers.SelectedItem);
-                    }
-                    else
-                    {
-                        listBoxUsers.SelectedIndex = -1;
-                        ClearUserShortInfo();
-                    }
-
-                    listBoxUsers.Refresh();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ошибка получения полной информации сотрудника:\n {ex}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
         private void ClearUserShortInfo()
         {
             textBoxUserLastName.Text = "";
@@ -2984,7 +3054,7 @@ namespace Production_planning
             textBoxUserSchedule.Text = "";
         }
 
-        private void listBoxUsers_SelectedIndexChanged(object sender, MaterialListBoxItem selectedItem)
+        private async void listBoxUsers_SelectedIndexChanged(object sender, MaterialListBoxItem selectedItem)
         {
             try
             {
@@ -3013,6 +3083,12 @@ namespace Production_planning
                     {
                         buttonUserAbsenceAdd.Enabled = false;
                     }
+
+                    // Берем первый день текущего месяца
+                    DateTime currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+                    // Загружаем данные из БД и раскрашиваем ячейки
+                    await LoadEmployeeCalendarAsync(employeeShorts[index].Id, currentMonth);
                 }
                 else
                 {
