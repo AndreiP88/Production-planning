@@ -78,7 +78,7 @@ namespace Production_planning
                     e.first_name AS FirstName, 
                     e.patronymic AS Patronymic,
             
-                    -- Возвращаем 1 (работает) или 0 (уволен) без использования кириллицы
+                    -- Возвращаем 1 (работает) или 0 (уволен)
                     CASE WHEN active_periods.employee_id IS NOT NULL THEN 1 ELSE 0 END AS IsActive,
             
                     p.id AS CurrentPositionID,
@@ -86,7 +86,23 @@ namespace Production_planning
                     st.name AS CurrentSchedule,
                     eq.name AS CurrentEquipment,
                     wa.name AS CurrentWorkArea,
-                    ec.contact_value AS PrimaryPhone
+                    ec.contact_value AS PrimaryPhone,
+
+                    -- Новое поле: текущее отсутствие (если есть на сегодня)
+                    CASE 
+                        WHEN active_abs.id IS NOT NULL THEN 
+                            CONCAT(
+                                abt.name, 
+                                ' (с ', DATE_FORMAT(active_abs.start_date, '%d.%m.%Y'),
+                                CASE 
+                                    WHEN active_abs.end_date IS NOT NULL THEN CONCAT(' по ', DATE_FORMAT(active_abs.end_date, '%d.%m.%Y'), ')')
+                                    ELSE ')'
+                                END
+                            )
+                        ELSE NULL 
+                    END AS CurrentAbsence,
+                    abt.status_color AS AbsenceColor -- Опционально: можно подкрасить поле статуса цветом из справочника
+
                 FROM employees e
         
                 LEFT JOIN (
@@ -94,6 +110,16 @@ namespace Production_planning
                     FROM employment_periods 
                     WHERE hire_date <= CURDATE() AND (fire_date IS NULL OR fire_date >= CURDATE())
                 ) active_periods ON active_periods.employee_id = e.id
+
+                -- Присоединяем активное на сегодня отсутствие (больничный, отпуск и т.д.)
+                LEFT JOIN absences active_abs ON active_abs.id = (
+                    SELECT id FROM absences 
+                    WHERE employee_id = e.id 
+                      AND start_date <= CURDATE() 
+                      AND (end_date IS NULL OR end_date >= CURDATE())
+                    ORDER BY start_date DESC, id DESC LIMIT 1
+                )
+                LEFT JOIN absence_types abt ON active_abs.type_id = abt.id
         
                 LEFT JOIN employee_position_assignments epa ON epa.id = (
                     SELECT id FROM employee_position_assignments 

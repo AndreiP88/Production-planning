@@ -27,7 +27,10 @@ namespace data
         public string FirstName { get; set; }
         public string Patronymic { get; set; }
         public int IsActive { get; set; }
-        public string CurrentStatus => IsActive == 1 ? "Работает" : "Уволен";     // "Работает" или "Уволен"
+        //public string CurrentStatus => IsActive == 1 ? "Работает" : "Уволен";     // "Работает" или "Уволен"
+        public string CurrentStatus => IsActive == 1 ? "Работает" + (CurrentAbsence != null ? " " + CurrentAbsence : "") : "Уволен";     // "Работает" или "Уволен"
+        public string CurrentAbsence { get; set; }
+        public string AbsenceColor { get; set; }
         public ulong CurrentPositionID { get; set; }
         public string CurrentPosition { get; set; }   // На текущую дату
         public string CurrentSchedule { get; set; }   // На текущую дату
