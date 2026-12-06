@@ -2769,12 +2769,17 @@ namespace Production_planning
                 {
                     if (employeeShorts[i].CurrentPositionID == _positionsList[comboBoxUserPosition.SelectedIndex].Id)
                     {
+                        string status = "";
+                        status += employeeShorts[i].IsActive == 0 ? "⚪ " : "";
+                        status += employeeShorts[i].CurrentAbsence != null ? "⏳ " : "";
+
                         _employeeShortsIndexes.Add(i);
 
                         MaterialListBoxItem item = new MaterialListBoxItem
                         {
-                            Text = employeeShorts[i].FullName
+                            Text = status + employeeShorts[i].FullName
                         };
+                        
 
                         listBoxUsers.Items.Add(item);
                     }
