@@ -128,6 +128,7 @@ namespace Production_planning
             materialTabControl1_SelectedIndexChangedAsync(sender, e);
 
             InitCalendarGrid();
+            InitOverridesGrid();
         }
 
         
@@ -2805,6 +2806,10 @@ namespace Production_planning
             await OpenUserCardAsync(userId);
         }
 
+
+        /// <summary>
+        /// Календарь смен в карточке сотрудника
+        /// </summary>
         private DateTime _currentCalendarMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 
         private void InitCalendarGrid()
@@ -2833,6 +2838,8 @@ namespace Production_planning
             gridEmployeeCalendar.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             gridEmployeeCalendar.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             gridEmployeeCalendar.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+            gridEmployeeCalendar.AlternatingRowsDefaultCellStyle.Font = gridEmployeeCalendar.DefaultCellStyle.Font;
 
             // Убираем синее выделение при клике
             gridEmployeeCalendar.DefaultCellStyle.SelectionBackColor = Color.Transparent;
@@ -2890,18 +2897,19 @@ namespace Production_planning
             {
                 var cell = gridEmployeeCalendar.Rows[currentRow].Cells[currentCol];
 
+                //cell.ToolTipText = $"{day.AbsenceName} (По графику: {(day.ShiftNumber == 0 ? "Выходной" : day.ShiftNumber.ToString() + " смена")})";
+
                 if (!day.IsEmployed)
                 {
-                    // Сотрудник еще не принят или уже уволен
                     cell.Value = $"{day.DayNumber}\n—";
                     cell.Style.BackColor = Color.White;
                     cell.Style.ForeColor = Color.LightGray;
                 }
                 else if (!string.IsNullOrEmpty(day.AbsenceName))
                 {
-                    // Есть отсутствие (больничный, отпуск) — красим в цвет из справочника
-                    cell.Value = $"{day.DayNumber}\n({day.ShiftNumber})";
-                    cell.ToolTipText = $"{day.AbsenceName} (По графику: {(day.ShiftNumber == 0 ? "Выходной" : day.ShiftNumber.ToString() + " смена")})";
+                    string planInfo = string.IsNullOrEmpty(day.ShiftsText) ? "" : $"\n({day.ShiftsText.Replace("\n", ", ")})";
+                    cell.Value = $"{day.DayNumber}{planInfo}";
+                    cell.ToolTipText = $"{day.AbsenceName} (По графику: {(day.ShiftsText == null ? "Выходной" : day.ShiftsText)})";
 
                     try
                     {
@@ -2914,22 +2922,38 @@ namespace Production_planning
                         cell.Style.BackColor = Color.LightCoral;
                     }
                 }
+                else if (string.IsNullOrEmpty(day.ShiftsText))
+                {
+                    // Выходной день (по графику или из-за отмены)
+                    string mark = day.HasOverride ? "*" : "";
+                    cell.Value = $"{day.DayNumber}\n{mark}";
+                    cell.ToolTipText = day.HasOverride ? day.OverrideInfo : "Выходной по графику";
+
+                    cell.Style.BackColor = day.HasOverride ? Color.FromArgb(255, 243, 224) : Color.White;
+                    cell.Style.ForeColor = Color.Gray;
+                }
                 else
                 {
-                    // Обычный день по графику
-                    string shiftText = day.ShiftNumber == 0 ? "" : $"{day.ShiftNumber} смена";
-                    cell.Value = $"{day.DayNumber}\n{shiftText}";
-                    cell.ToolTipText = day.ShiftNumber == 0 ? "Выходной по графику" : $"Рабочая смена №{day.ShiftNumber}";
+                    // Один или несколько рабочих выходов за день
+                    cell.Value = $"{day.DayNumber}\n{day.ShiftsText}";
+                    cell.ToolTipText = day.HasOverride ? day.OverrideInfo : "Работа по штатному графику";
 
-                    if (day.ShiftNumber == 0)
+                    // Если в этот день есть двойная смена (перенос строки) — можно выделить чуть ярче
+                    bool isDoubleShift = day.ShiftsText.Contains("\n");
+
+                    if (isDoubleShift)
                     {
-                        cell.Style.BackColor = Color.White;
-                        cell.Style.ForeColor = Color.Gray;
+                        cell.Style.BackColor = Color.FromArgb(255, 249, 196); // Мягкий желтый акцент на двойную смену
+                        cell.Style.ForeColor = Color.Black;
+                    }
+                    else if (day.HasOverride)
+                    {
+                        cell.Style.BackColor = Color.FromArgb(227, 242, 253); // Голубой для одиночного ручного выхода
+                        cell.Style.ForeColor = Color.FromArgb(13, 71, 161);
                     }
                     else
                     {
-                        // Легкая подсветка рабочих смен (например, светло-голубой или мятный)
-                        cell.Style.BackColor = Color.FromArgb(232, 245, 233);
+                        cell.Style.BackColor = Color.FromArgb(232, 245, 233); // Зеленый для штатной смены
                         cell.Style.ForeColor = Color.Black;
                     }
                 }
@@ -2951,6 +2975,163 @@ namespace Production_planning
 
             gridEmployeeCalendar.ClearSelection();
         }
+
+        /// <summary>
+        /// Список назначений сотрудника в карточке
+        /// </summary>
+        /// <returns></returns>
+        private List<EmployeeOverrideItemModel> _currentMonthOverrides = new List<EmployeeOverrideItemModel>();
+
+        private void InitOverridesGrid()
+        {
+            gridEmployeeOverrides.Columns.Clear();
+            gridEmployeeOverrides.Columns.Add("Date", "Дата");
+            gridEmployeeOverrides.Columns.Add("Shift", "Смена");
+            gridEmployeeOverrides.Columns.Add("Equip", "Рабочее место");
+            gridEmployeeOverrides.Columns.Add("Type", "Тип");
+            gridEmployeeOverrides.Columns.Add("Status", "Статус");
+            gridEmployeeOverrides.Columns.Add("Comment", "Комментарий");
+
+            gridEmployeeOverrides.Columns["Date"].Width = 85;
+            gridEmployeeOverrides.Columns["Shift"].Width = 120;
+            gridEmployeeOverrides.Columns["Equip"].Width = 200;
+            gridEmployeeOverrides.Columns["Type"].Width = 160;
+            gridEmployeeOverrides.Columns["Status"].Width = 110;
+            gridEmployeeOverrides.Columns["Comment"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+
+            gridEmployeeOverrides.RowHeadersVisible = false;
+            gridEmployeeOverrides.AllowUserToAddRows = false;
+            gridEmployeeOverrides.AllowUserToResizeRows = false;
+            gridEmployeeOverrides.ReadOnly = true;
+            gridEmployeeOverrides.MultiSelect = false;
+            gridEmployeeOverrides.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            gridEmployeeOverrides.AlternatingRowsDefaultCellStyle.Font = gridEmployeeOverrides.DefaultCellStyle.Font;
+        }
+
+        private async Task LoadEmployeeOverridesAsync(ulong employeeId, DateTime monthDate)
+        {
+            ConnectionParameter parameter = new ConnectionParameter();
+
+            EmployeeManagementService employeeService = new EmployeeManagementService(parameter.GetMySQLConnectionString());
+            _currentMonthOverrides = await employeeService.GetEmployeeMonthOverridesAsync(employeeId, monthDate);
+
+            gridEmployeeOverrides.Rows.Clear();
+
+            int rowFirst = gridEmployeeOverrides.Rows.Add();
+
+            gridEmployeeOverrides.Rows[rowFirst].Height = 40;
+
+            GridHelper.MergeCells(gridEmployeeOverrides, "Дата", rowFirst, 0, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Смена", rowFirst, 1, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Рабочее место", rowFirst, 2, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Тип", rowFirst, 3, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Статус", rowFirst, 4, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Комментарий", rowFirst, 5, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+
+            foreach (var item in _currentMonthOverrides)
+            {
+                int idx = gridEmployeeOverrides.Rows.Add();
+                var row = gridEmployeeOverrides.Rows[idx];
+
+                row.Tag = item.Id;
+                row.Cells["Date"].Value = item.OverrideDate.ToString("dd.MM.yyyy");
+                row.Cells["Shift"].Value = item.ShiftName;
+                row.Cells["Equip"].Value = item.EquipmentName;
+                row.Cells["Type"].Value = item.ActionTypeDisplay;
+                row.Cells["Status"].Value = item.StatusDisplay;
+                row.Cells["Comment"].Value = item.Comment;
+
+                // Подсвечиваем черновики мягким желтым фоном
+                if (item.Status < 2)
+                {
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(255, 253, 231);
+                }
+            }
+
+            gridEmployeeOverrides.ClearSelection();
+            UpdateOverrideActionButton();
+        }
+        private void UpdateOverrideActionButton()
+        {
+            if (gridEmployeeOverrides.CurrentRow?.Tag == null)
+            {
+                btnToggleOverrideStatus.Enabled = false;
+                btnToggleOverrideStatus.Text = "Выберите запись";
+                return;
+            }
+
+            ulong id = (ulong)gridEmployeeOverrides.CurrentRow.Tag;
+            var selected = _currentMonthOverrides.Find(x => x.Id == id);
+
+            if (selected == null)
+            {
+                btnToggleOverrideStatus.Enabled = false;
+                return;
+            }
+
+            btnToggleOverrideStatus.Enabled = true;
+
+            if (selected.Status < 2)
+            {
+                btnToggleOverrideStatus.Text = "Утвердить назначение";
+            }
+            else
+            {
+                btnToggleOverrideStatus.Text = "Отменить назначение";
+            }
+        }
+        private void gridEmployeeOverrides_SelectionChanged(object sender, EventArgs e)
+        {
+            UpdateOverrideActionButton();
+        }
+
+        private async void btnToggleOverrideStatus_Click(object sender, EventArgs e)
+        {
+            if (gridEmployeeOverrides.CurrentRow?.Tag == null) return;
+
+            ConnectionParameter parameter = new ConnectionParameter();
+
+            EmployeeManagementService employeeService = new EmployeeManagementService(parameter.GetMySQLConnectionString());
+
+            ulong id = (ulong)gridEmployeeOverrides.CurrentRow.Tag;
+            var selected = _currentMonthOverrides.Find(x => x.Id == id);
+            if (selected == null) return;
+
+            // Получаем ID текущего выбранного сотрудника
+            int cacheIndex = _employeeShortsIndexes[listBoxUsers.SelectedIndex];
+            ulong currentUserId = employeeShorts[cacheIndex].Id;
+
+            if (selected.Status < 2)
+            {
+                // Утверждаем черновик
+                if (await employeeService.ApproveOverrideAsync(id))
+                {
+                    await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
+                    await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth); // Обновляем календарь
+                }
+            }
+            else
+            {
+                // Спрашиваем подтверждение перед отменой утвержденного назначения
+                var confirm = MessageBox.Show(
+                    $"Вы уверены, что хотите отменить утвержденную запись на {selected.OverrideDate:dd.MM.yyyy} ({selected.ShiftName})?",
+                    "Отмена назначения",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                if (confirm == DialogResult.Yes)
+                {
+                    if (await employeeService.DeleteOverrideAsync(id))
+                    {
+                        await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
+                        await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth); // Обновляем календарь
+                    }
+                }
+            }
+        }
+
+
 
 
         private async Task OpenUserCardAsync(ulong userId = 0)
@@ -3098,6 +3279,7 @@ namespace Production_planning
 
                     // Загружаем данные из БД и раскрашиваем ячейки
                     await LoadEmployeeCalendarAsync(employeeShorts[index].Id, currentMonth);
+                    await LoadEmployeeOverridesAsync(employeeShorts[index].Id, _currentCalendarMonth);
                 }
                 else
                 {

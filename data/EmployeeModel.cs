@@ -276,10 +276,25 @@ namespace data
     {
         public DateTime DayDate { get; set; }
         public int DayNumber { get; set; }
-        public int ShiftNumber { get; set; }
+        public string ShiftsText { get; set; }     // Готовый текст смен (например: "1 смена\n2 смена*")
+        public bool HasOverride { get; set; }      // True, если в этот день были ручные назначения/отмены
+        public string OverrideInfo { get; set; }   // Подробности для всплывающей подсказки
         public string AbsenceName { get; set; }
         public string AbsenceColor { get; set; }
         public bool IsEmployed { get; set; }
+    }
+    public class EmployeeOverrideItemModel
+    {
+        public ulong Id { get; set; }
+        public DateTime OverrideDate { get; set; }
+        public string ShiftName { get; set; }
+        public string EquipmentName { get; set; }
+        public int Status { get; set; }           // 0 или 1 — Черновик, 2 — Утверждено
+        public bool IsCancellation { get; set; }
+        public string Comment { get; set; }
+
+        public string ActionTypeDisplay => IsCancellation ? "Отмена смены" : "Назначение / Перевод";
+        public string StatusDisplay => Status == 2 ? "✅ Утверждено" : "📝 Черновик";
     }
 
 }

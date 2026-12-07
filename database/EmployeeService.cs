@@ -211,47 +211,126 @@ namespace Production_planning
         public async Task<List<EmployeeCalendarDayModel>> GetEmployeeMonthCalendarFromDbAsync(ulong employeeId, DateTime monthDate)
         {
             const string sql = @"
-                    WITH RECURSIVE MonthDays AS (
-                        SELECT DATE_FORMAT(@TargetMonthDate, '%Y-%m-01') AS day_date
-                        UNION ALL
-                        SELECT day_date + INTERVAL 1 DAY
-                        FROM MonthDays
-                        WHERE day_date < LAST_DAY(@TargetMonthDate)
-                    )
+                WITH RECURSIVE MonthDays AS (
+                    SELECT DATE_FORMAT(@TargetMonthDate, '%Y-%m-01') AS day_date
+                    UNION ALL
+                    SELECT day_date + INTERVAL 1 DAY
+                    FROM MonthDays
+                    WHERE day_date < LAST_DAY(@TargetMonthDate)
+                ),
+                -- 1. Штатные смены по графику (с учетом отмены и межсменных переводов)
+                PlanShifts AS (
                     SELECT 
-                        md.day_date AS DayDate,
-                        DAY(md.day_date) AS DayNumber,
-                        COALESCE((
-                            SELECT sd.shift_number
-                            FROM employee_schedule_assignments esa
-                            JOIN schedule_templates st ON esa.template_id = st.id
-                            JOIN schedule_cycles sc ON st.cycle_id = sc.id
-                            JOIN schedule_cycle_items sci ON sci.cycle_id = sc.id 
-                                AND sci.day_number = (((DATEDIFF(md.day_date, st.base_date) % sc.cycle_length) + sc.cycle_length) % sc.cycle_length + 1)
-                            JOIN shift_definitions sd ON sci.shift_id = sd.id
-                            WHERE esa.employee_id = @EmployeeId 
-                              AND esa.valid_from <= md.day_date
-                            ORDER BY esa.valid_from DESC, esa.id DESC 
-                            LIMIT 1
-                        ), 0) AS ShiftNumber,
-                        abt.name AS AbsenceName,
-                        abt.status_color AS AbsenceColor,
-                        CASE WHEN EXISTS (
-                            SELECT 1 FROM employment_periods ep 
-                            WHERE ep.employee_id = @EmployeeId 
-                              AND md.day_date >= ep.hire_date 
-                              AND (ep.fire_date IS NULL OR md.day_date <= ep.fire_date)
-                        ) THEN 1 ELSE 0 END AS IsEmployed
+                        md.day_date,
+                        sd.shift_number,
+                        sd.name AS shift_name,
+                        0 AS is_override,
+                        NULL AS info
                     FROM MonthDays md
-                    LEFT JOIN absences a ON a.id = (
-                        SELECT id FROM absences 
-                        WHERE employee_id = @EmployeeId 
-                          AND md.day_date >= start_date 
-                          AND (end_date IS NULL OR md.day_date <= end_date)
-                        ORDER BY start_date DESC LIMIT 1
+                    JOIN employee_schedule_assignments esa ON esa.id = (
+                        SELECT id FROM employee_schedule_assignments 
+                        WHERE employee_id = @EmployeeId AND valid_from <= md.day_date 
+                        ORDER BY valid_from DESC, id DESC LIMIT 1
                     )
-                    LEFT JOIN absence_types abt ON a.type_id = abt.id
-                    ORDER BY md.day_date;";
+                    JOIN schedule_templates st ON esa.template_id = st.id
+                    JOIN schedule_cycles sc ON st.cycle_id = sc.id
+                    JOIN schedule_cycle_items sci ON sci.cycle_id = sc.id 
+                        AND sci.day_number = (((DATEDIFF(md.day_date, st.base_date) % sc.cycle_length) + sc.cycle_length) % sc.cycle_length + 1)
+                    JOIN shift_definitions sd ON sci.shift_id = sd.id
+                    WHERE sd.shift_number != 0
+                      -- Исключаем смену, если мастер её отменил
+                      AND NOT EXISTS (
+                          SELECT 1 FROM schedule_overrides o_can 
+                          WHERE o_can.employee_id = @EmployeeId 
+                            AND o_can.override_date = md.day_date 
+                            AND o_can.shift_id = sd.id 
+                            AND o_can.status = 2 
+                            AND o_can.is_cancellation = 1
+                      )
+                      -- Исключаем смену, если сотрудника перевели с неё в другую смену
+                      AND NOT EXISTS (
+                          SELECT 1 FROM schedule_overrides o_tr 
+                          WHERE o_tr.employee_id = @EmployeeId 
+                            AND o_tr.override_date = md.day_date 
+                            AND o_tr.parent_plan_shift_id = sd.id 
+                            AND o_tr.status = 2 
+                            AND o_tr.is_cancellation = 0
+                      )
+                ),
+                -- 2. Все утвержденные ручные назначения на этот день (может быть несколько!)
+                ManualShifts AS (
+                    SELECT 
+                        ovr.override_date AS day_date,
+                        sd.shift_number,
+                        CONCAT(sd.name, '*') AS shift_name,
+                        1 AS is_override,
+                        CONCAT('Назначен: ', eq.name, ' (', sd.name, ')') AS info
+                    FROM schedule_overrides ovr
+                    JOIN shift_definitions sd ON ovr.shift_id = sd.id
+                    JOIN equipment eq ON ovr.equipment_id = eq.id
+                    WHERE ovr.employee_id = @EmployeeId
+                      AND ovr.override_date BETWEEN DATE_FORMAT(@TargetMonthDate, '%Y-%m-01') AND LAST_DAY(@TargetMonthDate)
+                      AND ovr.status = 2
+                      AND ovr.is_cancellation = 0
+                ),
+                -- 3. Объединяем плановые и ручные смены (убирая дубликаты, если ручное назначение было на ту же смену)
+                AllWorkShifts AS (
+                    SELECT day_date, shift_number, shift_name, is_override, info FROM ManualShifts
+                    UNION ALL
+                    SELECT ps.day_date, ps.shift_number, ps.shift_name, ps.is_override, ps.info 
+                    FROM PlanShifts ps
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM ManualShifts ms 
+                        WHERE ms.day_date = ps.day_date AND ms.shift_number = ps.shift_number
+                    )
+                )
+                SELECT 
+                    md.day_date AS DayDate,
+                    DAY(md.day_date) AS DayNumber,
+            
+                    -- Собираем все смены дня в столбик, отсортированные по номеру (1 смена, затем 2 смена)
+                    (SELECT GROUP_CONCAT(aws.shift_name ORDER BY aws.shift_number ASC SEPARATOR '\n')
+                     FROM AllWorkShifts aws 
+                     WHERE aws.day_date = md.day_date) AS ShiftsText,
+
+                    -- Был ли в этот день хотя бы один оверрайд (назначение или отмена)
+                    CASE WHEN EXISTS (
+                        SELECT 1 FROM schedule_overrides o_any 
+                        WHERE o_any.employee_id = @EmployeeId AND o_any.override_date = md.day_date AND o_any.status = 2
+                    ) THEN 1 ELSE 0 END AS HasOverride,
+
+                    -- Собираем все подсказки по ручным изменениям за день
+                    (SELECT GROUP_CONCAT(
+                        CASE 
+                            WHEN o_inf.is_cancellation = 1 THEN CONCAT('Отмена смены: ', COALESCE(o_inf.comment, 'без причины'))
+                            ELSE CONCAT('Назначен: ', eq_inf.name, ' (', sd_inf.name, ')')
+                        END SEPARATOR '\n')
+                     FROM schedule_overrides o_inf
+                     LEFT JOIN equipment eq_inf ON o_inf.equipment_id = eq_inf.id
+                     LEFT JOIN shift_definitions sd_inf ON o_inf.shift_id = sd_inf.id
+                     WHERE o_inf.employee_id = @EmployeeId AND o_inf.override_date = md.day_date AND o_inf.status = 2
+                    ) AS OverrideInfo,
+
+                    abt.name AS AbsenceName,
+                    abt.status_color AS AbsenceColor,
+            
+                    CASE WHEN EXISTS (
+                        SELECT 1 FROM employment_periods ep 
+                        WHERE ep.employee_id = @EmployeeId 
+                          AND md.day_date >= ep.hire_date 
+                          AND (ep.fire_date IS NULL OR md.day_date <= ep.fire_date)
+                    ) THEN 1 ELSE 0 END AS IsEmployed
+
+                FROM MonthDays md
+                LEFT JOIN absences a ON a.id = (
+                    SELECT id FROM absences 
+                    WHERE employee_id = @EmployeeId 
+                      AND md.day_date >= start_date 
+                      AND (end_date IS NULL OR md.day_date <= end_date)
+                    ORDER BY start_date DESC LIMIT 1
+                )
+                LEFT JOIN absence_types abt ON a.type_id = abt.id
+                ORDER BY md.day_date;";
 
             using (var connection = new MySqlConnection(_connectionString))
             {
@@ -264,6 +343,60 @@ namespace Production_planning
                 return result.ToList();
             }
         }
+        public async Task<List<EmployeeOverrideItemModel>> GetEmployeeMonthOverridesAsync(ulong employeeId, DateTime monthDate)
+        {
+            const string sql = @"
+                    SELECT 
+                        ovr.id AS Id,
+                        ovr.override_date AS OverrideDate,
+                        sd.name AS ShiftName,
+                        COALESCE(eq.name, '—') AS EquipmentName,
+                        ovr.status AS Status,
+                        ovr.is_cancellation AS IsCancellation,
+                        ovr.comment AS Comment
+                    FROM schedule_overrides ovr
+                    JOIN shift_definitions sd ON ovr.shift_id = sd.id
+                    LEFT JOIN equipment eq ON ovr.equipment_id = eq.id
+                    WHERE ovr.employee_id = @EmployeeId
+                      AND ovr.override_date BETWEEN DATE_FORMAT(@TargetMonthDate, '%Y-%m-01') AND LAST_DAY(@TargetMonthDate)
+                    ORDER BY ovr.override_date ASC, sd.shift_number ASC;";
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                var result = await connection.QueryAsync<EmployeeOverrideItemModel>(sql, new
+                {
+                    EmployeeId = employeeId,
+                    TargetMonthDate = monthDate.ToString("yyyy-MM-01")
+                });
+                return result.ToList();
+            }
+        }
+
+        /// <summary>
+        /// Утверждает черновик (переводит статус в 2)
+        /// </summary>
+        public async Task<bool> ApproveOverrideAsync(ulong overrideId)
+        {
+            const string sql = "UPDATE schedule_overrides SET status = 2 WHERE id = @Id;";
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                return await connection.ExecuteAsync(sql, new { Id = overrideId }) > 0;
+            }
+        }
+
+        /// <summary>
+        /// Отменяет (удаляет) утвержденное назначение или черновик
+        /// </summary>
+        public async Task<bool> DeleteOverrideAsync(ulong overrideId)
+        {
+            const string sql = "DELETE FROM schedule_overrides WHERE id = @Id;";
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                return await connection.ExecuteAsync(sql, new { Id = overrideId }) > 0;
+            }
+        }
+
+
 
 
         /// <summary>
