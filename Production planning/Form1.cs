@@ -2838,11 +2838,20 @@ namespace Production_planning
             gridEmployeeCalendar.DefaultCellStyle.SelectionBackColor = Color.Transparent;
             gridEmployeeCalendar.DefaultCellStyle.SelectionForeColor = Color.Black;
 
+            int rowFirst = gridEmployeeCalendar.Rows.Add();
+
+            gridEmployeeCalendar.Rows[rowFirst].Height = 40;
+
+            for (int i = 0; i < 7; i++)
+            {
+                GridHelper.MergeCells(gridEmployeeCalendar, daysOfWeek[i], rowFirst, i, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            }
+
             // Добавляем ровно 6 строк (максимальное количество недель в месяце)
             for (int i = 0; i < 6; i++)
             {
                 int idx = gridEmployeeCalendar.Rows.Add();
-                gridEmployeeCalendar.Rows[idx].Height = 42;
+                gridEmployeeCalendar.Rows[idx].Height = 60;
             }
         }
 
@@ -2857,7 +2866,7 @@ namespace Production_planning
             var daysData = await employeeService.GetEmployeeMonthCalendarFromDbAsync(employeeId, monthDate);
 
             // Очищаем ячейки перед заполнением
-            for (int r = 0; r < 6; r++)
+            for (int r = 1; r < 7; r++)
             {
                 for (int c = 0; c < 7; c++)
                 {
@@ -2874,7 +2883,7 @@ namespace Production_planning
             // Вычисляем день недели первого числа месяца (Пн = 0 ... Вс = 6)
             int firstDayOfWeek = ((int)daysData[0].DayDate.DayOfWeek + 6) % 7;
 
-            int currentRow = 0;
+            int currentRow = 1;
             int currentCol = firstDayOfWeek;
 
             foreach (var day in daysData)
@@ -2892,7 +2901,7 @@ namespace Production_planning
                 {
                     // Есть отсутствие (больничный, отпуск) — красим в цвет из справочника
                     cell.Value = $"{day.DayNumber}\n({day.ShiftNumber})";
-                    cell.ToolTipText = $"{day.AbsenceName} (по графику смена: {day.ShiftNumber})";
+                    cell.ToolTipText = $"{day.AbsenceName} (По графику: {(day.ShiftNumber == 0 ? "Выходной" : day.ShiftNumber.ToString() + " смена")})";
 
                     try
                     {
@@ -2908,7 +2917,7 @@ namespace Production_planning
                 else
                 {
                     // Обычный день по графику
-                    string shiftText = day.ShiftNumber == 0 ? "вых" : $"см. {day.ShiftNumber}";
+                    string shiftText = day.ShiftNumber == 0 ? "" : $"{day.ShiftNumber} смена";
                     cell.Value = $"{day.DayNumber}\n{shiftText}";
                     cell.ToolTipText = day.ShiftNumber == 0 ? "Выходной по графику" : $"Рабочая смена №{day.ShiftNumber}";
 
