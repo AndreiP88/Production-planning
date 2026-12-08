@@ -2790,11 +2790,14 @@ namespace Production_planning
 
                 listBoxUsers.SelectedIndex = -1;
                 listBoxUsers.Refresh();
-                ClearUserShortInfo();
 
                 materialButtonUserViewFullCard.Enabled = false;
                 buttonUserAbsenceAdd.Enabled = false;
             }
+
+            ClearUserShortInfo();
+            InitCalendarGrid();
+            InitOverridesGrid();
         }
 
         private async Task EditUser()
