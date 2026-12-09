@@ -2794,6 +2794,10 @@ namespace Production_planning
 
                 materialButtonUserViewFullCard.Enabled = false;
                 buttonUserAbsenceAdd.Enabled = false;
+
+                btnEmployeeCalendarPreview.Enabled = false;
+                btnEmployeeCalendarCurrent.Enabled = false;
+                btnEmployeeCalendarNext.Enabled = false;
             }
 
             ClearUserShortInfo();
@@ -3323,6 +3327,10 @@ namespace Production_planning
                     textBoxUserSchedule.Text = employeeShorts[index].CurrentSchedule;
 
                     materialButtonUserViewFullCard.Enabled = true;
+
+                    btnEmployeeCalendarPreview.Enabled = true;
+                    btnEmployeeCalendarCurrent.Enabled = true;
+                    btnEmployeeCalendarNext.Enabled = true;
 
                     if (employeeShorts[index].IsActive == 1)
                     {
