@@ -300,10 +300,11 @@ namespace data
         public string EquipmentName { get; set; }
         public int Status { get; set; }           // 0 или 1 — Черновик, 2 — Утверждено
         public bool IsCancellation { get; set; }
+        public string ActionTypeDisplay { get; set; } // Готовый тип действия из SQL
         public string Comment { get; set; }
 
-        public string ActionTypeDisplay => IsCancellation ? "Отмена смены" : "Назначение / Перевод";
         public string StatusDisplay => Status == 2 ? "✅ Утверждено" : "📝 Черновик";
     }
+
 
 }

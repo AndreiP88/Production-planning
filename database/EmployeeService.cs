@@ -281,9 +281,7 @@ namespace Production_planning
                           AND ovr.status = 2
                           AND (
                               ovr.is_cancellation = 1
-                              -- Включаем, если это перевод в другую смену или выход в выходной
                               OR NOT EXISTS (SELECT 1 FROM RawPlanShifts r WHERE r.day_date = ovr.override_date AND r.shift_id = ovr.shift_id)
-                              -- ИЛИ если человек вызван во время больничного/отпуска
                               OR EXISTS (
                                   SELECT 1 FROM absences abs_chk 
                                   WHERE abs_chk.employee_id = @EmployeeId 
@@ -296,15 +294,12 @@ namespace Production_planning
                         md.day_date AS DayDate,
                         DAY(md.day_date) AS DayNumber,
             
-                        -- Плановая смена (в обычные дни с пометкой ➔ при переводе, для больничных — чистое имя)
                         (SELECT GROUP_CONCAT(fps.display_name ORDER BY fps.shift_number ASC SEPARATOR '\n')
                          FROM FormattedPlanShifts fps WHERE fps.day_date = md.day_date) AS PlanDisplayText,
 
-                        -- Ручные назначения / переводы / отмены со звездочкой *
                         (SELECT GROUP_CONCAT(DISTINCT mc.cell_text ORDER BY mc.sort_num ASC SEPARATOR '\n')
                          FROM ManualCells mc WHERE mc.day_date = md.day_date) AS ManualOverridesText,
 
-                        -- Флаг реальной двойной смены (если есть плановая НЕ перенесенная смена + добавлена еще одна смена)
                         CASE WHEN (
                             (SELECT COUNT(1) FROM FormattedPlanShifts fps WHERE fps.day_date = md.day_date AND fps.is_transferred_away = 0)
                             +
@@ -318,13 +313,22 @@ namespace Production_planning
                             WHERE o_c.employee_id = @EmployeeId AND o_c.override_date = md.day_date AND o_c.status = 2 AND o_c.is_cancellation = 1
                         ) THEN 1 ELSE 0 END AS IsCancelled,
 
-                        -- Умная подсказка с разделением на Перевод, Сверхурочную смену и Перевод на другой станок
+                        -- Подробные подсказки
                         (SELECT GROUP_CONCAT(
                             CASE 
                                 WHEN o_inf.is_cancellation = 1 
                                     THEN CONCAT('Отмена смены', CASE WHEN o_inf.comment IS NOT NULL AND o_inf.comment != '' THEN CONCAT(' (', o_inf.comment, ')') ELSE '' END)
                                 WHEN o_inf.parent_plan_shift_id IS NOT NULL AND o_inf.parent_plan_shift_id != o_inf.shift_id
                                     THEN CONCAT('Перевод в другую смену: ', eq_inf.name, ' (', sd_inf.name, ' вместо ', sd_parent.name, ')')
+                    
+                                -- Вызов во время отсутствия
+                                WHEN EXISTS (
+                                    SELECT 1 FROM absences abs_chk 
+                                    WHERE abs_chk.employee_id = o_inf.employee_id 
+                                      AND o_inf.override_date >= abs_chk.start_date 
+                                      AND (abs_chk.end_date IS NULL OR o_inf.override_date <= abs_chk.end_date)
+                                ) THEN CONCAT('Дополнительная смена: ', eq_inf.name, ' (', sd_inf.name, ')')
+
                                 WHEN EXISTS (SELECT 1 FROM RawPlanShifts r WHERE r.day_date = o_inf.override_date AND r.shift_id = o_inf.shift_id)
                                     THEN CONCAT('Перевод на другое раб. место: ', eq_inf.name, ' (', sd_inf.name, ')')
                                 ELSE CONCAT('Дополнительная смена: ', eq_inf.name, ' (', sd_inf.name, ')')
@@ -368,6 +372,7 @@ namespace Production_planning
                 return result.ToList();
             }
         }
+
 
 
 
@@ -518,9 +523,44 @@ namespace Production_planning
                         COALESCE(eq.name, '—') AS EquipmentName,
                         ovr.status AS Status,
                         ovr.is_cancellation AS IsCancellation,
+            
+                        -- Определяем точный тип корректировки
+                        CASE 
+                            WHEN ovr.is_cancellation = 1 THEN 'Отмена смены'
+                            WHEN ovr.parent_plan_shift_id IS NOT NULL AND ovr.parent_plan_shift_id != ovr.shift_id 
+                                THEN CONCAT('Перевод (с ', COALESCE(sd_parent.name, '?'), ')')
+                
+                            -- Если в этот день у сотрудника больничный/отпуск — это всегда Дополнительная смена
+                            WHEN EXISTS (
+                                SELECT 1 FROM absences abs_chk 
+                                WHERE abs_chk.employee_id = ovr.employee_id 
+                                  AND ovr.override_date >= abs_chk.start_date 
+                                  AND (abs_chk.end_date IS NULL OR ovr.override_date <= abs_chk.end_date)
+                            ) THEN 'Дополнительная смена'
+
+                            -- ИСПРАВЛЕНО: Проверяем строго по АКТУАЛЬНОМУ на дату оверрайда графику сотрудника
+                            WHEN EXISTS (
+                                SELECT 1 
+                                FROM employee_schedule_assignments esa
+                                JOIN schedule_templates st ON esa.template_id = st.id
+                                JOIN schedule_cycles sc ON st.cycle_id = sc.id
+                                JOIN schedule_cycle_items sci ON sci.cycle_id = sc.id 
+                                    AND sci.day_number = (((DATEDIFF(ovr.override_date, st.base_date) % sc.cycle_length) + sc.cycle_length) % sc.cycle_length + 1)
+                                WHERE esa.id = (
+                                    SELECT id FROM employee_schedule_assignments 
+                                    WHERE employee_id = ovr.employee_id AND valid_from <= ovr.override_date 
+                                    ORDER BY valid_from DESC, id DESC LIMIT 1
+                                )
+                                AND sci.shift_id = ovr.shift_id
+                            ) THEN 'Перевод на др. раб. место'
+                
+                            ELSE 'Дополнительная смена'
+                        END AS ActionTypeDisplay,
+
                         ovr.comment AS Comment
                     FROM schedule_overrides ovr
                     JOIN shift_definitions sd ON ovr.shift_id = sd.id
+                    LEFT JOIN shift_definitions sd_parent ON ovr.parent_plan_shift_id = sd_parent.id
                     LEFT JOIN equipment eq ON ovr.equipment_id = eq.id
                     WHERE ovr.employee_id = @EmployeeId
                       AND ovr.override_date BETWEEN DATE_FORMAT(@TargetMonthDate, '%Y-%m-01') AND LAST_DAY(@TargetMonthDate)
@@ -536,6 +576,9 @@ namespace Production_planning
                 return result.ToList();
             }
         }
+
+
+
 
         /// <summary>
         /// Утверждает черновик (переводит статус в 2)
