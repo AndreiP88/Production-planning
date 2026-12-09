@@ -211,6 +211,171 @@ namespace Production_planning
         public async Task<List<EmployeeCalendarDayModel>> GetEmployeeMonthCalendarFromDbAsync(ulong employeeId, DateTime monthDate)
         {
             const string sql = @"
+                    WITH RECURSIVE MonthDays AS (
+                        SELECT DATE_FORMAT(@TargetMonthDate, '%Y-%m-01') AS day_date
+                        UNION ALL
+                        SELECT day_date + INTERVAL 1 DAY
+                        FROM MonthDays
+                        WHERE day_date < LAST_DAY(@TargetMonthDate)
+                    ),
+                    -- 1. Чистый штатный график сотрудника
+                    RawPlanShifts AS (
+                        SELECT 
+                            md.day_date,
+                            sd.id AS shift_id,
+                            sd.shift_number,
+                            sd.name AS shift_name
+                        FROM MonthDays md
+                        JOIN employee_schedule_assignments esa ON esa.id = (
+                            SELECT id FROM employee_schedule_assignments 
+                            WHERE employee_id = @EmployeeId AND valid_from <= md.day_date 
+                            ORDER BY valid_from DESC, id DESC LIMIT 1
+                        )
+                        JOIN schedule_templates st ON esa.template_id = st.id
+                        JOIN schedule_cycles sc ON st.cycle_id = sc.id
+                        JOIN schedule_cycle_items sci ON sci.cycle_id = sc.id 
+                            AND sci.day_number = (((DATEDIFF(md.day_date, st.base_date) % sc.cycle_length) + sc.cycle_length) % sc.cycle_length + 1)
+                        JOIN shift_definitions sd ON sci.shift_id = sd.id
+                        WHERE sd.shift_number != 0
+                    ),
+                    -- 2. Плановые смены с учетом статуса перевода (если с этой смены перевели на другую — ставим ➔)
+                    FormattedPlanShifts AS (
+                        SELECT 
+                            rps.day_date,
+                            rps.shift_id,
+                            rps.shift_number,
+                            rps.shift_name AS raw_name,
+                            CASE 
+                                WHEN EXISTS (
+                                    SELECT 1 FROM schedule_overrides o_tr 
+                                    WHERE o_tr.employee_id = @EmployeeId AND o_tr.override_date = rps.day_date 
+                                      AND o_tr.status = 2 AND o_tr.is_cancellation = 0
+                                      AND o_tr.parent_plan_shift_id = rps.shift_id AND o_tr.shift_id != rps.shift_id
+                                ) THEN CONCAT(rps.shift_name, ' ➔')
+                                ELSE rps.shift_name
+                            END AS display_name,
+                            CASE 
+                                WHEN EXISTS (
+                                    SELECT 1 FROM schedule_overrides o_tr 
+                                    WHERE o_tr.employee_id = @EmployeeId AND o_tr.override_date = rps.day_date 
+                                      AND o_tr.status = 2 AND o_tr.is_cancellation = 0
+                                      AND o_tr.parent_plan_shift_id = rps.shift_id AND o_tr.shift_id != rps.shift_id
+                                ) THEN 1 ELSE 0
+                            END AS is_transferred_away
+                        FROM RawPlanShifts rps
+                    ),
+                    -- 3. Ручные действия для отображения со звездочкой *
+                    ManualCells AS (
+                        SELECT 
+                            ovr.override_date AS day_date,
+                            COALESCE(sd.shift_number, 99) AS sort_num,
+                            CASE 
+                                WHEN ovr.is_cancellation = 1 THEN 'отменена*'
+                                ELSE CONCAT(sd.name, '*')
+                            END AS cell_text,
+                            CASE WHEN ovr.is_cancellation = 0 THEN 1 ELSE 0 END AS is_shift_changed
+                        FROM schedule_overrides ovr
+                        LEFT JOIN shift_definitions sd ON ovr.shift_id = sd.id
+                        WHERE ovr.employee_id = @EmployeeId
+                          AND ovr.override_date BETWEEN DATE_FORMAT(@TargetMonthDate, '%Y-%m-01') AND LAST_DAY(@TargetMonthDate)
+                          AND ovr.status = 2
+                          AND (
+                              ovr.is_cancellation = 1
+                              -- Включаем, если это перевод в другую смену или выход в выходной
+                              OR NOT EXISTS (SELECT 1 FROM RawPlanShifts r WHERE r.day_date = ovr.override_date AND r.shift_id = ovr.shift_id)
+                              -- ИЛИ если человек вызван во время больничного/отпуска
+                              OR EXISTS (
+                                  SELECT 1 FROM absences abs_chk 
+                                  WHERE abs_chk.employee_id = @EmployeeId 
+                                    AND ovr.override_date >= abs_chk.start_date 
+                                    AND (abs_chk.end_date IS NULL OR ovr.override_date <= abs_chk.end_date)
+                              )
+                          )
+                    )
+                    SELECT 
+                        md.day_date AS DayDate,
+                        DAY(md.day_date) AS DayNumber,
+            
+                        -- Плановая смена (в обычные дни с пометкой ➔ при переводе, для больничных — чистое имя)
+                        (SELECT GROUP_CONCAT(fps.display_name ORDER BY fps.shift_number ASC SEPARATOR '\n')
+                         FROM FormattedPlanShifts fps WHERE fps.day_date = md.day_date) AS PlanDisplayText,
+
+                        -- Ручные назначения / переводы / отмены со звездочкой *
+                        (SELECT GROUP_CONCAT(DISTINCT mc.cell_text ORDER BY mc.sort_num ASC SEPARATOR '\n')
+                         FROM ManualCells mc WHERE mc.day_date = md.day_date) AS ManualOverridesText,
+
+                        -- Флаг реальной двойной смены (если есть плановая НЕ перенесенная смена + добавлена еще одна смена)
+                        CASE WHEN (
+                            (SELECT COUNT(1) FROM FormattedPlanShifts fps WHERE fps.day_date = md.day_date AND fps.is_transferred_away = 0)
+                            +
+                            (SELECT COUNT(1) FROM ManualCells mc WHERE mc.day_date = md.day_date AND mc.is_shift_changed = 1)
+                        ) > 1 THEN 1 ELSE 0 END AS IsDoubleShift,
+
+                        COALESCE((SELECT MAX(mc.is_shift_changed) FROM ManualCells mc WHERE mc.day_date = md.day_date), 0) AS IsShiftChanged,
+
+                        CASE WHEN EXISTS (
+                            SELECT 1 FROM schedule_overrides o_c 
+                            WHERE o_c.employee_id = @EmployeeId AND o_c.override_date = md.day_date AND o_c.status = 2 AND o_c.is_cancellation = 1
+                        ) THEN 1 ELSE 0 END AS IsCancelled,
+
+                        -- Умная подсказка с разделением на Перевод, Сверхурочную смену и Перевод на другой станок
+                        (SELECT GROUP_CONCAT(
+                            CASE 
+                                WHEN o_inf.is_cancellation = 1 
+                                    THEN CONCAT('Отмена смены', CASE WHEN o_inf.comment IS NOT NULL AND o_inf.comment != '' THEN CONCAT(' (', o_inf.comment, ')') ELSE '' END)
+                                WHEN o_inf.parent_plan_shift_id IS NOT NULL AND o_inf.parent_plan_shift_id != o_inf.shift_id
+                                    THEN CONCAT('Перевод в другую смену: ', eq_inf.name, ' (', sd_inf.name, ' вместо ', sd_parent.name, ')')
+                                WHEN EXISTS (SELECT 1 FROM RawPlanShifts r WHERE r.day_date = o_inf.override_date AND r.shift_id = o_inf.shift_id)
+                                    THEN CONCAT('Перевод на другое раб. место: ', eq_inf.name, ' (', sd_inf.name, ')')
+                                ELSE CONCAT('Дополнительная смена: ', eq_inf.name, ' (', sd_inf.name, ')')
+                            END SEPARATOR '\n')
+                         FROM schedule_overrides o_inf
+                         LEFT JOIN equipment eq_inf ON o_inf.equipment_id = eq_inf.id
+                         LEFT JOIN shift_definitions sd_inf ON o_inf.shift_id = sd_inf.id
+                         LEFT JOIN shift_definitions sd_parent ON o_inf.parent_plan_shift_id = sd_parent.id
+                         WHERE o_inf.employee_id = @EmployeeId AND o_inf.override_date = md.day_date AND o_inf.status = 2
+                        ) AS OverrideInfo,
+
+                        abt.name AS AbsenceName,
+                        abt.status_color AS AbsenceColor,
+            
+                        CASE WHEN EXISTS (
+                            SELECT 1 FROM employment_periods ep 
+                            WHERE ep.employee_id = @EmployeeId 
+                              AND md.day_date >= ep.hire_date 
+                              AND (ep.fire_date IS NULL OR md.day_date <= ep.fire_date)
+                        ) THEN 1 ELSE 0 END AS IsEmployed
+
+                    FROM MonthDays md
+                    LEFT JOIN absences a ON a.id = (
+                        SELECT id FROM absences 
+                        WHERE employee_id = @EmployeeId 
+                          AND md.day_date >= start_date 
+                          AND (end_date IS NULL OR md.day_date <= end_date)
+                        ORDER BY start_date DESC LIMIT 1
+                    )
+                    LEFT JOIN absence_types abt ON a.type_id = abt.id
+                    ORDER BY md.day_date;";
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                var result = await connection.QueryAsync<EmployeeCalendarDayModel>(sql, new
+                {
+                    EmployeeId = employeeId,
+                    TargetMonthDate = monthDate.ToString("yyyy-MM-01")
+                });
+
+                return result.ToList();
+            }
+        }
+
+
+
+
+
+        /*public async Task<List<EmployeeCalendarDayModel>> GetEmployeeMonthCalendarFromDbAsync(ulong employeeId, DateTime monthDate)
+        {
+            const string sql = @"
                 WITH RECURSIVE MonthDays AS (
                     SELECT DATE_FORMAT(@TargetMonthDate, '%Y-%m-01') AS day_date
                     UNION ALL
@@ -342,7 +507,7 @@ namespace Production_planning
 
                 return result.ToList();
             }
-        }
+        }*/
         public async Task<List<EmployeeOverrideItemModel>> GetEmployeeMonthOverridesAsync(ulong employeeId, DateTime monthDate)
         {
             const string sql = @"

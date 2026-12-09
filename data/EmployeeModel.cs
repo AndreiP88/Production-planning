@@ -276,13 +276,22 @@ namespace data
     {
         public DateTime DayDate { get; set; }
         public int DayNumber { get; set; }
-        public string ShiftsText { get; set; }     // Готовый текст смен (например: "1 смена\n2 смена*")
-        public bool HasOverride { get; set; }      // True, если в этот день были ручные назначения/отмены
-        public string OverrideInfo { get; set; }   // Подробности для всплывающей подсказки
+
+        public string PlanDisplayText { get; set; }       // Плановая смена (с пометкой ➔, если с неё перевели в другую)
+        public string ManualOverridesText { get; set; }   // Назначенная смена* или отменена*
+
+        public bool IsDoubleShift { get; set; }           // True, если в день реально отработано 2+ смены (желтый цвет)
+        public bool IsShiftChanged { get; set; }          // True, если был перевод или выход в выходной (голубой цвет)
+        public bool IsCancelled { get; set; }             // True, если была отмена смены
+        public string OverrideInfo { get; set; }          // Подробная подсказка
+
         public string AbsenceName { get; set; }
         public string AbsenceColor { get; set; }
         public bool IsEmployed { get; set; }
     }
+
+
+
     public class EmployeeOverrideItemModel
     {
         public ulong Id { get; set; }

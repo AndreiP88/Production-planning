@@ -2915,9 +2915,28 @@ namespace Production_planning
                 }
                 else if (!string.IsNullOrEmpty(day.AbsenceName))
                 {
-                    string planInfo = string.IsNullOrEmpty(day.ShiftsText) ? "" : $"\n({day.ShiftsText.Replace("\n", ", ")})";
-                    cell.Value = $"{day.DayNumber}{planInfo}";
-                    cell.ToolTipText = $"{day.AbsenceName} (По графику: {(day.ShiftsText == null ? "Выходной" : day.ShiftsText)})";
+                    // 1. ОТСУТСТВИЕ (Больничный, отпуск, отгул)
+                    var lines = new List<string> { day.DayNumber.ToString() };
+
+                    // Убираем стрелку ➔ для чистой подписи графика в скобках
+                    string cleanPlan = day.PlanDisplayText?.Replace(" ➔", "");
+
+                    if (!string.IsNullOrEmpty(cleanPlan))
+                    {
+                        lines.Add($"({cleanPlan.Replace("\n", ", ")})");
+                    }
+
+                    if (!string.IsNullOrEmpty(day.ManualOverridesText))
+                    {
+                        lines.Add(day.ManualOverridesText);
+                    }
+
+                    cell.Value = string.Join("\n", lines);
+
+                    string purePlanTip = string.IsNullOrEmpty(cleanPlan) ? "выходной" : cleanPlan.Replace("\n", ", ");
+                    cell.ToolTipText = !string.IsNullOrEmpty(day.OverrideInfo)
+                        ? $"{day.AbsenceName} (По графику: {purePlanTip})\n{day.OverrideInfo}"
+                        : $"{day.AbsenceName} (По графику: {purePlanTip})";
 
                     try
                     {
@@ -2930,47 +2949,88 @@ namespace Production_planning
                         cell.Style.BackColor = Color.LightCoral;
                     }
                 }
-                else if (string.IsNullOrEmpty(day.ShiftsText))
-                {
-                    // Выходной день (по графику или из-за отмены)
-                    string mark = day.HasOverride ? "*" : "";
-                    cell.Value = $"{day.DayNumber}\n{mark}";
-                    cell.ToolTipText = day.HasOverride ? day.OverrideInfo : "Выходной по графику";
-
-                    cell.Style.BackColor = day.HasOverride ? Color.FromArgb(255, 243, 224) : Color.White;
-                    cell.Style.ForeColor = Color.Gray;
-                }
                 else
                 {
-                    // Один или несколько рабочих выходов за день
-                    cell.Value = $"{day.DayNumber}\n{day.ShiftsText}";
-                    cell.ToolTipText = day.HasOverride ? day.OverrideInfo : "Работа по штатному графику";
+                    // 2. ОБЫЧНЫЕ ДНИ, ПЕРЕВОДЫ, СВЕРХУРОЧНЫЕ И ОТМЕНЫ
+                    var lines = new List<string> { day.DayNumber.ToString() };
 
-                    // Если в этот день есть двойная смена (перенос строки) — можно выделить чуть ярче
-                    bool isDoubleShift = day.ShiftsText.Contains("\n");
-
-                    if (isDoubleShift)
+                    if (string.IsNullOrEmpty(day.PlanDisplayText) && string.IsNullOrEmpty(day.ManualOverridesText))
                     {
-                        cell.Style.BackColor = Color.FromArgb(255, 249, 196); // Мягкий желтый акцент на двойную смену
-                        cell.Style.ForeColor = Color.Black;
-                    }
-                    else if (day.HasOverride)
-                    {
-                        cell.Style.BackColor = Color.FromArgb(227, 242, 253); // Голубой для одиночного ручного выхода
-                        cell.Style.ForeColor = Color.FromArgb(13, 71, 161);
+                        lines.Add("");
                     }
                     else
                     {
-                        cell.Style.BackColor = Color.FromArgb(232, 245, 233); // Зеленый для штатной смены
+                        if (!string.IsNullOrEmpty(day.PlanDisplayText))
+                        {
+                            lines.Add(day.PlanDisplayText);
+                        }
+                        if (!string.IsNullOrEmpty(day.ManualOverridesText))
+                        {
+                            lines.Add(day.ManualOverridesText);
+                        }
+                    }
+
+                    cell.Value = string.Join("\n", lines);
+
+                    // Подсказка
+                    if (!string.IsNullOrEmpty(day.OverrideInfo))
+                    {
+                        string cleanPlanTip = string.IsNullOrEmpty(day.PlanDisplayText) ? "выходной" : day.PlanDisplayText.Replace(" ➔", "").Replace("\n", ", ");
+                        cell.ToolTipText = (day.IsShiftChanged || day.IsCancelled)
+                            ? $"{day.OverrideInfo}\nПо графику: {cleanPlanTip}"
+                            : day.OverrideInfo;
+                    }
+                    else
+                    {
+                        cell.ToolTipText = string.IsNullOrEmpty(day.PlanDisplayText) ? "Выходной по графику" : "Работа по штатному графику";
+                    }
+
+                    // Раскраска ячейки
+                    if (day.IsCancelled && !day.IsShiftChanged)
+                    {
+                        // Смена отменена
+                        cell.Style.BackColor = Color.FromArgb(255, 235, 238);
+                        cell.Style.ForeColor = Color.FromArgb(183, 28, 28);
+                    }
+                    else if (day.IsDoubleShift)
+                    {
+                        // Реальная двойная смена / сверхурочный выход — желтый акцент
+                        cell.Style.BackColor = Color.FromArgb(255, 249, 196);
                         cell.Style.ForeColor = Color.Black;
+                    }
+                    else if (day.IsShiftChanged)
+                    {
+                        // Разовый перевод в другую смену или выход в свой выходной — голубой
+                        cell.Style.BackColor = Color.FromArgb(227, 242, 253);
+                        cell.Style.ForeColor = Color.FromArgb(13, 71, 161);
+                    }
+                    else if (!string.IsNullOrEmpty(day.PlanDisplayText))
+                    {
+                        // Обычная смена по графику — зеленый
+                        cell.Style.BackColor = Color.FromArgb(232, 245, 233);
+                        cell.Style.ForeColor = Color.Black;
+                    }
+                    else
+                    {
+                        // Выходной
+                        cell.Style.BackColor = Color.White;
+                        cell.Style.ForeColor = Color.Gray;
                     }
                 }
 
+
+
                 // Выделяем сегодняшний день жирным шрифтом
+                // Выделяем сегодняшний день жирным, а для остальных принудительно ставим обычный шрифт
                 if (day.DayDate.Date == DateTime.Today)
                 {
                     cell.Style.Font = new Font(gridEmployeeCalendar.Font, FontStyle.Bold);
                 }
+                else
+                {
+                    cell.Style.Font = gridEmployeeCalendar.DefaultCellStyle.Font;
+                }
+
 
                 // Переход к следующей ячейке календаря
                 currentCol++;
