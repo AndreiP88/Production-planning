@@ -14,6 +14,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static System.ComponentModel.Design.ObjectSelectorEditor;
 
 namespace Production_planning
 {
@@ -2979,6 +2980,61 @@ namespace Production_planning
             gridEmployeeCalendar.ClearSelection();
         }
 
+        private async void btnEmployeeCalendarPreview_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int cacheIndex = _employeeShortsIndexes[listBoxUsers.SelectedIndex];
+                ulong currentUserId = employeeShorts[cacheIndex].Id;
+
+                _currentCalendarMonth = _currentCalendarMonth.AddMonths(-1);
+
+                await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
+                await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth); // Обновляем календарь
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private async void btnEmployeeCalendarNext_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int cacheIndex = _employeeShortsIndexes[listBoxUsers.SelectedIndex];
+                ulong currentUserId = employeeShorts[cacheIndex].Id;
+
+                _currentCalendarMonth = _currentCalendarMonth.AddMonths(1);
+
+                await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
+                await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth); // Обновляем календарь
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private async void btnEmployeeCalendarCurrent_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int cacheIndex = _employeeShortsIndexes[listBoxUsers.SelectedIndex];
+                ulong currentUserId = employeeShorts[cacheIndex].Id;
+
+                _currentCalendarMonth = DateTime.Now;
+
+                await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
+                await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth); // Обновляем календарь
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+
         /// <summary>
         /// Список назначений сотрудника в карточке
         /// </summary>
@@ -3279,9 +3335,9 @@ namespace Production_planning
 
                     // Берем первый день текущего месяца
                     DateTime currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-
+                    _currentCalendarMonth = DateTime.Now;
                     // Загружаем данные из БД и раскрашиваем ячейки
-                    await LoadEmployeeCalendarAsync(employeeShorts[index].Id, currentMonth);
+                    await LoadEmployeeCalendarAsync(employeeShorts[index].Id, _currentCalendarMonth);
                     await LoadEmployeeOverridesAsync(employeeShorts[index].Id, _currentCalendarMonth);
                 }
                 else
