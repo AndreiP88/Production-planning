@@ -214,6 +214,8 @@ namespace Production_planning
             this.materialCheckbox7 = new MaterialSkin.Controls.MaterialCheckbox();
             this.materialCheckbox8 = new MaterialSkin.Controls.MaterialCheckbox();
             this.materialCheckbox9 = new MaterialSkin.Controls.MaterialCheckbox();
+            this.tableLayoutPanel34 = new System.Windows.Forms.TableLayoutPanel();
+            this.btnToggleOverrideAdd = new MaterialSkin.Controls.MaterialButton();
             this.materialTabControl1.SuspendLayout();
             this.tabPage1.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
@@ -264,6 +266,7 @@ namespace Production_planning
             this.tableLayoutPanel28.SuspendLayout();
             this.tableLayoutPanel29.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewPositions)).BeginInit();
+            this.tableLayoutPanel34.SuspendLayout();
             this.SuspendLayout();
             // 
             // materialTabControl1
@@ -1275,8 +1278,8 @@ namespace Production_planning
             this.tableLayoutPanel32.Controls.Add(this.gridEmployeeCalendar, 0, 2);
             this.tableLayoutPanel32.Controls.Add(this.labelEmployeeCalendar, 0, 0);
             this.tableLayoutPanel32.Controls.Add(this.gridEmployeeOverrides, 0, 4);
-            this.tableLayoutPanel32.Controls.Add(this.btnToggleOverrideStatus, 0, 3);
             this.tableLayoutPanel32.Controls.Add(this.tableLayoutPanel33, 0, 1);
+            this.tableLayoutPanel32.Controls.Add(this.tableLayoutPanel34, 0, 3);
             this.tableLayoutPanel32.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel32.Location = new System.Drawing.Point(328, 3);
             this.tableLayoutPanel32.Name = "tableLayoutPanel32";
@@ -1404,12 +1407,12 @@ namespace Production_planning
             this.btnToggleOverrideStatus.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnToggleOverrideStatus.HighEmphasis = true;
             this.btnToggleOverrideStatus.Icon = null;
-            this.btnToggleOverrideStatus.Location = new System.Drawing.Point(4, 325);
+            this.btnToggleOverrideStatus.Location = new System.Drawing.Point(300, 6);
             this.btnToggleOverrideStatus.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.btnToggleOverrideStatus.MouseState = MaterialSkin.MouseState.HOVER;
             this.btnToggleOverrideStatus.Name = "btnToggleOverrideStatus";
             this.btnToggleOverrideStatus.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.btnToggleOverrideStatus.Size = new System.Drawing.Size(590, 28);
+            this.btnToggleOverrideStatus.Size = new System.Drawing.Size(288, 22);
             this.btnToggleOverrideStatus.TabIndex = 0;
             this.btnToggleOverrideStatus.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             this.btnToggleOverrideStatus.UseAccentColor = false;
@@ -3097,6 +3100,42 @@ namespace Production_planning
             this.materialCheckbox9.ThreeState = true;
             this.materialCheckbox9.UseVisualStyleBackColor = true;
             // 
+            // tableLayoutPanel34
+            // 
+            this.tableLayoutPanel34.ColumnCount = 2;
+            this.tableLayoutPanel34.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanel34.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanel34.Controls.Add(this.btnToggleOverrideStatus, 1, 0);
+            this.tableLayoutPanel34.Controls.Add(this.btnToggleOverrideAdd, 0, 0);
+            this.tableLayoutPanel34.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableLayoutPanel34.Location = new System.Drawing.Point(3, 322);
+            this.tableLayoutPanel34.Name = "tableLayoutPanel34";
+            this.tableLayoutPanel34.RowCount = 1;
+            this.tableLayoutPanel34.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel34.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel34.Size = new System.Drawing.Size(592, 34);
+            this.tableLayoutPanel34.TabIndex = 7;
+            // 
+            // btnToggleOverrideAdd
+            // 
+            this.btnToggleOverrideAdd.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.btnToggleOverrideAdd.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.btnToggleOverrideAdd.Depth = 0;
+            this.btnToggleOverrideAdd.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnToggleOverrideAdd.HighEmphasis = true;
+            this.btnToggleOverrideAdd.Icon = null;
+            this.btnToggleOverrideAdd.Location = new System.Drawing.Point(4, 6);
+            this.btnToggleOverrideAdd.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            this.btnToggleOverrideAdd.MouseState = MaterialSkin.MouseState.HOVER;
+            this.btnToggleOverrideAdd.Name = "btnToggleOverrideAdd";
+            this.btnToggleOverrideAdd.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.btnToggleOverrideAdd.Size = new System.Drawing.Size(288, 22);
+            this.btnToggleOverrideAdd.TabIndex = 1;
+            this.btnToggleOverrideAdd.Text = "Добавить назначение";
+            this.btnToggleOverrideAdd.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            this.btnToggleOverrideAdd.UseAccentColor = false;
+            this.btnToggleOverrideAdd.UseVisualStyleBackColor = true;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -3180,6 +3219,8 @@ namespace Production_planning
             this.tableLayoutPanel29.ResumeLayout(false);
             this.tableLayoutPanel29.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewPositions)).EndInit();
+            this.tableLayoutPanel34.ResumeLayout(false);
+            this.tableLayoutPanel34.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -3340,6 +3381,8 @@ namespace Production_planning
         private MaterialSkin.Controls.MaterialButton btnEmployeeCalendarPreview;
         private MaterialSkin.Controls.MaterialButton btnEmployeeCalendarNext;
         private MaterialSkin.Controls.MaterialButton btnEmployeeCalendarCurrent;
+        private TableLayoutPanel tableLayoutPanel34;
+        private MaterialSkin.Controls.MaterialButton btnToggleOverrideAdd;
     }
 }
 
