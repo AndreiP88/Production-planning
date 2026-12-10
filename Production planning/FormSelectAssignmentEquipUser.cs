@@ -245,7 +245,7 @@ namespace Production_planning
             // Показываем выпадающий календарь стандартного DateTimePicker
             // Для этого сам datetimePicker1 должен лежать на форме (можно скрыть его)
             // Проверяем существование даты (защита от 32.01.2026, 29.02.2025 и т.д.)
-            dateTimeShift.Value = DateTime.Now;
+            dateTimeShift.Value = _date == null : _date ? DateTime.Now;
 
             dateTimeShift.Focus();
 
