@@ -483,15 +483,7 @@ namespace Production_planning
 
         private void dateTimePicker1_ValueChanged(object sender, EventArgs e)
         {
-            if (!_edit)
-            {
-                maskedTextBoxPositionDate.Text = dateTimePicker1.Value.ToString("dd.MM.yyyy");
-                maskedTextBoxTemplateDate.Text = dateTimePicker1.Value.ToString("dd.MM.yyyy");
-                maskedTextBoxEquipmentDate.Text = dateTimePicker1.Value.ToString("dd.MM.yyyy");
-            }
 
-            // Записываем дату в нужном формате в MaterialTextBox
-            textBoxDateHire.Text = dateTimePicker1.Value.ToString("dd.MM.yyyy");
         }
         private void dateTimePicker1_CloseUp(object sender, EventArgs e)
         {

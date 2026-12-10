@@ -1395,7 +1395,7 @@ namespace Production_planning
             this.tableLayoutPanel33.Name = "tableLayoutPanel33";
             this.tableLayoutPanel33.RowCount = 1;
             this.tableLayoutPanel33.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel33.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
+            this.tableLayoutPanel33.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 39F));
             this.tableLayoutPanel33.Size = new System.Drawing.Size(592, 39);
             this.tableLayoutPanel33.TabIndex = 6;
             // 
@@ -1477,7 +1477,7 @@ namespace Production_planning
             this.tableLayoutPanel34.Name = "tableLayoutPanel34";
             this.tableLayoutPanel34.RowCount = 1;
             this.tableLayoutPanel34.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel34.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 31F));
+            this.tableLayoutPanel34.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 39F));
             this.tableLayoutPanel34.Size = new System.Drawing.Size(592, 39);
             this.tableLayoutPanel34.TabIndex = 7;
             // 
@@ -2556,7 +2556,7 @@ namespace Production_planning
             this.tabPageAbsenceType.Location = new System.Drawing.Point(4, 22);
             this.tabPageAbsenceType.Name = "tabPageAbsenceType";
             this.tabPageAbsenceType.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageAbsenceType.Size = new System.Drawing.Size(1226, 522);
+            this.tabPageAbsenceType.Size = new System.Drawing.Size(1226, 519);
             this.tabPageAbsenceType.TabIndex = 1;
             this.tabPageAbsenceType.Text = "Причины отсутствия";
             this.tabPageAbsenceType.UseVisualStyleBackColor = true;
@@ -2577,7 +2577,7 @@ namespace Production_planning
             this.tableLayoutPanel17.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel17.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel17.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel17.Size = new System.Drawing.Size(1220, 516);
+            this.tableLayoutPanel17.Size = new System.Drawing.Size(1220, 513);
             this.tableLayoutPanel17.TabIndex = 4;
             // 
             // tableLayoutPanel18
@@ -2594,7 +2594,7 @@ namespace Production_planning
             this.tableLayoutPanel18.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel18.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 18F));
             this.tableLayoutPanel18.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 18F));
-            this.tableLayoutPanel18.Size = new System.Drawing.Size(1204, 510);
+            this.tableLayoutPanel18.Size = new System.Drawing.Size(1204, 507);
             this.tableLayoutPanel18.TabIndex = 0;
             // 
             // tableLayoutPanel21
@@ -2735,7 +2735,7 @@ namespace Production_planning
             this.dataGridViewAbsences.ReadOnly = true;
             this.dataGridViewAbsences.RowHeadersVisible = false;
             this.dataGridViewAbsences.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dataGridViewAbsences.Size = new System.Drawing.Size(1198, 453);
+            this.dataGridViewAbsences.Size = new System.Drawing.Size(1198, 450);
             this.dataGridViewAbsences.TabIndex = 2;
             this.dataGridViewAbsences.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridViewAbsences_CellDoubleClick);
             this.dataGridViewAbsences.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.dataGridViewAbsences_CellMouseDown);
@@ -2749,7 +2749,7 @@ namespace Production_planning
             this.tabPagePositions.Location = new System.Drawing.Point(4, 22);
             this.tabPagePositions.Name = "tabPagePositions";
             this.tabPagePositions.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPagePositions.Size = new System.Drawing.Size(1226, 522);
+            this.tabPagePositions.Size = new System.Drawing.Size(1226, 519);
             this.tabPagePositions.TabIndex = 2;
             this.tabPagePositions.Text = "Должности";
             this.tabPagePositions.UseVisualStyleBackColor = true;
@@ -2770,7 +2770,7 @@ namespace Production_planning
             this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel27.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel27.Size = new System.Drawing.Size(1220, 516);
+            this.tableLayoutPanel27.Size = new System.Drawing.Size(1220, 513);
             this.tableLayoutPanel27.TabIndex = 5;
             // 
             // tableLayoutPanel28
@@ -2787,7 +2787,7 @@ namespace Production_planning
             this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 18F));
             this.tableLayoutPanel28.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 18F));
-            this.tableLayoutPanel28.Size = new System.Drawing.Size(1204, 510);
+            this.tableLayoutPanel28.Size = new System.Drawing.Size(1204, 507);
             this.tableLayoutPanel28.TabIndex = 0;
             // 
             // tableLayoutPanel29
@@ -2928,7 +2928,7 @@ namespace Production_planning
             this.dataGridViewPositions.ReadOnly = true;
             this.dataGridViewPositions.RowHeadersVisible = false;
             this.dataGridViewPositions.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dataGridViewPositions.Size = new System.Drawing.Size(1198, 453);
+            this.dataGridViewPositions.Size = new System.Drawing.Size(1198, 450);
             this.dataGridViewPositions.TabIndex = 2;
             this.dataGridViewPositions.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridViewPositions_CellDoubleClick);
             this.dataGridViewPositions.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.dataGridViewPositions_CellMouseDown);

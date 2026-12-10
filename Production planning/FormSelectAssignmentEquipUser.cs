@@ -239,5 +239,27 @@ namespace Production_planning
 
             EnabledButton();
         }
+
+        private void buttonShiftCalendar_Click(object sender, EventArgs e)
+        {
+            // Показываем выпадающий календарь стандартного DateTimePicker
+            // Для этого сам datetimePicker1 должен лежать на форме (можно скрыть его)
+            // Проверяем существование даты (защита от 32.01.2026, 29.02.2025 и т.д.)
+            dateTimeShift.Value = DateTime.Now;
+
+            dateTimeShift.Focus();
+
+            SendKeys.Send("%{DOWN}");
+        }
+
+        private void dateTimeShift_CloseUp(object sender, EventArgs e)
+        {
+
+        }
+
+        private void dateTimeShift_ValueChanged(object sender, EventArgs e)
+        {
+            _date = dateTimeShift.Value;
+        }
     }
 }
