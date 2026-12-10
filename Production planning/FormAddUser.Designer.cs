@@ -44,6 +44,7 @@
             this.materialButton5 = new MaterialSkin.Controls.MaterialButton();
             this.tableLayoutPanel8 = new System.Windows.Forms.TableLayoutPanel();
             this.tableLayoutPanel4 = new System.Windows.Forms.TableLayoutPanel();
+            this.dateTimeTemplateAssign = new System.Windows.Forms.DateTimePicker();
             this.buttonCalendarTemplate = new MaterialSkin.Controls.MaterialButton();
             this.maskedTextBoxTemplateDate = new MaterialSkin.Controls.MaterialMaskedTextBox();
             this.ButtonTemplateAssignNew = new MaterialSkin.Controls.MaterialButton();
@@ -57,6 +58,7 @@
             this.maskedTextBoxPositionDate = new MaterialSkin.Controls.MaterialMaskedTextBox();
             this.dateTimePositionAssign = new System.Windows.Forms.DateTimePicker();
             this.tableLayoutPanel7 = new System.Windows.Forms.TableLayoutPanel();
+            this.dateTimeEquipAssign = new System.Windows.Forms.DateTimePicker();
             this.buttonCalendarEquipmentAssign = new MaterialSkin.Controls.MaterialButton();
             this.maskedTextBoxEquipmentDate = new MaterialSkin.Controls.MaterialMaskedTextBox();
             this.buttonEquipmentAssignNew = new MaterialSkin.Controls.MaterialButton();
@@ -72,8 +74,6 @@
             this.materialButton1 = new MaterialSkin.Controls.MaterialButton();
             this.materialButton2 = new MaterialSkin.Controls.MaterialButton();
             this.tableLayoutPanel6 = new System.Windows.Forms.TableLayoutPanel();
-            this.dateTimeEquipAssign = new System.Windows.Forms.DateTimePicker();
-            this.dateTimeTemplateAssign = new System.Windows.Forms.DateTimePicker();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
             this.tableLayoutPanel10.SuspendLayout();
@@ -383,6 +383,15 @@
             this.tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel4.Size = new System.Drawing.Size(525, 49);
             this.tableLayoutPanel4.TabIndex = 2;
+            // 
+            // dateTimeTemplateAssign
+            // 
+            this.dateTimeTemplateAssign.Location = new System.Drawing.Point(193, 3);
+            this.dateTimeTemplateAssign.Name = "dateTimeTemplateAssign";
+            this.dateTimeTemplateAssign.Size = new System.Drawing.Size(0, 21);
+            this.dateTimeTemplateAssign.TabIndex = 7;
+            this.dateTimeTemplateAssign.CloseUp += new System.EventHandler(this.dateTimeTemplateAssign_CloseUp);
+            this.dateTimeTemplateAssign.ValueChanged += new System.EventHandler(this.dateTimeTemplateAssign_ValueChanged);
             // 
             // buttonCalendarTemplate
             // 
@@ -700,6 +709,15 @@
             this.tableLayoutPanel7.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel7.Size = new System.Drawing.Size(525, 49);
             this.tableLayoutPanel7.TabIndex = 7;
+            // 
+            // dateTimeEquipAssign
+            // 
+            this.dateTimeEquipAssign.Location = new System.Drawing.Point(193, 3);
+            this.dateTimeEquipAssign.Name = "dateTimeEquipAssign";
+            this.dateTimeEquipAssign.Size = new System.Drawing.Size(0, 21);
+            this.dateTimeEquipAssign.TabIndex = 7;
+            this.dateTimeEquipAssign.CloseUp += new System.EventHandler(this.dateTimeEquipAssign_CloseUp);
+            this.dateTimeEquipAssign.ValueChanged += new System.EventHandler(this.dateTimeEquipAssign_ValueChanged);
             // 
             // buttonCalendarEquipmentAssign
             // 
@@ -1071,24 +1089,6 @@
             this.tableLayoutPanel6.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
             this.tableLayoutPanel6.Size = new System.Drawing.Size(930, 665);
             this.tableLayoutPanel6.TabIndex = 1;
-            // 
-            // dateTimeEquipAssign
-            // 
-            this.dateTimeEquipAssign.Location = new System.Drawing.Point(193, 3);
-            this.dateTimeEquipAssign.Name = "dateTimeEquipAssign";
-            this.dateTimeEquipAssign.Size = new System.Drawing.Size(0, 21);
-            this.dateTimeEquipAssign.TabIndex = 7;
-            this.dateTimeEquipAssign.CloseUp += new System.EventHandler(this.dateTimeEquipAssign_CloseUp);
-            this.dateTimeEquipAssign.ValueChanged += new System.EventHandler(this.dateTimeEquipAssign_ValueChanged);
-            // 
-            // dateTimeTemplateAssign
-            // 
-            this.dateTimeTemplateAssign.Location = new System.Drawing.Point(193, 3);
-            this.dateTimeTemplateAssign.Name = "dateTimeTemplateAssign";
-            this.dateTimeTemplateAssign.Size = new System.Drawing.Size(0, 21);
-            this.dateTimeTemplateAssign.TabIndex = 7;
-            this.dateTimeTemplateAssign.CloseUp += new System.EventHandler(this.dateTimeTemplateAssign_CloseUp);
-            this.dateTimeTemplateAssign.ValueChanged += new System.EventHandler(this.dateTimeTemplateAssign_ValueChanged);
             // 
             // FormAddUser
             // 
