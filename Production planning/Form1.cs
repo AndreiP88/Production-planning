@@ -2822,10 +2822,14 @@ namespace Production_planning
 
         private void InitCalendarGrid()
         {
+            gridEmployeeCalendar.DefaultCellStyle.SelectionBackColor = Color.FromArgb(245, 245, 245);
+            gridEmployeeCalendar.DefaultCellStyle.SelectionForeColor = Color.Black;
+
             gridEmployeeCalendar.Columns.Clear();
             gridEmployeeCalendar.Rows.Clear();
 
             string[] daysOfWeek = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс" };
+
             foreach (var day in daysOfWeek)
             {
                 var col = new DataGridViewTextBoxColumn
@@ -2890,6 +2894,7 @@ namespace Production_planning
                     cell.Style.BackColor = Color.FromArgb(245, 245, 245); // Пустые дни до/после месяца
                     cell.Style.ForeColor = Color.Black;
                     cell.ToolTipText = "";
+                    cell.Tag = null;
                 }
             }
 
@@ -2904,6 +2909,8 @@ namespace Production_planning
             foreach (var day in daysData)
             {
                 var cell = gridEmployeeCalendar.Rows[currentRow].Cells[currentCol];
+
+                cell.Tag = day.DayDate;
 
                 //cell.ToolTipText = $"{day.AbsenceName} (По графику: {(day.ShiftNumber == 0 ? "Выходной" : day.ShiftNumber.ToString() + " смена")})";
 
@@ -3097,6 +3104,95 @@ namespace Production_planning
                 MessageBox.Show(ex.Message);
             }
         }
+        private void gridEmployeeCalendar_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.RowIndex <= 0) return;
+            // Игнорируем клики по шапке таблицы (индекс -1)
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            var grid = (DataGridView)sender;
+
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            var cell = gridEmployeeCalendar.Rows[e.RowIndex].Cells[e.ColumnIndex];
+
+            // Если ячейка пустая (не относится к текущему месяцу) — запрещаем её выделять
+            if (cell.Tag == null)
+            {
+                grid.ClearSelection();
+            }
+
+            grid.Invalidate();
+        }
+
+        private void gridEmployeeCalendar_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            // Если ячейка выделена и содержит дату текущего месяца
+            if (e.State.HasFlag(DataGridViewElementStates.Selected) && e.Value != null && !string.IsNullOrEmpty(e.Value.ToString()))
+            {
+                // 1. Берем родной цвет заливки ячейки (смен, выходных или больничного)
+                Color cellColor = e.CellStyle.BackColor;
+                if (cellColor.IsEmpty || cellColor == Color.Empty || cellColor == Color.Transparent)
+                {
+                    cellColor = Color.White;
+                }
+
+                // 2. Закрашиваем фон родным цветом вместо системного синего выделения
+                using (SolidBrush bgBrush = new SolidBrush(cellColor))
+                {
+                    e.Graphics.FillRectangle(bgBrush, e.CellBounds);
+                }
+
+                // 3. Рисуем только текст (без стандартной рамки фокуса)
+                e.Paint(e.CellBounds, DataGridViewPaintParts.ContentForeground);
+
+                // 4. Рисуем четкий контур вокруг выделенной ячейки
+                using (Pen borderPen = new Pen(Color.DarkOrange, 2))
+                {
+                    Rectangle rect = e.CellBounds;
+                    rect.Width -= 1;
+                    rect.Height -= 1;
+                    e.Graphics.DrawRectangle(borderPen, rect);
+                }
+
+                e.Handled = true;
+            }
+        }
+
+        private void gridEmployeeCalendar_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            /*if (e.RowIndex == 0) return;
+
+            var grid = (DataGridView)sender;
+
+            // ПРОВЕРКА №2: Проверяем, является ли текущая рисуемая строка АКТИВНОЙ (выбранной пользователем)
+            if (grid.CurrentRow != null && grid.CurrentRow.Index == e.RowIndex)
+            {
+                // Берем границы строки с небольшим отступом внутрь, чтобы линия не обрезалась
+                Rectangle bounds = new Rectangle(
+                    e.RowBounds.Left + 0,
+                    e.RowBounds.Top + 0,
+                    e.RowBounds.Width - 1,
+                    e.RowBounds.Height - 1
+                );
+
+                // Рисуем рамку ярким цветом для теста
+                using (Pen pen = new Pen(Color.Orange, 2))
+                {
+                    e.Graphics.DrawRectangle(pen, bounds);
+                }
+            }*/
+        }
+        private void gridEmployeeCalendar_SelectionChanged(object sender, EventArgs e)
+        {
+            if (gridEmployeeCalendar.CurrentCell != null && gridEmployeeCalendar.CurrentCell.Tag == null)
+            {
+                gridEmployeeCalendar.ClearSelection();
+                gridEmployeeCalendar.CurrentCell = null;
+            }
+        }
 
 
         /// <summary>
@@ -3255,7 +3351,7 @@ namespace Production_planning
         }
         private async void btnToggleOverrideAdd_Click(object sender, EventArgs e)
         {
-            // Получаем ID текущего выбранного сотрудника
+            /*// Получаем ID текущего выбранного сотрудника
             int cacheIndex = _employeeShortsIndexes[listBoxUsers.SelectedIndex];
             ulong currentUserId = employeeShorts[cacheIndex].Id;
 
@@ -3267,9 +3363,37 @@ namespace Production_planning
                     await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
                     await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth); // Обновляем календарь
                 }
+            }*/
+
+            if (listBoxUsers.SelectedIndex == -1)
+            {
+                MessageBox.Show("Сначала выберите сотрудника из списка!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // 1. Получаем ID выбранного сотрудника
+            int cacheIndex = _employeeShortsIndexes[listBoxUsers.SelectedIndex];
+            ulong selectedUserId = employeeShorts[cacheIndex].Id;
+
+            // 2. Определяем целевую дату: берем из выделенной ячейки календаря, либо сегодняшнюю
+            DateTime targetDate = DateTime.Today;
+            if (gridEmployeeCalendar.CurrentCell != null && gridEmployeeCalendar.CurrentCell.Tag is DateTime cellDate)
+            {
+                targetDate = cellDate;
+            }
+
+            // 3. Открываем форму в режиме назначения из карточки сотрудника (передаем shiftId = 0)
+            using (var form = new FormSelectAssignmentEquipUser(targetDate, 0, selectedUserId, "", 0))
+            {
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    // Обновляем сетку календаря и нижнюю таблицу назначений за выбранный месяц
+                    await LoadEmployeeCalendarAsync(selectedUserId, _currentCalendarMonth);
+                    await LoadEmployeeOverridesAsync(selectedUserId, _currentCalendarMonth);
+                }
             }
         }
-
+        
 
 
         private async Task OpenUserCardAsync(ulong userId = 0)
@@ -4265,31 +4389,6 @@ namespace Production_planning
             grid.Invalidate();
         }
 
-        private void dataGridViewAbsences_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
-        {
-            if (e.RowIndex == 0) return;
-
-            var grid = (DataGridView)sender;
-
-            // ПРОВЕРКА №2: Проверяем, является ли текущая рисуемая строка АКТИВНОЙ (выбранной пользователем)
-            if (grid.CurrentRow != null && grid.CurrentRow.Index == e.RowIndex)
-            {
-                // Берем границы строки с небольшим отступом внутрь, чтобы линия не обрезалась
-                Rectangle bounds = new Rectangle(
-                    e.RowBounds.Left + 0,
-                    e.RowBounds.Top + 0,
-                    e.RowBounds.Width - 1,
-                    e.RowBounds.Height - 1
-                );
-
-                // Рисуем рамку ярким цветом для теста
-                using (Pen pen = new Pen(Color.Orange, 2))
-                {
-                    e.Graphics.DrawRectangle(pen, bounds);
-                }
-            }
-        }
-
         private void dataGridViewAbsences_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
             // Игнорируем шапку таблицы и пустые строки
@@ -4703,5 +4802,6 @@ namespace Production_planning
                 }
             }
         }
+
     }
 }

@@ -1328,6 +1328,10 @@ namespace Production_planning
             this.gridEmployeeCalendar.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.CellSelect;
             this.gridEmployeeCalendar.Size = new System.Drawing.Size(592, 216);
             this.gridEmployeeCalendar.TabIndex = 3;
+            this.gridEmployeeCalendar.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.gridEmployeeCalendar_CellMouseDown);
+            this.gridEmployeeCalendar.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.gridEmployeeCalendar_CellPainting);
+            this.gridEmployeeCalendar.RowPostPaint += new System.Windows.Forms.DataGridViewRowPostPaintEventHandler(this.gridEmployeeCalendar_RowPostPaint);
+            this.gridEmployeeCalendar.SelectionChanged += new System.EventHandler(this.gridEmployeeCalendar_SelectionChanged);
             // 
             // labelEmployeeCalendar
             // 
@@ -2741,7 +2745,7 @@ namespace Production_planning
             this.dataGridViewAbsences.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridViewAbsences_CellDoubleClick);
             this.dataGridViewAbsences.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.dataGridViewAbsences_CellMouseDown);
             this.dataGridViewAbsences.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.dataGridViewAbsences_CellPainting);
-            this.dataGridViewAbsences.RowPostPaint += new System.Windows.Forms.DataGridViewRowPostPaintEventHandler(this.dataGridViewAbsences_RowPostPaint);
+            this.dataGridViewAbsences.RowPostPaint += new System.Windows.Forms.DataGridViewRowPostPaintEventHandler(this.dataGridViewPositions_RowPostPaint);
             this.dataGridViewAbsences.SelectionChanged += new System.EventHandler(this.dataGridViewAbsences_SelectionChanged);
             // 
             // tabPagePositions
