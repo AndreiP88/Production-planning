@@ -306,5 +306,13 @@ namespace data
         public string StatusDisplay => Status == 2 ? "✅ Утверждено" : "📝 Черновик";
     }
 
-
+    public class EmployeeShiftValidationResult
+    {
+        public string AbsenceName { get; set; }
+        public ulong? ActiveShiftId { get; set; }
+        public string ActiveShiftName { get; set; }
+        public ulong? ActiveEquipId { get; set; }
+        public string ActiveEquipName { get; set; }
+        public string AdjacentShiftsInfo { get; set; }
+    }
 }

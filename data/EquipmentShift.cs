@@ -121,5 +121,12 @@ namespace data
         IdleBySchedule = 3,     // Не требуется (Вне графика)
         ManualWaiting = 4       // ⚪ Ожидание назначения
     }
-
+    public class EquipmentShiftStatusResult
+    {
+        public bool IsOutOfService { get; set; }     // Станок списан или ещё не введён в эксплуатацию
+        public string StaffingMode { get; set; }     // 'manual_only', 'strict_schedule' и т.д.
+        public bool IsWorkingByPlan { get; set; }    // Работает ли по базовому календарю станка
+        public ulong? EdpId { get; set; }            // ID записи в equipment_daily_plan (если есть)
+        public bool IsCancelled { get; set; }        // Отменена ли смена в equipment_daily_plan
+    }
 }

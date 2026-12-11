@@ -1520,6 +1520,7 @@ namespace Production_planning
             this.btnToggleOverrideAdd.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             this.btnToggleOverrideAdd.UseAccentColor = false;
             this.btnToggleOverrideAdd.UseVisualStyleBackColor = true;
+            this.btnToggleOverrideAdd.Click += new System.EventHandler(this.btnToggleOverrideAdd_Click);
             // 
             // tabPage5
             // 

@@ -19,8 +19,9 @@ namespace Production_planning
         private ulong _currentValue;
         private string _sourceEquipmentName;
         private ShiftDefinitionModel _shiftDefinition;
+        private readonly bool _isFromEmployeeCard;
 
-        public FormSelectAssignmentEquipUser(DateTime date, ulong shiftId, ulong userId, string sourceEquipmentName, ulong currentValue)
+        public FormSelectAssignmentEquipUser(DateTime date, ulong shiftId, ulong userId, string sourceEquipmentName, ulong equipID)
         {
             InitializeComponent();
 
@@ -28,8 +29,14 @@ namespace Production_planning
             _shiftId = shiftId;
             _userId = userId;
             _sourceEquipmentName = sourceEquipmentName;
-            _currentValue = currentValue;
-            
+            _currentValue = equipID;
+
+            _isFromEmployeeCard = (_shiftId == 0);
+
+            this.Text = _isFromEmployeeCard
+                ? $"Назначение на смену"
+                : $"Перевод сотрудника";
+
             //materialButton1.DialogResult = DialogResult.OK;
             buttonCancel.DialogResult = DialogResult.Cancel;
         }
@@ -37,13 +44,26 @@ namespace Production_planning
         private async void FormSelectUserPosition_Load(object sender, EventArgs e)
         {
             System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("ru-RU");
+            
+            if (!_isFromEmployeeCard)
+            {
+                var report = new ShiftService(parameter.GetMySQLConnectionString());
 
-            var report = new ShiftService(parameter.GetMySQLConnectionString());
+                _shiftDefinition = await report.GetShiftByIdAsync(_shiftId);
 
-            _shiftDefinition = await  report.GetShiftByIdAsync(_shiftId);
+                //this.Text += _sourceEquipmentName;
+                labelDate.Text = _date.ToString("D");
+                labelShift.Text = "Смена №" + _shiftDefinition.ShiftNumber.ToString() + ". " + _shiftDefinition.Name;
 
-            labelDate.Text = _date.ToString("D");
-            labelShift.Text = "Смена №" + _shiftDefinition.ShiftNumber.ToString() + ". " + _shiftDefinition.Name;
+                buttonShiftCalendar.Visible = false;
+            }
+            else
+            {
+                labelDate.Text = _date.ToString("D");
+                labelShift.Text = "";
+
+                buttonShiftCalendar.Visible = true;
+            }
 
             await LoadEquips();        
         }
@@ -82,22 +102,177 @@ namespace Production_planning
             }
 
             var report = new EmployeeManagementService(parameter.GetMySQLConnectionString());
-
-            bool isCrossShift = true;
-            int? sourceShiftId = isCrossShift ? (int?)_shiftId : null;
+            var reportEquip = new ReportEquipShift(parameter.GetMySQLConnectionString());
 
             var selectedEquipment = (EquipmentLookupDto)comboBoxAssignment.SelectedItem;
             var selectedShift = (ShiftDefinitionModel)comboBoxTargetShifts.SelectedItem;
 
             ulong targetEquipId = selectedEquipment.Id;
-            string newEquipmentName = selectedEquipment.Name; // Название нового станка
+            string newEquipmentName = selectedEquipment.Name;
 
-            ulong targetShiftId = selectedShift.Id; // ID новой смены [2026-09-05]
-            string newShiftName = selectedShift.Name; // Название новой смены (например, "1 смена (08:00 - 20:00)")
+            ulong targetShiftId = selectedShift.Id;
+            string newShiftName = selectedShift.Name;
 
+            // -----------------------------------------------------------------
+            // 0. ПРОВЕРКА СОСТОЯНИЯ САМОГО СТАНКА НА ВЫБРАННУЮ ДАТУ И СМЕНУ
+            // -----------------------------------------------------------------
+            var equipStatus = await reportEquip.ValidateEquipmentShiftAsync(targetEquipId, _date, targetShiftId);
+            bool needActivateEquipment = false;
+
+            if (equipStatus != null)
+            {
+                if (equipStatus.IsOutOfService)
+                {
+                    MessageBox.Show(
+                        $"Рабочее место «{newEquipmentName}» не эксплуатируется на выбранную дату ({_date:dd.MM.yyyy}). Назначение невозможно.",
+                        "Рабочее место недоступно", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                if (equipStatus.IsCancelled)
+                {
+                    var askRestore = MessageBox.Show(
+                        $"На {_date:dd.MM.yyyy} ({newShiftName}) работа «{newEquipmentName}» ОТМЕНЕНА.\n\n" +
+                        "Восстановить работу и назначить сотрудника?",
+                        "Смена отменена", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                    if (askRestore == DialogResult.No) return;
+                    needActivateEquipment = true;
+                }
+                else if (equipStatus.StaffingMode == "manual_only" && !equipStatus.EdpId.HasValue)
+                {
+                    var askManual = MessageBox.Show(
+                        $"Рабочее место «{newEquipmentName}» работает по ручному назначению, и смена на {_date:dd.MM.yyyy} ({newShiftName}) ещё НЕ АКТИВИРОВАНА.\n\n" +
+                        "Активировать смену и назначить сотрудника?",
+                        "Смена не активна", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                    if (askManual == DialogResult.No) return;
+                    needActivateEquipment = true;
+                }
+                else if (!equipStatus.IsWorkingByPlan && !equipStatus.EdpId.HasValue)
+                {
+                    var askOffPlan = MessageBox.Show(
+                        $"По графику рабочее место «{newEquipmentName}» в эту смену ({_date:dd.MM.yyyy}, {newShiftName}) не работает.\n\n" +
+                        "Активировать внеплановую смену и назначить сотрудника?",
+                        "Вне графика", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                    if (askOffPlan == DialogResult.No) return;
+                    needActivateEquipment = true;
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // 1. ОПРЕДЕЛЕНИЕ ПАРАМЕТРОВ ПЕРЕВОДА / НАЗНАЧЕНИЯ ПО РЕЖИМУ ФОРМЫ
+            // -----------------------------------------------------------------
+            bool isCrossShift = false;
+            int? sourceShiftId = null;
+
+            if (!_isFromEmployeeCard)
+            {
+                // СЦЕНАРИЙ 1: Форма открыта из карточки смены (перевод с известной смены)
+                isCrossShift = targetShiftId != _shiftId;
+                sourceShiftId = isCrossShift ? (int?)_shiftId : null;
+            }
+            else
+            {
+                // СЦЕНАРИЙ 2: Форма открыта из карточки сотрудника (проверка конфликтов)
+                var check = await report.ValidateEmployeeAssignmentAsync(_userId, _date, targetShiftId);
+
+                // 1. Проверка отпуска / больничного
+                if (!string.IsNullOrEmpty(check.AbsenceName))
+                {
+                    var askAbs = MessageBox.Show(
+                        $"Внимание! На {_date:dd.MM.yyyy} у сотрудника оформлено отсутствие: «{check.AbsenceName}».\n\n" +
+                        "Всё равно назначить выход на смену?",
+                        "Сотрудник отсутствует", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+                    if (askAbs == DialogResult.No) return;
+                }
+
+                // 2. Проверка занятости в этот же день
+                if (check.ActiveShiftId.HasValue)
+                {
+                    if (check.ActiveEquipId == targetEquipId && check.ActiveShiftId == targetShiftId)
+                    {
+                        MessageBox.Show(
+                            $"Сотрудник уже работает на «{check.ActiveEquipName}» в «{check.ActiveShiftName}» в этот день.",
+                            "Дублирование", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    // Случай А: Целевая смена ТА ЖЕ САМАЯ (меняется только рабочее место)
+                    if (check.ActiveShiftId.Value == targetShiftId)
+                    {
+                        var askSameShiftTransfer = MessageBox.Show(
+                            $"В «{check.ActiveShiftName}» сотрудник уже закреплен за местом «{check.ActiveEquipName ?? "Не указано"}».\n\n" +
+                            "Оформить ПЕРЕВОД на новое рабочее место?",
+                            "Перевод в рамках смены", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                        if (askSameShiftTransfer == DialogResult.No) return;
+
+                        isCrossShift = false;
+                        sourceShiftId = null;
+                    }
+                    // Случай Б: Целевая смена ДРУГАЯ (например, стоит в день, а ставим в ночь)
+                    else
+                    {
+                        var askCrossShift = MessageBox.Show(
+                            $"В этот день у сотрудника уже стоит:\n" +
+                            $"• Место: {check.ActiveEquipName ?? "Не указано"}\n" +
+                            $"• Смена: {check.ActiveShiftName}\n\n" +
+                            "Как оформить новое назначение?\n" +
+                            "• «Да» — ПЕРЕВОД в другую смену (старая смена отменится)\n" +
+                            "• «Нет» — ДОПОЛНИТЕЛЬНАЯ смена (выйдет на обе смены подряд)\n" +
+                            "• «Отмена» — не сохранять",
+                            "Выбор варианта назначения", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+
+                        if (askCrossShift == DialogResult.Cancel) return;
+
+                        if (askCrossShift == DialogResult.Yes)
+                        {
+                            // Межсменный перевод
+                            isCrossShift = true;
+                            sourceShiftId = (int)check.ActiveShiftId.Value;
+                        }
+                        else
+                        {
+                            // Дополнительная (вторая) смена в этот день
+                            isCrossShift = true;
+                            sourceShiftId = null;
+                        }
+                    }
+                }
+                else
+                {
+                    // В этот день у сотрудника выходной -> оформляем как ДОПОЛНИТЕЛЬНУЮ смену
+                    isCrossShift = true;
+                    sourceShiftId = null;
+                }
+
+                // 3. Проверка смежных смен подряд (без отдыха)
+                if (!string.IsNullOrEmpty(check.AdjacentShiftsInfo))
+                {
+                    var askAdjacent = MessageBox.Show(
+                        $"Предупреждение о переработке! Выбранная смена граничит с другой сменой сотрудника (работа подряд без отдыха):\n\n" +
+                        $"{check.AdjacentShiftsInfo}\n\n" +
+                        "Всё равно сохранить назначение?",
+                        "Смежные смены", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+                    if (askAdjacent == DialogResult.No) return;
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // 2. АКТИВАЦИЯ СТАНКА (ЕСЛИ НУЖНО) И СОХРАНЕНИЕ ЗАПИСИ В БД
+            // -----------------------------------------------------------------
             try
             {
                 buttonAdd.Enabled = false;
+
+                if (needActivateEquipment && equipStatus != null)
+                {
+                    await reportEquip.ActivateEquipmentShiftAsync(targetEquipId, _date, targetShiftId, equipStatus.EdpId);
+                }
 
                 bool isSaved = await report.SaveEmployeeTransferAsync(
                     _userId,
@@ -113,17 +288,18 @@ namespace Production_planning
                 {
                     this.DialogResult = DialogResult.OK;
                     this.Close();
-                }               
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка при выполнении перевода: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Ошибка при сохранении назначения: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
                 buttonAdd.Enabled = true;
             }
         }
+
 
         private async void materialButton1_Click(object sender, EventArgs e)
         {
@@ -192,24 +368,27 @@ namespace Production_planning
             }
             else
             {
-                // ЕСЛИ ИНДЕКСА НЕТ, но совпадает хотя бы НОМЕР смены (например, Смена №2 на 8-час и 12-час графиках)
-                var matchingNumberShift = availableShifts.FirstOrDefault(s => s.ShiftNumber == _shiftDefinition.ShiftNumber);
-
-                if (matchingNumberShift != null)
+                if (!_isFromEmployeeCard)
                 {
-                    comboBoxTargetShifts.SelectedValue = matchingNumberShift.Id;
+                    // ЕСЛИ ИНДЕКСА НЕТ, но совпадает хотя бы НОМЕР смены (например, Смена №2 на 8-час и 12-час графиках)
+                    var matchingNumberShift = availableShifts.FirstOrDefault(s => s.ShiftNumber == _shiftDefinition.ShiftNumber);
 
-                    // Раз графики и индексы разные — РАЗБЛОКИРУЕМ комбобокс, чтобы мастер мог скорректировать смену
-                    //comboBoxTargetShifts.Enabled = true;
-                    comboBoxTargetShifts.Visible = true;
-                }
-                else
-                {
-                    // Если графики совсем не пересекаются — просто ставим первую доступную смену станка
-                    if (availableShifts.Count > 0) comboBoxTargetShifts.SelectedIndex = 0;
+                    if (matchingNumberShift != null)
+                    {
+                        comboBoxTargetShifts.SelectedValue = matchingNumberShift.Id;
 
-                    //comboBoxTargetShifts.Enabled = true;
-                    comboBoxTargetShifts.Visible = true;
+                        // Раз графики и индексы разные — РАЗБЛОКИРУЕМ комбобокс, чтобы мастер мог скорректировать смену
+                        //comboBoxTargetShifts.Enabled = true;
+                        comboBoxTargetShifts.Visible = true;
+                    }
+                    else
+                    {
+                        // Если графики совсем не пересекаются — просто ставим первую доступную смену станка
+                        if (availableShifts.Count > 0) comboBoxTargetShifts.SelectedIndex = 0;
+
+                        //comboBoxTargetShifts.Enabled = true;
+                        comboBoxTargetShifts.Visible = true;
+                    }
                 }
             }
 
@@ -218,6 +397,9 @@ namespace Production_planning
 
         private void EnabledButton()
         {
+            if (comboBoxAssignment.SelectedIndex == 0 || comboBoxTargetShifts.SelectedIndex == 0)
+                return;
+
             ulong selectedEquipId = (ulong)comboBoxAssignment.SelectedValue;
             ulong selectedShiftId = (ulong)comboBoxTargetShifts.SelectedValue;
 
@@ -245,7 +427,7 @@ namespace Production_planning
             // Показываем выпадающий календарь стандартного DateTimePicker
             // Для этого сам datetimePicker1 должен лежать на форме (можно скрыть его)
             // Проверяем существование даты (защита от 32.01.2026, 29.02.2025 и т.д.)
-            dateTimeShift.Value = _date == null : _date ? DateTime.Now;
+            dateTimeShift.Value = _date != null ? _date : DateTime.Now;
 
             dateTimeShift.Focus();
 
@@ -260,6 +442,7 @@ namespace Production_planning
         private void dateTimeShift_ValueChanged(object sender, EventArgs e)
         {
             _date = dateTimeShift.Value;
+            labelDate.Text = _date.ToString("D");
         }
     }
 }

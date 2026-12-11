@@ -576,7 +576,103 @@ namespace Production_planning
                 return result.ToList();
             }
         }
+        public class EmployeeShiftValidationResult
+        {
+            public string AbsenceName { get; set; }
+            public ulong? ActiveShiftId { get; set; }
+            public string ActiveShiftName { get; set; }
+            public ulong? ActiveEquipId { get; set; }
+            public string ActiveEquipName { get; set; }
+            public string AdjacentShiftsInfo { get; set; }
+        }
 
+        public async Task<EmployeeShiftValidationResult> ValidateEmployeeAssignmentAsync(
+            ulong employeeId, DateTime targetDate, ulong targetShiftId)
+        {
+            const string sql = @"
+                    WITH TargetShift AS (
+                        SELECT id, shift_number, name FROM shift_definitions WHERE id = @TargetShiftId
+                    ),
+                    NearbyWork AS (
+                        SELECT 
+                            d.check_date,
+                            sd.id AS shift_id,
+                            sd.shift_number,
+                            sd.name AS shift_name,
+                            eq.id AS equip_id,
+                            eq.name AS equip_name
+                        FROM (
+                            SELECT DATE_SUB(@TargetDate, INTERVAL 1 DAY) AS check_date
+                            UNION ALL SELECT @TargetDate
+                            UNION ALL SELECT DATE_ADD(@TargetDate, INTERVAL 1 DAY)
+                        ) d
+                        LEFT JOIN employee_schedule_assignments esa ON esa.id = (
+                            SELECT id FROM employee_schedule_assignments 
+                            WHERE employee_id = @EmployeeId AND valid_from <= d.check_date 
+                            ORDER BY valid_from DESC, id DESC LIMIT 1
+                        )
+                        LEFT JOIN schedule_templates st ON esa.template_id = st.id
+                        LEFT JOIN schedule_cycles sc ON st.cycle_id = sc.id
+                        LEFT JOIN schedule_cycle_items sci ON sci.cycle_id = sc.id 
+                            AND sci.day_number = (((DATEDIFF(d.check_date, st.base_date) % sc.cycle_length) + sc.cycle_length) % sc.cycle_length + 1)
+                        LEFT JOIN employee_equipment_assignments eea ON eea.id = (
+                            SELECT id FROM employee_equipment_assignments 
+                            WHERE employee_id = @EmployeeId AND valid_from <= d.check_date 
+                            ORDER BY valid_from DESC, id DESC LIMIT 1
+                        )
+                        LEFT JOIN schedule_overrides ovr ON ovr.employee_id = @EmployeeId 
+                            AND ovr.override_date = d.check_date AND ovr.status = 2 AND ovr.is_cancellation = 0
+                        JOIN shift_definitions sd ON sd.id = COALESCE(ovr.shift_id, sci.shift_id)
+                        LEFT JOIN equipment eq ON eq.id = COALESCE(ovr.equipment_id, eea.equipment_id)
+                        WHERE sd.shift_number != 0
+                          AND NOT EXISTS (
+                              SELECT 1 FROM schedule_overrides o_can 
+                              WHERE o_can.employee_id = @EmployeeId AND o_can.override_date = d.check_date 
+                                AND o_can.shift_id = sd.id AND o_can.status = 2 AND o_can.is_cancellation = 1
+                          )
+                    )
+                    SELECT 
+                        (SELECT abt.name FROM absences a 
+                         JOIN absence_types abt ON a.type_id = abt.id 
+                         WHERE a.employee_id = @EmployeeId 
+                           AND @TargetDate >= a.start_date AND (a.end_date IS NULL OR @TargetDate <= a.end_date) 
+                         LIMIT 1) AS AbsenceName,
+
+                        today_work.shift_id AS ActiveShiftId,
+                        today_work.shift_name AS ActiveShiftName,
+                        today_work.equip_id AS ActiveEquipId,
+                        today_work.equip_name AS ActiveEquipName,
+
+                        (SELECT GROUP_CONCAT(
+                            CONCAT(DATE_FORMAT(nw.check_date, '%d.%m'), ' — ', nw.shift_name, ' (', COALESCE(nw.equip_name, 'без станка'), ')')
+                            SEPARATOR '\n')
+                         FROM NearbyWork nw
+                         CROSS JOIN TargetShift ts
+                         WHERE 
+                            (ts.shift_number = 1 AND (
+                                (nw.check_date = DATE_SUB(@TargetDate, INTERVAL 1 DAY) AND nw.shift_number = 2)
+                                OR (nw.check_date = @TargetDate AND nw.shift_number = 2)
+                            ))
+                            OR
+                            (ts.shift_number = 2 AND (
+                                (nw.check_date = @TargetDate AND nw.shift_number = 1)
+                                OR (nw.check_date = DATE_ADD(@TargetDate, INTERVAL 1 DAY) AND nw.shift_number = 1)
+                            ))
+                        ) AS AdjacentShiftsInfo
+
+                    FROM (SELECT 1) dummy
+                    LEFT JOIN NearbyWork today_work ON today_work.check_date = @TargetDate LIMIT 1;";
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                return await connection.QueryFirstOrDefaultAsync<EmployeeShiftValidationResult>(sql, new
+                {
+                    EmployeeId = employeeId,
+                    TargetDate = targetDate.ToString("yyyy-MM-dd"),
+                    TargetShiftId = targetShiftId
+                });
+            }
+        }
 
 
 

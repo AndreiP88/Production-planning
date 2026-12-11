@@ -3253,7 +3253,22 @@ namespace Production_planning
                 }
             }
         }
+        private async void btnToggleOverrideAdd_Click(object sender, EventArgs e)
+        {
+            // Получаем ID текущего выбранного сотрудника
+            int cacheIndex = _employeeShortsIndexes[listBoxUsers.SelectedIndex];
+            ulong currentUserId = employeeShorts[cacheIndex].Id;
 
+            using (var selectEquipForm = new FormSelectAssignmentEquipUser(DateTime.Now, 0, currentUserId, "", 0))
+            {
+                // Если в дочернем окне нажали "ОК" и инсерт в БД прошел успешно
+                if (selectEquipForm.ShowDialog() == DialogResult.OK)
+                {
+                    await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
+                    await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth); // Обновляем календарь
+                }
+            }
+        }
 
 
 

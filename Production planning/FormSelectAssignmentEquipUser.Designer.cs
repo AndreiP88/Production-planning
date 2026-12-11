@@ -36,11 +36,11 @@
             this.buttonAdd = new MaterialSkin.Controls.MaterialButton();
             this.buttonCancel = new MaterialSkin.Controls.MaterialButton();
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
-            this.buttonShiftCalendar = new MaterialSkin.Controls.MaterialButton();
             this.labelDate = new MaterialSkin.Controls.MaterialLabel();
             this.labelShift = new MaterialSkin.Controls.MaterialLabel();
-            this.textBoxComment = new MaterialSkin.Controls.MaterialTextBox2();
+            this.buttonShiftCalendar = new MaterialSkin.Controls.MaterialButton();
             this.dateTimeShift = new System.Windows.Forms.DateTimePicker();
+            this.textBoxComment = new MaterialSkin.Controls.MaterialTextBox2();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel4.SuspendLayout();
             this.tableLayoutPanel3.SuspendLayout();
@@ -67,7 +67,7 @@
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 48F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 65F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(714, 239);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(854, 236);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
             // tableLayoutPanel4
@@ -82,7 +82,7 @@
             this.tableLayoutPanel4.Name = "tableLayoutPanel4";
             this.tableLayoutPanel4.RowCount = 1;
             this.tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel4.Size = new System.Drawing.Size(688, 49);
+            this.tableLayoutPanel4.Size = new System.Drawing.Size(828, 49);
             this.tableLayoutPanel4.TabIndex = 2;
             // 
             // comboBoxAssignment
@@ -105,7 +105,7 @@
             this.comboBoxAssignment.MaxDropDownItems = 4;
             this.comboBoxAssignment.MouseState = MaterialSkin.MouseState.OUT;
             this.comboBoxAssignment.Name = "comboBoxAssignment";
-            this.comboBoxAssignment.Size = new System.Drawing.Size(475, 49);
+            this.comboBoxAssignment.Size = new System.Drawing.Size(573, 49);
             this.comboBoxAssignment.StartIndex = 0;
             this.comboBoxAssignment.TabIndex = 0;
             this.comboBoxAssignment.SelectedIndexChanged += new System.EventHandler(this.comboBoxAssignment_SelectedIndexChanged);
@@ -126,11 +126,11 @@
             this.comboBoxTargetShifts.Hint = "Смена";
             this.comboBoxTargetShifts.IntegralHeight = false;
             this.comboBoxTargetShifts.ItemHeight = 43;
-            this.comboBoxTargetShifts.Location = new System.Drawing.Point(484, 3);
+            this.comboBoxTargetShifts.Location = new System.Drawing.Point(582, 3);
             this.comboBoxTargetShifts.MaxDropDownItems = 4;
             this.comboBoxTargetShifts.MouseState = MaterialSkin.MouseState.OUT;
             this.comboBoxTargetShifts.Name = "comboBoxTargetShifts";
-            this.comboBoxTargetShifts.Size = new System.Drawing.Size(201, 49);
+            this.comboBoxTargetShifts.Size = new System.Drawing.Size(243, 49);
             this.comboBoxTargetShifts.StartIndex = 0;
             this.comboBoxTargetShifts.TabIndex = 1;
             this.comboBoxTargetShifts.SelectedIndexChanged += new System.EventHandler(this.comboBoxTargetShifts_SelectedIndexChanged);
@@ -144,11 +144,11 @@
             this.tableLayoutPanel3.Controls.Add(this.buttonAdd, 1, 0);
             this.tableLayoutPanel3.Controls.Add(this.buttonCancel, 2, 0);
             this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 177);
+            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 174);
             this.tableLayoutPanel3.Name = "tableLayoutPanel3";
             this.tableLayoutPanel3.RowCount = 1;
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel3.Size = new System.Drawing.Size(688, 59);
+            this.tableLayoutPanel3.Size = new System.Drawing.Size(828, 59);
             this.tableLayoutPanel3.TabIndex = 2;
             // 
             // buttonAdd
@@ -159,7 +159,7 @@
             this.buttonAdd.Dock = System.Windows.Forms.DockStyle.Fill;
             this.buttonAdd.HighEmphasis = true;
             this.buttonAdd.Icon = null;
-            this.buttonAdd.Location = new System.Drawing.Point(332, 6);
+            this.buttonAdd.Location = new System.Drawing.Point(472, 6);
             this.buttonAdd.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.buttonAdd.MouseState = MaterialSkin.MouseState.HOVER;
             this.buttonAdd.Name = "buttonAdd";
@@ -180,7 +180,7 @@
             this.buttonCancel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.buttonCancel.HighEmphasis = true;
             this.buttonCancel.Icon = null;
-            this.buttonCancel.Location = new System.Drawing.Point(572, 6);
+            this.buttonCancel.Location = new System.Drawing.Point(712, 6);
             this.buttonCancel.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.buttonCancel.MouseState = MaterialSkin.MouseState.HOVER;
             this.buttonCancel.Name = "buttonCancel";
@@ -195,13 +195,15 @@
             // 
             // tableLayoutPanel2
             // 
-            this.tableLayoutPanel2.ColumnCount = 4;
-            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 5F));
+            this.tableLayoutPanel2.ColumnCount = 6;
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 15F));
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 35F));
-            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 70F));
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 30F));
             this.tableLayoutPanel2.Controls.Add(this.labelDate, 0, 0);
-            this.tableLayoutPanel2.Controls.Add(this.labelShift, 3, 0);
+            this.tableLayoutPanel2.Controls.Add(this.labelShift, 4, 0);
             this.tableLayoutPanel2.Controls.Add(this.buttonShiftCalendar, 2, 0);
             this.tableLayoutPanel2.Controls.Add(this.dateTimeShift, 1, 0);
             this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -209,8 +211,38 @@
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
             this.tableLayoutPanel2.RowCount = 1;
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel2.Size = new System.Drawing.Size(688, 36);
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(828, 36);
             this.tableLayoutPanel2.TabIndex = 3;
+            // 
+            // labelDate
+            // 
+            this.labelDate.AutoSize = true;
+            this.labelDate.Depth = 0;
+            this.labelDate.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.labelDate.Font = new System.Drawing.Font("Roboto Medium", 20F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.labelDate.FontType = MaterialSkin.MaterialSkinManager.fontType.H6;
+            this.labelDate.Location = new System.Drawing.Point(3, 0);
+            this.labelDate.MouseState = MaterialSkin.MouseState.HOVER;
+            this.labelDate.Name = "labelDate";
+            this.labelDate.Size = new System.Drawing.Size(48, 36);
+            this.labelDate.TabIndex = 0;
+            this.labelDate.Text = "Дата";
+            this.labelDate.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // labelShift
+            // 
+            this.labelShift.AutoSize = true;
+            this.labelShift.Depth = 0;
+            this.labelShift.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.labelShift.Font = new System.Drawing.Font("Roboto Medium", 20F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.labelShift.FontType = MaterialSkin.MaterialSkinManager.fontType.H6;
+            this.labelShift.Location = new System.Drawing.Point(566, 0);
+            this.labelShift.MouseState = MaterialSkin.MouseState.HOVER;
+            this.labelShift.Name = "labelShift";
+            this.labelShift.Size = new System.Drawing.Size(62, 36);
+            this.labelShift.TabIndex = 1;
+            this.labelShift.Text = "Смена";
+            this.labelShift.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // buttonShiftCalendar
             // 
@@ -220,7 +252,7 @@
             this.buttonShiftCalendar.Dock = System.Windows.Forms.DockStyle.Fill;
             this.buttonShiftCalendar.HighEmphasis = true;
             this.buttonShiftCalendar.Icon = null;
-            this.buttonShiftCalendar.Location = new System.Drawing.Point(333, 6);
+            this.buttonShiftCalendar.Location = new System.Drawing.Point(73, 6);
             this.buttonShiftCalendar.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.buttonShiftCalendar.MouseState = MaterialSkin.MouseState.HOVER;
             this.buttonShiftCalendar.Name = "buttonShiftCalendar";
@@ -233,35 +265,14 @@
             this.buttonShiftCalendar.UseVisualStyleBackColor = true;
             this.buttonShiftCalendar.Click += new System.EventHandler(this.buttonShiftCalendar_Click);
             // 
-            // labelDate
+            // dateTimeShift
             // 
-            this.labelDate.AutoSize = true;
-            this.labelDate.Depth = 0;
-            this.labelDate.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.labelDate.Font = new System.Drawing.Font("Roboto Medium", 20F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.labelDate.FontType = MaterialSkin.MaterialSkinManager.fontType.H6;
-            this.labelDate.Location = new System.Drawing.Point(3, 0);
-            this.labelDate.MouseState = MaterialSkin.MouseState.HOVER;
-            this.labelDate.Name = "labelDate";
-            this.labelDate.Size = new System.Drawing.Size(318, 36);
-            this.labelDate.TabIndex = 0;
-            this.labelDate.Text = "Дата";
-            this.labelDate.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // labelShift
-            // 
-            this.labelShift.AutoSize = true;
-            this.labelShift.Depth = 0;
-            this.labelShift.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.labelShift.Font = new System.Drawing.Font("Roboto Medium", 20F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.labelShift.FontType = MaterialSkin.MaterialSkinManager.fontType.H6;
-            this.labelShift.Location = new System.Drawing.Point(367, 0);
-            this.labelShift.MouseState = MaterialSkin.MouseState.HOVER;
-            this.labelShift.Name = "labelShift";
-            this.labelShift.Size = new System.Drawing.Size(318, 36);
-            this.labelShift.TabIndex = 1;
-            this.labelShift.Text = "Смена";
-            this.labelShift.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.dateTimeShift.Location = new System.Drawing.Point(57, 3);
+            this.dateTimeShift.Name = "dateTimeShift";
+            this.dateTimeShift.Size = new System.Drawing.Size(0, 21);
+            this.dateTimeShift.TabIndex = 3;
+            this.dateTimeShift.CloseUp += new System.EventHandler(this.dateTimeShift_CloseUp);
+            this.dateTimeShift.ValueChanged += new System.EventHandler(this.dateTimeShift_ValueChanged);
             // 
             // textBoxComment
             // 
@@ -286,27 +297,18 @@
             this.textBoxComment.SelectionLength = 0;
             this.textBoxComment.SelectionStart = 0;
             this.textBoxComment.ShortcutsEnabled = true;
-            this.textBoxComment.Size = new System.Drawing.Size(688, 48);
+            this.textBoxComment.Size = new System.Drawing.Size(828, 48);
             this.textBoxComment.TabIndex = 4;
             this.textBoxComment.TabStop = false;
             this.textBoxComment.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.textBoxComment.TrailingIcon = null;
             this.textBoxComment.UseSystemPasswordChar = false;
             // 
-            // dateTimeShift
-            // 
-            this.dateTimeShift.Location = new System.Drawing.Point(327, 3);
-            this.dateTimeShift.Name = "dateTimeShift";
-            this.dateTimeShift.Size = new System.Drawing.Size(1, 21);
-            this.dateTimeShift.TabIndex = 3;
-            this.dateTimeShift.CloseUp += new System.EventHandler(this.dateTimeShift_CloseUp);
-            this.dateTimeShift.ValueChanged += new System.EventHandler(this.dateTimeShift_ValueChanged);
-            // 
             // FormSelectAssignmentEquipUser
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(720, 323);
+            this.ClientSize = new System.Drawing.Size(860, 320);
             this.Controls.Add(this.tableLayoutPanel1);
             this.FormStyle = MaterialSkin.Controls.MaterialForm.FormStyles.ActionBar_64;
             this.MaximizeBox = false;
