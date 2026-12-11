@@ -197,7 +197,7 @@
             // 
             this.tableLayoutPanel2.ColumnCount = 6;
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
-            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 15F));
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 10F));
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 35F));
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 70F));
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -236,7 +236,7 @@
             this.labelShift.Dock = System.Windows.Forms.DockStyle.Fill;
             this.labelShift.Font = new System.Drawing.Font("Roboto Medium", 20F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.labelShift.FontType = MaterialSkin.MaterialSkinManager.fontType.H6;
-            this.labelShift.Location = new System.Drawing.Point(566, 0);
+            this.labelShift.Location = new System.Drawing.Point(564, 0);
             this.labelShift.MouseState = MaterialSkin.MouseState.HOVER;
             this.labelShift.Name = "labelShift";
             this.labelShift.Size = new System.Drawing.Size(62, 36);
@@ -252,7 +252,7 @@
             this.buttonShiftCalendar.Dock = System.Windows.Forms.DockStyle.Fill;
             this.buttonShiftCalendar.HighEmphasis = true;
             this.buttonShiftCalendar.Icon = null;
-            this.buttonShiftCalendar.Location = new System.Drawing.Point(73, 6);
+            this.buttonShiftCalendar.Location = new System.Drawing.Point(68, 6);
             this.buttonShiftCalendar.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.buttonShiftCalendar.MouseState = MaterialSkin.MouseState.HOVER;
             this.buttonShiftCalendar.Name = "buttonShiftCalendar";
