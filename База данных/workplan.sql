@@ -11,7 +11,7 @@
  Target Server Version : 80040 (8.0.40)
  File Encoding         : 65001
 
- Date: 11/12/2026 13:35:55
+ Date: 12/12/2026 02:45:42
 */
 
 SET NAMES utf8mb4;
@@ -159,7 +159,7 @@ INSERT INTO `employee_equipment_assignments` VALUES (23, 21, 4, '2026-02-13');
 INSERT INTO `employee_equipment_assignments` VALUES (24, 22, 3, '2022-09-13');
 INSERT INTO `employee_equipment_assignments` VALUES (25, 23, 3, '2024-09-13');
 INSERT INTO `employee_equipment_assignments` VALUES (26, 24, 5, '2021-09-15');
-INSERT INTO `employee_equipment_assignments` VALUES (27, 25, 7, '2022-09-15');
+INSERT INTO `employee_equipment_assignments` VALUES (27, 25, 5, '2022-09-15');
 INSERT INTO `employee_equipment_assignments` VALUES (28, 26, 13, '2026-10-19');
 INSERT INTO `employee_equipment_assignments` VALUES (29, 27, 23, '2018-10-31');
 INSERT INTO `employee_equipment_assignments` VALUES (30, 28, 8, '2016-10-31');
@@ -518,7 +518,7 @@ CREATE TABLE `equipment_daily_plan`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE,
   UNIQUE INDEX `equipment_id`(`equipment_id` ASC, `plan_date` ASC, `shift_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 252 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 263 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of equipment_daily_plan
@@ -677,7 +677,7 @@ INSERT INTO `equipment_schedule_history` VALUES (13, 9, 7, '2026-07-09');
 INSERT INTO `equipment_schedule_history` VALUES (14, 10, 7, '2026-07-09');
 INSERT INTO `equipment_schedule_history` VALUES (15, 12, 11, '2026-07-09');
 INSERT INTO `equipment_schedule_history` VALUES (16, 13, 8, '2026-07-13');
-INSERT INTO `equipment_schedule_history` VALUES (17, 14, 6, '2020-07-13');
+INSERT INTO `equipment_schedule_history` VALUES (17, 14, 8, '2020-07-13');
 INSERT INTO `equipment_schedule_history` VALUES (18, 15, 11, '2024-07-13');
 INSERT INTO `equipment_schedule_history` VALUES (19, 16, 11, '2025-07-13');
 INSERT INTO `equipment_schedule_history` VALUES (20, 17, 11, '2010-07-13');
@@ -857,7 +857,7 @@ CREATE TABLE `schedule_overrides`  (
   UNIQUE INDEX `employee_id`(`employee_id` ASC, `override_date` ASC, `shift_id` ASC) USING BTREE,
   INDEX `fk_overrides_parent_shift`(`parent_plan_shift_id` ASC) USING BTREE,
   CONSTRAINT `fk_overrides_parent_shift` FOREIGN KEY (`parent_plan_shift_id`) REFERENCES `shift_definitions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 382 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 405 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of schedule_overrides
@@ -1068,7 +1068,7 @@ INSERT INTO `schedule_overrides` VALUES (346, 25, '2026-12-04', 1, 4, 2, NULL, 0
 INSERT INTO `schedule_overrides` VALUES (348, 25, '2026-12-05', 1, 4, 2, NULL, 0, 1);
 INSERT INTO `schedule_overrides` VALUES (349, 4, '2026-12-07', 1, 1, 2, NULL, 0, 1);
 INSERT INTO `schedule_overrides` VALUES (350, 6, '2026-12-10', 2, 1, 2, NULL, 0, 2);
-INSERT INTO `schedule_overrides` VALUES (351, 6, '2026-12-11', 2, 1, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (351, 6, '2026-12-11', 2, 1, 2, NULL, 0, NULL);
 INSERT INTO `schedule_overrides` VALUES (352, 23, '2026-12-10', 2, 2, 2, NULL, 0, 2);
 INSERT INTO `schedule_overrides` VALUES (353, 23, '2026-12-11', 2, 2, 2, NULL, 0, 2);
 INSERT INTO `schedule_overrides` VALUES (354, 4, '2026-12-11', 2, 4, 2, NULL, 0, 2);
@@ -1095,6 +1095,12 @@ INSERT INTO `schedule_overrides` VALUES (375, 34, '2026-12-10', 1, 24, 2, NULL, 
 INSERT INTO `schedule_overrides` VALUES (379, 38, '2026-12-10', 1, 9, 2, NULL, 0, 1);
 INSERT INTO `schedule_overrides` VALUES (380, 26, '2026-12-11', 2, 13, 2, NULL, 0, 2);
 INSERT INTO `schedule_overrides` VALUES (381, 1, '2026-12-11', 2, 30, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (385, 19, '2026-12-13', 2, 2, 2, ')', 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (400, 29, '2026-12-13', 1, 3, 2, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (401, 18, '2026-12-23', 1, 4, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (402, 18, '2026-12-24', 1, 4, 2, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (403, 1, '2026-12-14', 1, 1, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (404, 1, '2026-12-15', 1, 1, 2, NULL, 0, 1);
 
 -- ----------------------------
 -- Table structure for schedule_templates

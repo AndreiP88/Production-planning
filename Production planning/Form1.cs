@@ -3204,6 +3204,7 @@ namespace Production_planning
         private void InitOverridesGrid()
         {
             gridEmployeeOverrides.Columns.Clear();
+            gridEmployeeOverrides.Columns.Add("Num", "№");
             gridEmployeeOverrides.Columns.Add("Date", "Дата");
             gridEmployeeOverrides.Columns.Add("Shift", "Смена");
             gridEmployeeOverrides.Columns.Add("Equip", "Рабочее место");
@@ -3211,6 +3212,7 @@ namespace Production_planning
             gridEmployeeOverrides.Columns.Add("Status", "Статус");
             gridEmployeeOverrides.Columns.Add("Comment", "Комментарий");
 
+            gridEmployeeOverrides.Columns["Num"].Width = 25;
             gridEmployeeOverrides.Columns["Date"].Width = 85;
             gridEmployeeOverrides.Columns["Shift"].Width = 120;
             gridEmployeeOverrides.Columns["Equip"].Width = 200;
@@ -3241,12 +3243,13 @@ namespace Production_planning
 
             gridEmployeeOverrides.Rows[rowFirst].Height = 40;
 
-            GridHelper.MergeCells(gridEmployeeOverrides, "Дата", rowFirst, 0, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
-            GridHelper.MergeCells(gridEmployeeOverrides, "Смена", rowFirst, 1, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
-            GridHelper.MergeCells(gridEmployeeOverrides, "Рабочее место", rowFirst, 2, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
-            GridHelper.MergeCells(gridEmployeeOverrides, "Тип", rowFirst, 3, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
-            GridHelper.MergeCells(gridEmployeeOverrides, "Статус", rowFirst, 4, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
-            GridHelper.MergeCells(gridEmployeeOverrides, "Комментарий", rowFirst, 5, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "№", rowFirst, 0, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Дата", rowFirst, 1, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Смена", rowFirst, 2, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Рабочее место", rowFirst, 3, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Тип", rowFirst, 4, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Статус", rowFirst, 5, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
+            GridHelper.MergeCells(gridEmployeeOverrides, "Комментарий", rowFirst, 6, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
 
             foreach (var item in _currentMonthOverrides)
             {
@@ -3254,6 +3257,8 @@ namespace Production_planning
                 var row = gridEmployeeOverrides.Rows[idx];
 
                 row.Tag = item.Id;
+                //row.Cells["Num"].Value = idx;
+                GridHelper.MergeCells(gridEmployeeOverrides, idx.ToString(), idx, 0, 1, 1, Color.Gray, Color.White, gridEmployeeCalendar.Font, StringAlignment.Center, StringAlignment.Center);
                 row.Cells["Date"].Value = item.OverrideDate.ToString("dd.MM.yyyy");
                 row.Cells["Shift"].Value = item.ShiftName;
                 row.Cells["Equip"].Value = item.EquipmentName;

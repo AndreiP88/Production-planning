@@ -214,6 +214,7 @@ namespace Production_planning
             this.materialCheckbox7 = new MaterialSkin.Controls.MaterialCheckbox();
             this.materialCheckbox8 = new MaterialSkin.Controls.MaterialCheckbox();
             this.materialCheckbox9 = new MaterialSkin.Controls.MaterialCheckbox();
+            this.tabPageContact = new System.Windows.Forms.TabPage();
             this.materialTabControl1.SuspendLayout();
             this.tabPage1.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
@@ -1988,6 +1989,7 @@ namespace Production_planning
             this.materialTabControl2.Controls.Add(this.tabPageShiftSchedule);
             this.materialTabControl2.Controls.Add(this.tabPageAbsenceType);
             this.materialTabControl2.Controls.Add(this.tabPagePositions);
+            this.materialTabControl2.Controls.Add(this.tabPageContact);
             this.materialTabControl2.Depth = 0;
             this.materialTabControl2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.materialTabControl2.Location = new System.Drawing.Point(3, 45);
@@ -3123,6 +3125,15 @@ namespace Production_planning
             this.materialCheckbox9.ThreeState = true;
             this.materialCheckbox9.UseVisualStyleBackColor = true;
             // 
+            // tabPageContact
+            // 
+            this.tabPageContact.Location = new System.Drawing.Point(4, 22);
+            this.tabPageContact.Name = "tabPageContact";
+            this.tabPageContact.Size = new System.Drawing.Size(1226, 519);
+            this.tabPageContact.TabIndex = 3;
+            this.tabPageContact.Text = "Дополнительные поля";
+            this.tabPageContact.UseVisualStyleBackColor = true;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
@@ -3370,6 +3381,7 @@ namespace Production_planning
         private MaterialSkin.Controls.MaterialButton btnEmployeeCalendarCurrent;
         private TableLayoutPanel tableLayoutPanel34;
         private MaterialSkin.Controls.MaterialButton btnToggleOverrideAdd;
+        private TabPage tabPageContact;
     }
 }
 
