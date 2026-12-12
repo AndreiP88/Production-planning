@@ -11,7 +11,7 @@
  Target Server Version : 80040 (8.0.40)
  File Encoding         : 65001
 
- Date: 12/12/2026 02:45:42
+ Date: 12/12/2026 04:29:07
 */
 
 SET NAMES utf8mb4;
@@ -88,6 +88,9 @@ CREATE TABLE `contact_types`  (
   `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
   `code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `data_type` enum('text','date','phone','number') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'text' COMMENT 'Тип ввода данных в карточке',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1 - активно, 0 - в архиве',
+  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'Описание или подсказка для заполнения',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `code`(`code` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
@@ -95,9 +98,9 @@ CREATE TABLE `contact_types`  (
 -- ----------------------------
 -- Records of contact_types
 -- ----------------------------
-INSERT INTO `contact_types` VALUES (1, 'phone', 'Телефон');
-INSERT INTO `contact_types` VALUES (2, 'email', 'Электронная почта');
-INSERT INTO `contact_types` VALUES (3, 'address', 'Адрес проживания');
+INSERT INTO `contact_types` VALUES (1, 'phone', 'Телефон', 'text', 1, NULL);
+INSERT INTO `contact_types` VALUES (2, 'email', 'Электронная почта', 'text', 1, NULL);
+INSERT INTO `contact_types` VALUES (3, 'address', 'Адрес проживания', 'text', 1, NULL);
 
 -- ----------------------------
 -- Table structure for employee_contacts
