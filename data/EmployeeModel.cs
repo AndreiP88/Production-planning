@@ -315,4 +315,26 @@ namespace data
         public string ActiveEquipName { get; set; }
         public string AdjacentShiftsInfo { get; set; }
     }
+    public class ContactTypeModel
+    {
+        public ulong Id { get; set; }
+        public string Code { get; set; }          // Системный код (например, "phone", "address", "birth_date")
+        public string Name { get; set; }          // Название поля ("Телефон", "Адрес проживания")
+        public string DataType { get; set; }      // "text", "date", "phone", "number"
+        public bool IsActive { get; set; }
+        public string Description { get; set; }
+
+        public static readonly Dictionary<string, string> DataTypeDisplayNames = new Dictionary<string, string>
+        {
+            { "text",   "Текст (строка)" },
+            { "phone",  "Номер телефона" },
+            { "date",   "Дата (календарь)" },
+            { "number", "Число" }
+        };
+
+        public string DataTypeDisplay =>
+            !string.IsNullOrEmpty(DataType) && DataTypeDisplayNames.ContainsKey(DataType)
+                ? DataTypeDisplayNames[DataType]
+                : DataType;
+    }
 }

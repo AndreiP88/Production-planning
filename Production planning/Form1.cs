@@ -4074,6 +4074,12 @@ namespace Production_planning
                 await LoadPositionsGridAsync();
                 dataGridViewPositions_SelectionChanged(null, null);
             }
+
+            if (index == 3)
+            {
+                await LoadContactTypesGridAsync();
+                dataGridViewContact_SelectionChanged(null, null);
+            }
         }
 
         // =========================================================================
@@ -4808,5 +4814,183 @@ namespace Production_planning
             }
         }
 
+        // =========================================================================
+        // МОДУЛЬ УПРАВЛЕНИЯ ПОЛЯМИ КАРТОЧКИ СОТРУДНИКА
+        // =========================================================================
+        private void materialButtonContactAdd_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void materialButtonContactEdit_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private async void materialButtonContactDeactivate_Click(object sender, EventArgs e)
+        {
+            if (dataGridViewContact.CurrentRow?.Tag == null) return;
+
+            ulong id = (ulong)dataGridViewContact.CurrentRow.Tag;
+            var current = _contactTypesList.Find(x => x.Id == id);
+            if (current == null) return;
+
+            // Защита системного телефона от случайного отключения
+            if (current.Code == "phone" && current.IsActive)
+            {
+                MessageBox.Show("Поле «Телефон» является системным и используется в основной карточке. Его нельзя отправить в архив.",
+                    "Системное поле", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var param = new ConnectionParameter();
+            var service = new EmployeeManagementService(param.GetMySQLConnectionString());
+
+            if (await service.UpdateContactTypeStatusAsync(id, !current.IsActive))
+            {
+                await LoadContactTypesGridAsync();
+            }
+        }
+
+        private async void materialButtonContactDelete_Click(object sender, EventArgs e)
+        {
+            if (dataGridViewContact.CurrentRow?.Tag == null) return;
+
+            ulong id = (ulong)dataGridViewContact.CurrentRow.Tag;
+            var current = _contactTypesList.Find(x => x.Id == id);
+            if (current == null) return;
+
+            if (current.Code == "phone")
+            {
+                MessageBox.Show("Системное поле «Телефон» защищено от удаления.", "Защита данных", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var param = new ConnectionParameter();
+            var service = new EmployeeManagementService(param.GetMySQLConnectionString());
+
+            if (await service.IsContactTypeUsedAsync(id))
+            {
+                var ask = MessageBox.Show(
+                    $"Поле «{current.Name}» уже заполнено в карточках сотрудников, поэтому его полное удаление невозможно.\n\n" +
+                    "Перенести его в архив? Данные у текущих сотрудников сохранятся, но поле исчезнет из списка для новых записей.",
+                    "Защита данных", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                if (ask == DialogResult.Yes)
+                {
+                    await service.UpdateContactTypeStatusAsync(id, false);
+                    await LoadContactTypesGridAsync();
+                }
+            }
+            else
+            {
+                var ask = MessageBox.Show(
+                    $"Вы уверены, что хотите навсегда удалить поле «{current.Name}»?",
+                    "Подтверждение удаления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+                if (ask == DialogResult.Yes)
+                {
+                    await service.DeleteContactTypeAsync(id);
+                    await LoadContactTypesGridAsync();
+                }
+            }
+        }
+
+        private async void materialSwitchConatct_CheckedChanged(object sender, EventArgs e)
+        {
+            await LoadContactTypesGridAsync();
+        }
+
+        private List<ContactTypeModel> _contactTypesList;
+
+        private async Task LoadContactTypesGridAsync()
+        {
+            var gridContactTypes = dataGridViewContact;
+
+            try
+            {
+                var param = new ConnectionParameter();
+                var service = new EmployeeManagementService(param.GetMySQLConnectionString());
+
+                bool showAll = materialSwitchConatct.Checked;
+                _contactTypesList = await service.GetContactTypesAsync(showAll);
+
+                gridContactTypes.SuspendLayout();
+                gridContactTypes.Rows.Clear();
+                gridContactTypes.Columns.Clear();
+
+                // Настройка колонок
+                gridContactTypes.Columns.Add("Id", "ID");
+                gridContactTypes.Columns.Add("Name", "Наименование поля");
+                gridContactTypes.Columns.Add("DataType", "Формат данных");
+                gridContactTypes.Columns.Add("Status", "Статус");
+                gridContactTypes.Columns.Add("Description", "Описание / Примечание");
+
+                gridContactTypes.Columns["Id"].Visible = false;
+                gridContactTypes.Columns["Name"].Width = 220;
+                gridContactTypes.Columns["DataType"].Width = 170;
+                gridContactTypes.Columns["Status"].Width = 110;
+
+                // Растягиваем описание на всю оставшуюся ширину
+                gridContactTypes.Columns["Description"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                gridContactTypes.Columns["Description"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+
+                // Выравниваем шрифт чередующихся строк (чтобы не скакал размер)
+                gridContactTypes.AlternatingRowsDefaultCellStyle = gridContactTypes.DefaultCellStyle;
+
+                foreach (var item in _contactTypesList)
+                {
+                    int rowIndex = gridContactTypes.Rows.Add();
+                    var row = gridContactTypes.Rows[rowIndex];
+
+                    row.Tag = item.Id;
+                    row.Cells["Name"].Value = item.Name;
+                    row.Cells["DataType"].Value = item.DataTypeDisplay;
+                    row.Cells["Status"].Value = item.IsActive ? "Активно" : "В архиве";
+                    row.Cells["Description"].Value = item.Description;
+
+                    if (!item.IsActive)
+                    {
+                        row.DefaultCellStyle.ForeColor = Color.Gray;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки справочника полей: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                gridContactTypes.ResumeLayout();
+                dataGridViewContact_SelectionChanged(null, null);
+            }
+        }
+
+        private void dataGridViewContact_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void dataGridViewContact_SelectionChanged(object sender, EventArgs e)
+        {
+            bool isSelected = dataGridViewContact.CurrentRow?.Tag != null;
+
+            materialButtonContactEdit.Enabled = isSelected;
+            materialButtonContactDelete.Enabled = isSelected;
+            materialButtonContactDeactivate.Enabled = isSelected;
+
+            if (isSelected)
+            {
+                ulong id = (ulong)dataGridViewContact.CurrentRow.Tag;
+                var current = _contactTypesList.Find(x => x.Id == id);
+                if (current != null)
+                {
+                    materialButtonContactDeactivate.Text = current.IsActive ? "В архив" : "Восстановить";
+                    return;
+                }
+            }
+
+            materialButtonContactDeactivate.Text = "В архив";
+        }
     }
 }

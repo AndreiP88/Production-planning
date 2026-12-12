@@ -1638,5 +1638,104 @@ namespace Production_planning
             }
         }
 
+        // =========================================================================
+        // РАЗДЕЛ 16: АНАЛИТИКА, РЕДАКТИРОВАНИЕ И ФИЛЬТРАЦИЯ ОТСУТСТВИЙ (ABSENCES)
+        // =========================================================================
+        public async Task<List<ContactTypeModel>> GetContactTypesAsync(bool showAll)
+        {
+            string sql = @"
+                SELECT 
+                    id AS Id,
+                    code AS Code,
+                    name AS Name,
+                    data_type AS DataType,
+                    is_active AS IsActive,
+                    description AS Description
+                FROM contact_types";
+
+            if (!showAll)
+            {
+                sql += " WHERE is_active = 1";
+            }
+
+            sql += " ORDER BY id;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                var result = await conn.QueryAsync<ContactTypeModel>(sql);
+                return result.ToList();
+            }
+        }
+
+        public async Task<bool> CreateContactTypeAsync(ContactTypeModel model)
+        {
+            // Если системный код не задан вручную, генерируем уникальный (например, custom_1733970000)
+            if (string.IsNullOrWhiteSpace(model.Code))
+            {
+                model.Code = $"field_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+            }
+
+            const string sql = @"
+                INSERT INTO contact_types (code, name, data_type, is_active, description)
+                VALUES (@Code, @Name, @DataType, 1, @Description);";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int rows = await conn.ExecuteAsync(sql, model);
+                return rows > 0;
+            }
+        }
+
+        public async Task<bool> UpdateContactTypeAsync(ContactTypeModel model)
+        {
+            const string sql = @"
+                UPDATE contact_types 
+                SET name = @Name, 
+                    data_type = @DataType, 
+                    description = @Description
+                WHERE id = @Id;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int rows = await conn.ExecuteAsync(sql, model);
+                return rows > 0;
+            }
+        }
+
+        public async Task<bool> UpdateContactTypeStatusAsync(ulong id, bool isActive)
+        {
+            const string sql = "UPDATE contact_types SET is_active = @IsActive WHERE id = @Id;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int rows = await conn.ExecuteAsync(sql, new { Id = id, IsActive = isActive ? 1 : 0 });
+                return rows > 0;
+            }
+        }
+
+        /// <summary>
+        /// Проверяет, заполнено ли это поле хотя бы у одного сотрудника
+        /// </summary>
+        public async Task<bool> IsContactTypeUsedAsync(ulong id)
+        {
+            const string sql = "SELECT COUNT(1) FROM employee_contacts WHERE contact_type_id = @Id;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int count = await conn.ExecuteScalarAsync<int>(sql, new { Id = id });
+                return count > 0;
+            }
+        }
+
+        public async Task<bool> DeleteContactTypeAsync(ulong id)
+        {
+            const string sql = "DELETE FROM contact_types WHERE id = @Id;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int rows = await conn.ExecuteAsync(sql, new { Id = id });
+                return rows > 0;
+            }
+        }
     }
 }
