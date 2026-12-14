@@ -33,7 +33,6 @@
             this.tableLayoutPanel5 = new System.Windows.Forms.TableLayoutPanel();
             this.textBoxFieldName = new MaterialSkin.Controls.MaterialTextBox();
             this.textBoxDescription = new MaterialSkin.Controls.MaterialTextBox2();
-            this.tableLayoutPanel4 = new System.Windows.Forms.TableLayoutPanel();
             this.comboBoxDataType = new MaterialSkin.Controls.MaterialComboBox();
             this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
             this.btnSave = new MaterialSkin.Controls.MaterialButton();
@@ -41,7 +40,6 @@
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
             this.tableLayoutPanel5.SuspendLayout();
-            this.tableLayoutPanel4.SuspendLayout();
             this.tableLayoutPanel3.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -60,7 +58,7 @@
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 50F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(734, 308);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(734, 218);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
             // tableLayoutPanel2
@@ -68,25 +66,24 @@
             this.tableLayoutPanel2.ColumnCount = 1;
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel2.Controls.Add(this.tableLayoutPanel5, 0, 0);
-            this.tableLayoutPanel2.Controls.Add(this.textBoxDescription, 0, 3);
-            this.tableLayoutPanel2.Controls.Add(this.tableLayoutPanel4, 0, 1);
+            this.tableLayoutPanel2.Controls.Add(this.textBoxDescription, 0, 2);
             this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel2.Location = new System.Drawing.Point(13, 13);
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
-            this.tableLayoutPanel2.RowCount = 4;
+            this.tableLayoutPanel2.RowCount = 3;
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 60F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 60F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 22F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 30F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel2.Size = new System.Drawing.Size(708, 242);
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(708, 152);
             this.tableLayoutPanel2.TabIndex = 0;
             // 
             // tableLayoutPanel5
             // 
-            this.tableLayoutPanel5.ColumnCount = 1;
-            this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel5.ColumnCount = 2;
+            this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 70F));
+            this.tableLayoutPanel5.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 30F));
+            this.tableLayoutPanel5.Controls.Add(this.comboBoxDataType, 1, 0);
             this.tableLayoutPanel5.Controls.Add(this.textBoxFieldName, 0, 0);
             this.tableLayoutPanel5.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel5.Location = new System.Drawing.Point(3, 3);
@@ -110,7 +107,7 @@
             this.textBoxFieldName.MouseState = MaterialSkin.MouseState.OUT;
             this.textBoxFieldName.Multiline = false;
             this.textBoxFieldName.Name = "textBoxFieldName";
-            this.textBoxFieldName.Size = new System.Drawing.Size(696, 50);
+            this.textBoxFieldName.Size = new System.Drawing.Size(485, 50);
             this.textBoxFieldName.TabIndex = 1;
             this.textBoxFieldName.Text = "";
             this.textBoxFieldName.TrailingIcon = null;
@@ -126,7 +123,7 @@
             this.textBoxDescription.HideSelection = true;
             this.textBoxDescription.Hint = "Примечание";
             this.textBoxDescription.LeadingIcon = null;
-            this.textBoxDescription.Location = new System.Drawing.Point(3, 145);
+            this.textBoxDescription.Location = new System.Drawing.Point(3, 93);
             this.textBoxDescription.MaxLength = 32767;
             this.textBoxDescription.MouseState = MaterialSkin.MouseState.OUT;
             this.textBoxDescription.Name = "textBoxDescription";
@@ -145,28 +142,11 @@
             this.textBoxDescription.TrailingIcon = null;
             this.textBoxDescription.UseSystemPasswordChar = false;
             // 
-            // tableLayoutPanel4
-            // 
-            this.tableLayoutPanel4.ColumnCount = 1;
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel4.Controls.Add(this.comboBoxDataType, 0, 0);
-            this.tableLayoutPanel4.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel4.Location = new System.Drawing.Point(3, 63);
-            this.tableLayoutPanel4.Name = "tableLayoutPanel4";
-            this.tableLayoutPanel4.RowCount = 1;
-            this.tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel4.Size = new System.Drawing.Size(702, 54);
-            this.tableLayoutPanel4.TabIndex = 5;
-            // 
             // comboBoxDataType
             // 
             this.comboBoxDataType.AutoResize = false;
             this.comboBoxDataType.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.comboBoxDataType.Depth = 0;
-            this.comboBoxDataType.Dock = System.Windows.Forms.DockStyle.Fill;
             this.comboBoxDataType.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
             this.comboBoxDataType.DropDownHeight = 174;
             this.comboBoxDataType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -177,11 +157,11 @@
             this.comboBoxDataType.Hint = "Формат данных";
             this.comboBoxDataType.IntegralHeight = false;
             this.comboBoxDataType.ItemHeight = 43;
-            this.comboBoxDataType.Location = new System.Drawing.Point(3, 3);
+            this.comboBoxDataType.Location = new System.Drawing.Point(494, 3);
             this.comboBoxDataType.MaxDropDownItems = 4;
             this.comboBoxDataType.MouseState = MaterialSkin.MouseState.OUT;
             this.comboBoxDataType.Name = "comboBoxDataType";
-            this.comboBoxDataType.Size = new System.Drawing.Size(696, 49);
+            this.comboBoxDataType.Size = new System.Drawing.Size(205, 49);
             this.comboBoxDataType.StartIndex = 0;
             this.comboBoxDataType.TabIndex = 0;
             // 
@@ -194,7 +174,7 @@
             this.tableLayoutPanel3.Controls.Add(this.btnSave, 1, 0);
             this.tableLayoutPanel3.Controls.Add(this.btnCancel, 2, 0);
             this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 261);
+            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 171);
             this.tableLayoutPanel3.Name = "tableLayoutPanel3";
             this.tableLayoutPanel3.RowCount = 1;
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
@@ -243,13 +223,12 @@
             this.btnCancel.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             this.btnCancel.UseAccentColor = false;
             this.btnCancel.UseVisualStyleBackColor = true;
-            this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
             // 
             // FormAddContactType
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(740, 399);
+            this.ClientSize = new System.Drawing.Size(740, 309);
             this.Controls.Add(this.tableLayoutPanel1);
             this.FormStyle = MaterialSkin.Controls.MaterialForm.FormStyles.ActionBar_64;
             this.MaximizeBox = false;
@@ -259,11 +238,10 @@
             this.Sizable = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Причина отсутствия";
-            this.Load += new System.EventHandler(this.FormAddPosition_Load);
+            this.Load += new System.EventHandler(this.FormAddContactType_Load);
             this.tableLayoutPanel1.ResumeLayout(false);
             this.tableLayoutPanel2.ResumeLayout(false);
             this.tableLayoutPanel5.ResumeLayout(false);
-            this.tableLayoutPanel4.ResumeLayout(false);
             this.tableLayoutPanel3.ResumeLayout(false);
             this.tableLayoutPanel3.PerformLayout();
             this.ResumeLayout(false);
@@ -280,7 +258,6 @@
         private MaterialSkin.Controls.MaterialButton btnCancel;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel5;
         private MaterialSkin.Controls.MaterialTextBox2 textBoxDescription;
-        private System.Windows.Forms.TableLayoutPanel tableLayoutPanel4;
         private MaterialSkin.Controls.MaterialComboBox comboBoxDataType;
     }
 }

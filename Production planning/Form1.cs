@@ -4817,14 +4817,52 @@ namespace Production_planning
         // =========================================================================
         // МОДУЛЬ УПРАВЛЕНИЯ ПОЛЯМИ КАРТОЧКИ СОТРУДНИКА
         // =========================================================================
-        private void materialButtonContactAdd_Click(object sender, EventArgs e)
+        private async void materialButtonContactAdd_Click(object sender, EventArgs e)
         {
+            using (var form = new FormAddContactType())
+            {
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    var param = new ConnectionParameter();
+                    var service = new EmployeeManagementService(param.GetMySQLConnectionString());
 
+                    if (await service.CreateContactTypeAsync(form.ResultModel))
+                    {
+                        await LoadContactTypesGridAsync();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Не удалось добавить поле в базу данных.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
         }
 
-        private void materialButtonContactEdit_Click(object sender, EventArgs e)
+        private async void materialButtonContactEdit_Click(object sender, EventArgs e)
         {
+            if (dataGridViewContact.CurrentRow?.Tag == null) return;
 
+            ulong id = (ulong)dataGridViewContact.CurrentRow.Tag;
+            var current = _contactTypesList.Find(x => x.Id == id);
+            if (current == null) return;
+
+            using (var form = new FormAddContactType(current))
+            {
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    var param = new ConnectionParameter();
+                    var service = new EmployeeManagementService(param.GetMySQLConnectionString());
+
+                    if (await service.UpdateContactTypeAsync(form.ResultModel))
+                    {
+                        await LoadContactTypesGridAsync();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Не удалось сохранить изменения.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
         }
 
         private async void materialButtonContactDeactivate_Click(object sender, EventArgs e)
