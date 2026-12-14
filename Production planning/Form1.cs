@@ -4950,6 +4950,11 @@ namespace Production_planning
                 var param = new ConnectionParameter();
                 var service = new EmployeeManagementService(param.GetMySQLConnectionString());
 
+                gridContactTypes.DefaultCellStyle.SelectionBackColor = gridContactTypes.DefaultCellStyle.BackColor;
+                gridContactTypes.DefaultCellStyle.SelectionForeColor = gridContactTypes.DefaultCellStyle.ForeColor;
+                gridContactTypes.AllowUserToResizeRows = false;
+                gridContactTypes.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+
                 bool showAll = materialSwitchConatct.Checked;
                 _contactTypesList = await service.GetContactTypesAsync(showAll);
 
@@ -4959,12 +4964,24 @@ namespace Production_planning
 
                 // Настройка колонок
                 gridContactTypes.Columns.Add("Id", "ID");
+                gridContactTypes.Columns.Add("Number", "№");
                 gridContactTypes.Columns.Add("Name", "Наименование поля");
                 gridContactTypes.Columns.Add("DataType", "Формат данных");
                 gridContactTypes.Columns.Add("Status", "Статус");
                 gridContactTypes.Columns.Add("Description", "Описание / Примечание");
 
+                int rowFirst = gridContactTypes.Rows.Add();
+
+                gridContactTypes.Rows[rowFirst].Height = 40;
+
+                GridHelper.MergeCells(gridContactTypes, "№", rowFirst, 1, 1, 1, Color.Gray, Color.White, gridContactTypes.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridContactTypes, "Наименование поля", rowFirst, 2, 1, 1, Color.Gray, Color.White, gridContactTypes.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridContactTypes, "Формат данных", rowFirst, 3, 1, 1, Color.Gray, Color.White, gridContactTypes.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridContactTypes, "Статус", rowFirst, 4, 1, 1, Color.Gray, Color.White, gridContactTypes.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridContactTypes, "Описание / Примечание", rowFirst, 5, 1, 1, Color.Gray, Color.White, gridContactTypes.Font, StringAlignment.Center, StringAlignment.Center);
+
                 gridContactTypes.Columns["Id"].Visible = false;
+                gridContactTypes.Columns["Number"].Width = 20;
                 gridContactTypes.Columns["Name"].Width = 220;
                 gridContactTypes.Columns["DataType"].Width = 170;
                 gridContactTypes.Columns["Status"].Width = 110;
@@ -4980,6 +4997,10 @@ namespace Production_planning
                 {
                     int rowIndex = gridContactTypes.Rows.Add();
                     var row = gridContactTypes.Rows[rowIndex];
+
+                    gridContactTypes.Rows[rowIndex].Height = 30;
+
+                    GridHelper.MergeCells(gridContactTypes, rowIndex.ToString(), rowIndex, 1, 1, 1, Color.Gray, Color.White, gridContactTypes.Font, StringAlignment.Center, StringAlignment.Center);
 
                     row.Tag = item.Id;
                     row.Cells["Name"].Value = item.Name;
@@ -5029,6 +5050,103 @@ namespace Production_planning
             }
 
             materialButtonContactDeactivate.Text = "В архив";
+        }
+
+        private void dataGridViewContact_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.RowIndex <= 0) return;
+            // Игнорируем клики по шапке таблицы (индекс -1)
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            var grid = (DataGridView)sender;
+
+            // 1. Если кликнули по первой строке (индекс 0) — запрещаем её выделять
+            if (e.RowIndex == 0)
+            {
+                grid.ClearSelection();
+                return;
+            }
+
+            grid.Invalidate();
+        }
+
+        private void dataGridViewContact_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            if (e.RowIndex == 0) return;
+
+            var grid = (DataGridView)sender;
+
+            // ПРОВЕРКА №2: Проверяем, является ли текущая рисуемая строка АКТИВНОЙ (выбранной пользователем)
+            if (grid.CurrentRow != null && grid.CurrentRow.Index == e.RowIndex)
+            {
+                // Берем границы строки с небольшим отступом внутрь, чтобы линия не обрезалась
+                Rectangle bounds = new Rectangle(
+                    e.RowBounds.Left + 0,
+                    e.RowBounds.Top + 0,
+                    e.RowBounds.Width - 1,
+                    e.RowBounds.Height - 1
+                );
+
+                // Рисуем рамку ярким цветом для теста
+                using (Pen pen = new Pen(Color.Orange, 2))
+                {
+                    e.Graphics.DrawRectangle(pen, bounds);
+                }
+            }
+        }
+
+        private void dataGridViewContact_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            // Игнорируем шапку таблицы и пустые строки
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            // Находим ячейки, у которых задан кастомный цвет (например, колонка "Цвет индикатора" или дни в плане)
+            // Укажите здесь индекс или имя вашей цветной колонки (например, "Color" или индекс >= 4 для дней)
+            if (e.ColumnIndex == 3 || e.ColumnIndex >= 4)
+            {
+                // 🌟 ГЛАВНЫЙ СЕКРЕТ: Если ячейка выделена, мы принудительно заставляем WinForms
+                // использовать её оригинальный BackColor вместо системного SelectionBackColor!
+                if ((e.State & DataGridViewElementStates.Selected) != 0)
+                {
+                    // Задаем цвет фона выделения равным её собственному цвету ячейки
+                    e.CellStyle.SelectionBackColor = e.CellStyle.BackColor;
+
+                    // Цвет текста выделения делаем контрастным (черным)
+                    e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
+                }
+            }
+        }
+
+        private async void dataGridViewContact_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 1)
+            {
+                var dataGridViewContact = (DataGridView)sender;
+
+                if (dataGridViewContact.CurrentRow?.Tag == null) return;
+
+                ulong id = (ulong)dataGridViewContact.CurrentRow.Tag;
+                var current = _contactTypesList.Find(x => x.Id == id);
+                if (current == null) return;
+
+                using (var form = new FormAddContactType(current))
+                {
+                    if (form.ShowDialog() == DialogResult.OK)
+                    {
+                        var param = new ConnectionParameter();
+                        var service = new EmployeeManagementService(param.GetMySQLConnectionString());
+
+                        if (await service.UpdateContactTypeAsync(form.ResultModel))
+                        {
+                            await LoadContactTypesGridAsync();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Не удалось сохранить изменения.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
+                    }
+                }
+            }
         }
     }
 }
