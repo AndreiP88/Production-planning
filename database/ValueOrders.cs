@@ -46,8 +46,7 @@ namespace Production_planning
                 LEFT JOIN dbo.man_idletime ON man_order_job.id_man_order_job = man_idletime.id_man_order_job
                 LEFT JOIN dbo.idletime_directory ON man_idletime.id_idletime = idletime_directory.id_idletime_directory
                 LEFT JOIN dbo.norm_operation_table ON man_planjob_list.id_norm_operation = norm_operation_table.id_norm_operation 
-                WHERE man_planjob.status <> 2 
-                  AND man_planjob.flags <> 1 
+                WHERE man_planjob.flags <> 1 
                   AND man_planjob.id_equip is not NULL
                   AND plan_out_qty IS NOT NULL
                   AND man_planjob.date_begin <= @EndDate 
