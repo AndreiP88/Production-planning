@@ -52,7 +52,7 @@ namespace Production_planning
 
             foreach (ScheduleTemplateModel template in _scheduleTemplates)
             {
-                comboBoxTemplates.Items.Add(template.Name);
+                comboBoxTemplates.Items.Add(template.NameWithNextShift);
             }
         }
 
