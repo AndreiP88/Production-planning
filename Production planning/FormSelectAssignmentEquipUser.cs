@@ -397,12 +397,12 @@ namespace Production_planning
 
         private void EnabledButton()
         {
-            if (comboBoxAssignment.SelectedIndex == 0 || comboBoxTargetShifts.SelectedIndex == 0)
+            if (comboBoxAssignment.SelectedIndex == -1 || comboBoxTargetShifts.SelectedIndex == -1)
                 return;
 
             ulong selectedEquipId = (ulong)comboBoxAssignment.SelectedValue;
             ulong selectedShiftId = (ulong)comboBoxTargetShifts.SelectedValue;
-
+            //MessageBox.Show(selectedEquipId + " == " + _currentValue + " && " + selectedShiftId + " == " + _shiftId);
             if (selectedEquipId == _currentValue && selectedShiftId == _shiftId)
             {
                 buttonAdd.Enabled = false;
