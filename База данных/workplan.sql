@@ -1,17 +1,17 @@
 /*
  Navicat Premium Dump SQL
 
- Source Server         : versorpc_master
+ Source Server         : local
  Source Server Type    : MySQL
- Source Server Version : 80040 (8.0.40)
- Source Host           : versorpc:3309
+ Source Server Version : 80400 (8.4.0)
+ Source Host           : localhost:3309
  Source Schema         : workplan
 
  Target Server Type    : MySQL
- Target Server Version : 80040 (8.0.40)
+ Target Server Version : 80400 (8.4.0)
  File Encoding         : 65001
 
- Date: 12/12/2026 04:29:07
+ Date: 19/12/2026 19:25:57
 */
 
 SET NAMES utf8mb4;
@@ -93,7 +93,7 @@ CREATE TABLE `contact_types`  (
   `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'Описание или подсказка для заполнения',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `code`(`code` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of contact_types
@@ -101,6 +101,7 @@ CREATE TABLE `contact_types`  (
 INSERT INTO `contact_types` VALUES (1, 'phone', 'Телефон', 'text', 1, NULL);
 INSERT INTO `contact_types` VALUES (2, 'email', 'Электронная почта', 'text', 1, NULL);
 INSERT INTO `contact_types` VALUES (3, 'address', 'Адрес проживания', 'text', 1, NULL);
+INSERT INTO `contact_types` VALUES (4, 'field_1797278363', 'Адрес регистарции', 'text', 1, '');
 
 -- ----------------------------
 -- Table structure for employee_contacts
@@ -113,7 +114,7 @@ CREATE TABLE `employee_contacts`  (
   `contact_value` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `emp_contact`(`employee_id` ASC, `contact_type_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of employee_contacts
@@ -1178,6 +1179,33 @@ INSERT INTO `status_color_palette` VALUES (1, 'Не требуется (Вне �
 INSERT INTO `status_color_palette` VALUES (2, 'Укомплектовано', '#E8F5E9', '#2E7D32');
 INSERT INTO `status_color_palette` VALUES (3, 'ТРЕБУЕТСЯ ПЕРСОНАЛ', '#FFEBEE', '#C62828');
 INSERT INTO `status_color_palette` VALUES (4, 'НУЖНО НАЗНАЧЕНИЕ', '#FFF3E0', '#EF6C00');
+
+-- ----------------------------
+-- Table structure for users
+-- ----------------------------
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE `users`  (
+  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `login` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Логин для входа в ПК-приложение',
+  `password_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Хэш пароля (SHA-256 + соль)',
+  `salt` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Случайная соль для защиты пароля',
+  `employee_id` bigint UNSIGNED NULL DEFAULT NULL COMMENT 'Привязка к карточке сотрудника (таблица employees)',
+  `account_status` enum('pending','active','blocked') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT 'pending - ждет модерации, active - активен, blocked - заблокирован',
+  `telegram_id` bigint NULL DEFAULT NULL COMMENT 'Chat ID пользователя в Telegram',
+  `telegram_username` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Никнейм в Telegram (@username)',
+  `telegram_link_code` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Временный код для привязки ТГ к учетке',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last_login_at` datetime NULL DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `login`(`login` ASC) USING BTREE,
+  UNIQUE INDEX `employee_id`(`employee_id` ASC) USING BTREE,
+  UNIQUE INDEX `telegram_id`(`telegram_id` ASC) USING BTREE,
+  CONSTRAINT `fk_users_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of users
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for work_areas
