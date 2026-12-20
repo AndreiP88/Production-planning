@@ -2,217 +2,198 @@
 using database;
 using MaterialSkin.Controls;
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Production_planning
 {
+    public enum AuthFormMode
+    {
+        Login,
+        Register,
+        ChangePassword
+    }
+
     public partial class FormAuth : MaterialForm
     {
-        private readonly bool _edit;
-        private ScheduleTemplateModel _scheduleTemplate;
-        private List<ScheduleCycleModel> _scheduleCycles;
+        private AuthFormMode _mode;
+        private readonly ConnectionParameter _param = new ConnectionParameter();
 
-        // Вспомогательный словарь для связи текста комбобокса с перечислением
-        private readonly Dictionary<string, ScheduleTargetType> _targetTypeMapping = new Dictionary<string, ScheduleTargetType>
-        {
-            { "Универсальный", ScheduleTargetType.Universal },
-            { "Для рабочих мест", ScheduleTargetType.Equipment },
-            { "Для сотрудников", ScheduleTargetType.Employee }
-        };
-
-        public FormAddBrigade(ScheduleTemplateModel scheduleTemplate = null)
+        public FormAuth(AuthFormMode initialMode = AuthFormMode.Login)
         {
             InitializeComponent();
-
-            _edit = scheduleTemplate != null;
-            _scheduleTemplate = scheduleTemplate ?? new ScheduleTemplateModel();
-            materialButton1.Text = _edit ? "Сохранить" : "Добавить";
-
-            materialButton1.DialogResult = DialogResult.OK;
-            materialButton2.DialogResult = DialogResult.Cancel;
-
-            // Наполняем комбобокс вариантов назначения графика
-            PopulateTargetTypeComboBox();
+            _mode = initialMode;
         }
 
-        private void PopulateTargetTypeComboBox()
+        private async void FormAuth_Load(object sender, EventArgs e)
         {
-            comboBoxTargetType.Items.Clear();
-            foreach (var key in _targetTypeMapping.Keys)
-            {
-                comboBoxTargetType.Items.Add(key);
-            }
-            comboBoxTargetType.SelectedIndex = 0; // По умолчанию Универсальный
+            await ApplyModeUIAsync();
         }
 
-        private async Task LoadCycles()
+        /// <summary>
+        /// Переключает видимость полей и подписи в зависимости от текущего режима
+        /// </summary>
+        private async Task ApplyModeUIAsync()
         {
-            ConnectionParameter parameter = new ConnectionParameter();
+            textBoxFirst.Text = string.Empty;
+            textBoxPassword.Text = string.Empty;
+            textBoxConfirmPassword.Text = string.Empty;
 
-            _scheduleCycles?.Clear();
-
-            ScheduleTemplateService scheduleTemplate = new ScheduleTemplateService(parameter.GetMySQLConnectionString());
-
-            _scheduleCycles = await scheduleTemplate.GetAllCyclesAsync();
-
-            comboBoxCycles.Items.Clear();
-
-            foreach (ScheduleCycleModel scheduleCycle in _scheduleCycles)
+            switch (_mode)
             {
-                comboBoxCycles.Items.Add(scheduleCycle.Name);
+                case AuthFormMode.Login:
+                    this.Text = "Вход в систему";
+                    textBoxFirst.Hint = "Логин";
+                    textBoxFirst.Password = false;
+
+                    textBoxPassword.Hint = "Пароль";
+
+                    textBoxConfirmPassword.Visible = false;
+                    comboBoxEmployees.Visible = false;
+
+                    btnSubmit.Text = "Войти";
+                    btnSwitchMode.Text = "Регистрация";
+                    btnSwitchMode.Visible = true;
+                    break;
+
+                case AuthFormMode.Register:
+                    this.Text = "Регистрация нового пользователя";
+                    textBoxFirst.Hint = "Придумайте логин";
+                    textBoxFirst.Password = false;
+
+                    textBoxPassword.Hint = "Пароль";
+
+                    textBoxConfirmPassword.Hint = "Подтвердите пароль";
+                    textBoxConfirmPassword.Visible = true;
+
+                    comboBoxEmployees.Visible = true;
+                    await LoadFreeEmployeesAsync();
+
+                    btnSubmit.Text = "Зарегистрироваться";
+                    btnSwitchMode.Text = "Назад ко входу";
+                    btnSwitchMode.Visible = true;
+                    break;
+
+                case AuthFormMode.ChangePassword:
+                    this.Text = $"Смена пароля ({UserSession.Login})";
+                    textBoxFirst.Hint = "Текущий пароль";
+                    textBoxFirst.Password = true; // Скрываем ввод старого пароля точками
+
+                    textBoxPassword.Hint = "Новый пароль";
+
+                    textBoxConfirmPassword.Hint = "Подтвердите новый пароль";
+                    textBoxConfirmPassword.Visible = true;
+
+                    comboBoxEmployees.Visible = false;
+
+                    btnSubmit.Text = "Изменить пароль";
+                    btnSwitchMode.Visible = false; // При смене пароля переключатель на регистрацию не нужен
+                    break;
             }
         }
 
-        private async Task LoadTemplate()
+        private async Task LoadFreeEmployeesAsync()
         {
-            if (!_edit)
+            try
             {
-                // Для нового графика выставляем текущую дату по умолчанию
-                textBoxDate.Text = DateTime.Today.ToString("dd.MM.yyyy");
-                dateTimePicker1.Value = DateTime.Today;
+                var authService = new AuthService(_param.GetMySQLConnectionString());
+                var employees = await authService.GetAvailableEmployeesForRegisterAsync();
+
+                comboBoxEmployees.DataSource = employees;
+                comboBoxEmployees.DisplayMember = "DisplayText";
+                comboBoxEmployees.ValueMember = "Id";
             }
-            else
+            catch (Exception ex)
             {
-                int id = _scheduleCycles.FindIndex(u => u.Id == _scheduleTemplate.CycleId);
+                MessageBox.Show($"Ошибка загрузки списка сотрудников: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
 
-                textBoxBrigadeName.Text = _scheduleTemplate.Name;
-                textBoxDate.Text = _scheduleTemplate.BaseDate.ToString("dd.MM.yyyy");
-                comboBoxCycles.SelectedIndex = id;
+        // Переключение между Входом и Регистрацией
+        private async void btnSwitchMode_Click(object sender, EventArgs e)
+        {
+            _mode = (_mode == AuthFormMode.Login) ? AuthFormMode.Register : AuthFormMode.Login;
+            await ApplyModeUIAsync();
+        }
 
-                // 🌟 НАХОДИМ И ВЫСТАВЛЯЕМ ТЕКУЩИЙ ТИП НАЗНАЧЕНИЯ ГРАФИКА
-                foreach (var pair in _targetTypeMapping)
+        // Главная кнопка действия
+        private async void btnSubmit_Click(object sender, EventArgs e)
+        {
+            var authService = new AuthService(_param.GetMySQLConnectionString());
+
+            try
+            {
+                btnSubmit.Enabled = false;
+
+                if (_mode == AuthFormMode.Login)
                 {
-                    if (pair.Value == _scheduleTemplate.TargetType)
+                    var result = await authService.LoginAsync(textBoxFirst.Text, textBoxPassword.Text);
+                    if (result.IsSuccess)
                     {
-                        comboBoxTargetType.SelectedItem = pair.Key;
-                        break;
+                        this.DialogResult = DialogResult.OK;
+                        this.Close();
+                    }
+                    else
+                    {
+                        MessageBox.Show(result.ErrorMessage, "Ошибка входа", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                }
+                else if (_mode == AuthFormMode.Register)
+                {
+                    if (textBoxPassword.Text != textBoxConfirmPassword.Text)
+                    {
+                        MessageBox.Show("Пароль и подтверждение пароля не совпадают!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    if (comboBoxEmployees.SelectedValue == null)
+                    {
+                        MessageBox.Show("Выберите себя из списка сотрудников!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    ulong empId = (ulong)comboBoxEmployees.SelectedValue;
+                    var result = await authService.RegisterUserAsync(textBoxFirst.Text, textBoxPassword.Text, empId);
+
+                    if (result.IsSuccess)
+                    {
+                        MessageBox.Show(result.ErrorMessage, "Регистрация", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        // Переключаем форму обратно в режим входа и подставляем только что созданный логин
+                        string registeredLogin = textBoxFirst.Text.Trim();
+                        _mode = AuthFormMode.Login;
+                        await ApplyModeUIAsync();
+                        textBoxFirst.Text = registeredLogin;
+                        textBoxPassword.Focus();
+                    }
+                    else
+                    {
+                        MessageBox.Show(result.ErrorMessage, "Ошибка регистрации", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                }
+                else if (_mode == AuthFormMode.ChangePassword)
+                {
+                    if (textBoxPassword.Text != textBoxConfirmPassword.Text)
+                    {
+                        MessageBox.Show("Новый пароль и его подтверждение не совпадают!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    var result = await authService.ChangePasswordAsync(UserSession.UserId, textBoxFirst.Text, textBoxPassword.Text);
+                    if (result.IsSuccess)
+                    {
+                        MessageBox.Show(result.ErrorMessage, "Успешно", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        this.DialogResult = DialogResult.OK;
+                        this.Close();
+                    }
+                    else
+                    {
+                        MessageBox.Show(result.ErrorMessage, "Ошибка смены пароля", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
             }
-        }
-
-        private async Task SaveTemplate()
-        {
-            ConnectionParameter parameter = new ConnectionParameter();
-            var shiftService = new ScheduleTemplateService(parameter.GetMySQLConnectionString());
-
-            ScheduleTemplateModel newTemplate = _scheduleTemplate;
-
-            newTemplate.Name = textBoxBrigadeName.Text;
-            newTemplate.CycleId = _scheduleCycles[comboBoxCycles.SelectedIndex].Id;
-            newTemplate.BaseDate = Convert.ToDateTime(textBoxDate.Text);
-
-            // 🌟 ЧИТАЕМ ТИП НАЗНАЧЕНИЯ ГРАФИКА ИЗ КОМБОБОКСА И ПЕРЕДАЕМ В МОДЕЛЬ
-            if (comboBoxTargetType.SelectedItem != null &&
-                _targetTypeMapping.TryGetValue(comboBoxTargetType.SelectedItem.ToString(), out ScheduleTargetType selectedType))
+            finally
             {
-                newTemplate.TargetType = selectedType; // Автоматически запишет нужную строку enum в TargetTypeRaw
-            }
-
-            if (!_edit)
-            {
-                await shiftService.CreateTemplateBindingAsync(newTemplate);
-            }
-            else
-            {
-                await shiftService.UpdateTemplateBindingAsync(newTemplate);
-            }
-        }
-
-
-        private async void FormAddCycle_Load(object sender, EventArgs e)
-        {
-            System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("ru-RU");
-
-            await LoadCycles();
-            await LoadTemplate();
-        }
-
-        private async void materialButton1_Click(object sender, EventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(textBoxBrigadeName.Text))
-            {
-                MessageBox.Show("Укажите наименование графика!", "Предупреждение", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                this.DialogResult = DialogResult.None;
-                return;
-            }
-
-            if (comboBoxCycles.SelectedIndex == -1)
-            {
-                MessageBox.Show("Выберите схему цикла для графика!", "Предупреждение", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                this.DialogResult = DialogResult.None;
-                return;
-            }
-
-            if (textBoxDate.Text.Contains("_") || string.IsNullOrWhiteSpace(textBoxDate.Text))
-            {
-                MessageBox.Show("Укажите корректную базовую дату начала отсчета!", "Предупреждение", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                this.DialogResult = DialogResult.None;
-                return;
-            }
-
-            await SaveTemplate();
-
-            this.DialogResult = DialogResult.OK;
-            this.Close();
-        }
-
-        private void materialButton2_Click(object sender, EventArgs e)
-        {
-            this.Close();
-        }
-
-        private void buttonCalendar_Click(object sender, EventArgs e)
-        {
-            string input = textBoxDate.Text;
-
-            DateTime parsedDate;
-            bool isValidDate = DateTime.TryParseExact(input, "dd.MM.yyyy",
-                System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.None, out parsedDate);
-
-            if (isValidDate)
-            {
-                dateTimePicker1.Value = parsedDate;
-            }
-
-            dateTimePicker1.Focus();
-
-            SendKeys.Send("%{DOWN}");
-        }
-
-        private void dateTimePicker1_ValueChanged(object sender, EventArgs e)
-        {
-            textBoxDate.Text = dateTimePicker1.Value.ToString("dd.MM.yyyy");
-            textBoxDate.Focus();
-        }
-
-        private void textBoxDate_Leave(object sender, EventArgs e)
-        {
-            string input = textBoxDate.Text;
-
-            if (string.IsNullOrWhiteSpace(input) || input == "..")
-            {
-                textBoxDate.SetErrorState(false);
-                return;
-            }
-
-            DateTime parsedDate;
-            bool isValidDate = DateTime.TryParseExact(input, "dd.MM.yyyy",
-                System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.None, out parsedDate);
-
-            if (!isValidDate)
-            {
-                textBoxDate.ErrorMessage = "Дата введена неверно";
-                textBoxDate.SetErrorState(true);
-            }
-            else
-            {
-                textBoxDate.SetErrorState(false);
-                dateTimePicker1.Value = parsedDate;
+                btnSubmit.Enabled = true;
             }
         }
     }
