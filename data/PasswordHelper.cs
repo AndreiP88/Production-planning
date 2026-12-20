@@ -4,7 +4,7 @@ using System.Text;
 
 namespace data
 {
-    internal class PasswordHelper
+    public class PasswordHelper
     {
         public static string GenerateSalt()
         {

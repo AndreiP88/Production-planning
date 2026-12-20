@@ -77,6 +77,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AbsencesModel.cs" />
+    <Compile Include="AuthModels.cs" />
     <Compile Include="EmployeeModel.cs" />
     <Compile Include="EquipmentShift.cs" />
     <Compile Include="OrdersLoad.cs" />

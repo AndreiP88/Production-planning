@@ -80,6 +80,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AuthService.cs" />
     <Compile Include="ConnectionParameter.cs" />
     <Compile Include="EmployeeService.cs" />
     <Compile Include="PositionService.cs" />

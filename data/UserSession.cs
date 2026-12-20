@@ -1,6 +1,6 @@
 ﻿namespace data
 {
-    internal class UserSession
+    public class UserSession
     {
         public static ulong UserId { get; private set; }
         public static string Login { get; private set; }
