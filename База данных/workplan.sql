@@ -1,17 +1,17 @@
 /*
  Navicat Premium Dump SQL
 
- Source Server         : local
+ Source Server         : Local
  Source Server Type    : MySQL
- Source Server Version : 80400 (8.4.0)
+ Source Server Version : 80040 (8.0.40)
  Source Host           : localhost:3309
  Source Schema         : workplan
 
  Target Server Type    : MySQL
- Target Server Version : 80400 (8.4.0)
+ Target Server Version : 80040 (8.0.40)
  File Encoding         : 65001
 
- Date: 19/12/2026 19:25:57
+ Date: 21/12/2026 11:19:45
 */
 
 SET NAMES utf8mb4;
@@ -38,7 +38,7 @@ CREATE TABLE `absence_types`  (
 INSERT INTO `absence_types` VALUES (1, 'Больничный', 0, '#8080C0', 1, '');
 INSERT INTO `absence_types` VALUES (2, 'Отпуск', 1, '#4CAF50', 1, NULL);
 INSERT INTO `absence_types` VALUES (3, 'Отгул', 1, '#FF0000', 1, '');
-INSERT INTO `absence_types` VALUES (4, 'Сборы', 1, '#FF00FF', 1, 'Военно-полевые сборы');
+INSERT INTO `absence_types` VALUES (4, 'Сборы', 1, '#FF00FF', 1, 'Сборы');
 
 -- ----------------------------
 -- Table structure for absences
@@ -52,7 +52,7 @@ CREATE TABLE `absences`  (
   `end_date` date NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 25 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 27 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of absences
@@ -79,6 +79,8 @@ INSERT INTO `absences` VALUES (21, 21, 1, '2026-11-23', '2026-11-30');
 INSERT INTO `absences` VALUES (22, 8, 3, '2026-11-26', '2026-11-26');
 INSERT INTO `absences` VALUES (23, 18, 2, '2026-12-10', '2026-12-23');
 INSERT INTO `absences` VALUES (24, 36, 2, '2026-12-04', '2026-12-17');
+INSERT INTO `absences` VALUES (25, 7, 1, '2026-12-14', NULL);
+INSERT INTO `absences` VALUES (26, 1, 3, '2026-12-18', '2026-12-18');
 
 -- ----------------------------
 -- Table structure for contact_types
@@ -93,7 +95,7 @@ CREATE TABLE `contact_types`  (
   `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'Описание или подсказка для заполнения',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `code`(`code` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of contact_types
@@ -101,7 +103,6 @@ CREATE TABLE `contact_types`  (
 INSERT INTO `contact_types` VALUES (1, 'phone', 'Телефон', 'text', 1, NULL);
 INSERT INTO `contact_types` VALUES (2, 'email', 'Электронная почта', 'text', 1, NULL);
 INSERT INTO `contact_types` VALUES (3, 'address', 'Адрес проживания', 'text', 1, NULL);
-INSERT INTO `contact_types` VALUES (4, 'field_1797278363', 'Адрес регистарции', 'text', 1, '');
 
 -- ----------------------------
 -- Table structure for employee_contacts
@@ -114,7 +115,7 @@ CREATE TABLE `employee_contacts`  (
   `contact_value` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `emp_contact`(`employee_id` ASC, `contact_type_id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of employee_contacts
@@ -266,7 +267,7 @@ CREATE TABLE `employee_schedule_assignments`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE,
   UNIQUE INDEX `employee_id`(`employee_id` ASC, `valid_from` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 53 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 54 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of employee_schedule_assignments
@@ -323,6 +324,7 @@ INSERT INTO `employee_schedule_assignments` VALUES (49, 43, 5, '2024-01-01');
 INSERT INTO `employee_schedule_assignments` VALUES (50, 44, 1, '2012-01-01');
 INSERT INTO `employee_schedule_assignments` VALUES (51, 45, 1, '2019-01-01');
 INSERT INTO `employee_schedule_assignments` VALUES (52, 46, 2, '2023-01-01');
+INSERT INTO `employee_schedule_assignments` VALUES (53, 29, 4, '2026-12-14');
 
 -- ----------------------------
 -- Table structure for employees
@@ -472,7 +474,7 @@ CREATE TABLE `equipment`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE,
   INDEX `code`(`code` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 33 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 35 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of equipment
@@ -507,7 +509,9 @@ INSERT INTO `equipment` VALUES (28, 6, 7, 'TCH-1', '18', '2026-10-31', NULL, 'st
 INSERT INTO `equipment` VALUES (29, 7, 8, 'Резерв', '', '2006-10-01', NULL, 'manual_only', 1);
 INSERT INTO `equipment` VALUES (30, 8, 7, 'PMM-LUV800', '53', '2025-11-25', NULL, 'manual_only', 1);
 INSERT INTO `equipment` VALUES (31, 4, 7, 'Rolland R 705 3B', '3', '2026-11-08', '2026-11-08', 'strict_schedule', 5);
-INSERT INTO `equipment` VALUES (32, 2, 7, 'BOBST AUTOPLATINE SP 104-E (2)', '99', '2026-12-10', NULL, 'manual_only', 6);
+INSERT INTO `equipment` VALUES (32, 2, 7, 'BOBST AUTOPLATINE SP 104-E (2)', '59', '2026-12-10', NULL, 'manual_only', 6);
+INSERT INTO `equipment` VALUES (33, 9, 8, 'MBO Фальцевальная машина A45-1/DC', '54', '2026-09-01', NULL, 'strict_schedule', 1);
+INSERT INTO `equipment` VALUES (34, 9, 8, '(DAPENG) HL-QZYK1370DF', '55', '2025-12-15', NULL, 'strict_schedule', 2);
 
 -- ----------------------------
 -- Table structure for equipment_daily_plan
@@ -522,7 +526,7 @@ CREATE TABLE `equipment_daily_plan`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE,
   UNIQUE INDEX `equipment_id`(`equipment_id` ASC, `plan_date` ASC, `shift_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 263 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 275 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of equipment_daily_plan
@@ -648,6 +652,15 @@ INSERT INTO `equipment_daily_plan` VALUES (248, 13, '2026-12-14', 2, 1);
 INSERT INTO `equipment_daily_plan` VALUES (249, 30, '2026-12-11', 1, 0);
 INSERT INTO `equipment_daily_plan` VALUES (250, 30, '2026-12-11', 2, 0);
 INSERT INTO `equipment_daily_plan` VALUES (251, 30, '2026-12-10', 1, 0);
+INSERT INTO `equipment_daily_plan` VALUES (264, 3, '2026-12-18', 2, 1);
+INSERT INTO `equipment_daily_plan` VALUES (267, 3, '2026-12-17', 2, 1);
+INSERT INTO `equipment_daily_plan` VALUES (268, 1, '2026-12-15', 2, 1);
+INSERT INTO `equipment_daily_plan` VALUES (269, 7, '2026-12-20', 1, 0);
+INSERT INTO `equipment_daily_plan` VALUES (270, 7, '2026-12-21', 1, 0);
+INSERT INTO `equipment_daily_plan` VALUES (271, 5, '2026-12-20', 2, 1);
+INSERT INTO `equipment_daily_plan` VALUES (272, 5, '2026-12-21', 2, 1);
+INSERT INTO `equipment_daily_plan` VALUES (273, 7, '2026-12-22', 1, 0);
+INSERT INTO `equipment_daily_plan` VALUES (274, 3, '2026-12-18', 1, 1);
 
 -- ----------------------------
 -- Table structure for equipment_schedule_history
@@ -661,7 +674,7 @@ CREATE TABLE `equipment_schedule_history`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE,
   UNIQUE INDEX `equipment_id`(`equipment_id` ASC, `valid_from` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 37 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 39 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of equipment_schedule_history
@@ -701,6 +714,8 @@ INSERT INTO `equipment_schedule_history` VALUES (33, 29, 8, '2006-10-01');
 INSERT INTO `equipment_schedule_history` VALUES (34, 30, 7, '2025-11-25');
 INSERT INTO `equipment_schedule_history` VALUES (35, 31, 7, '2014-11-11');
 INSERT INTO `equipment_schedule_history` VALUES (36, 32, 7, '2026-12-10');
+INSERT INTO `equipment_schedule_history` VALUES (37, 33, 8, '2026-09-01');
+INSERT INTO `equipment_schedule_history` VALUES (38, 34, 8, '2025-12-15');
 
 -- ----------------------------
 -- Table structure for equipment_staffing_history
@@ -714,7 +729,7 @@ CREATE TABLE `equipment_staffing_history`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE,
   UNIQUE INDEX `equipment_id`(`equipment_id` ASC, `valid_from` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 38 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 40 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of equipment_staffing_history
@@ -753,6 +768,8 @@ INSERT INTO `equipment_staffing_history` VALUES (34, 29, 'manual_only', '2006-10
 INSERT INTO `equipment_staffing_history` VALUES (35, 30, 'manual_only', '2025-11-25');
 INSERT INTO `equipment_staffing_history` VALUES (36, 31, 'strict_schedule', '2014-11-11');
 INSERT INTO `equipment_staffing_history` VALUES (37, 32, 'manual_only', '2026-12-10');
+INSERT INTO `equipment_staffing_history` VALUES (38, 33, 'strict_schedule', '2026-09-01');
+INSERT INTO `equipment_staffing_history` VALUES (39, 34, 'strict_schedule', '2025-12-15');
 
 -- ----------------------------
 -- Table structure for positions
@@ -861,7 +878,7 @@ CREATE TABLE `schedule_overrides`  (
   UNIQUE INDEX `employee_id`(`employee_id` ASC, `override_date` ASC, `shift_id` ASC) USING BTREE,
   INDEX `fk_overrides_parent_shift`(`parent_plan_shift_id` ASC) USING BTREE,
   CONSTRAINT `fk_overrides_parent_shift` FOREIGN KEY (`parent_plan_shift_id`) REFERENCES `shift_definitions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 405 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 439 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of schedule_overrides
@@ -1102,9 +1119,40 @@ INSERT INTO `schedule_overrides` VALUES (381, 1, '2026-12-11', 2, 30, 2, NULL, 0
 INSERT INTO `schedule_overrides` VALUES (385, 19, '2026-12-13', 2, 2, 2, ')', 0, NULL);
 INSERT INTO `schedule_overrides` VALUES (400, 29, '2026-12-13', 1, 3, 2, NULL, 0, NULL);
 INSERT INTO `schedule_overrides` VALUES (401, 18, '2026-12-23', 1, 4, 2, NULL, 0, 1);
-INSERT INTO `schedule_overrides` VALUES (402, 18, '2026-12-24', 1, 4, 2, NULL, 0, NULL);
 INSERT INTO `schedule_overrides` VALUES (403, 1, '2026-12-14', 1, 1, 2, NULL, 0, 1);
 INSERT INTO `schedule_overrides` VALUES (404, 1, '2026-12-15', 1, 1, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (405, 1, '2026-12-15', 2, 13, 2, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (406, 29, '2026-12-15', 2, 3, 2, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (409, 23, '2026-12-16', 2, 3, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (410, 6, '2026-12-17', 1, 2, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (411, 25, '2026-12-16', 1, 2, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (412, 2, '2026-12-15', 2, 22, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (413, 1, '2026-12-19', 2, 1, 2, 'Перенос', 0, 1);
+INSERT INTO `schedule_overrides` VALUES (414, 1, '2026-12-20', 2, 2, 2, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (415, 4, '2026-12-18', 2, 1, 2, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (416, 24, '2026-12-18', 2, 5, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (417, 24, '2026-12-19', 2, 5, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (418, 18, '2026-12-18', 1, 5, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (419, 18, '2026-12-19', 1, 5, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (420, 7, '2026-12-16', 2, 4, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (421, 7, '2026-12-18', 2, 4, 2, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (422, 25, '2026-12-20', 1, 7, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (423, 18, '2026-12-20', 1, 5, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (424, 25, '2026-12-21', 1, 7, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (425, 24, '2026-12-21', 1, 5, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (426, 19, '2026-12-21', 2, 2, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (427, 19, '2026-12-20', 1, 3, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (428, 2, '2026-12-21', 1, 3, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (429, 17, '2026-12-20', 1, 4, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (430, 17, '2026-12-21', 1, 4, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (431, 18, '2026-12-22', 1, 4, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (432, 1, '2026-12-22', 1, 1, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (433, 1, '2026-12-23', 1, 1, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (434, 25, '2026-12-22', 1, 7, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (435, 21, '2026-12-19', 2, 4, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (436, 23, '2026-12-18', 2, NULL, 2, 'Отмена мастером в карточке смены', 1, NULL);
+INSERT INTO `schedule_overrides` VALUES (437, 23, '2026-12-19', 1, 3, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (438, 1, '2026-12-17', 2, 4, 2, NULL, 0, 2);
 
 -- ----------------------------
 -- Table structure for schedule_templates
@@ -1181,33 +1229,6 @@ INSERT INTO `status_color_palette` VALUES (3, 'ТРЕБУЕТСЯ ПЕРСОНА
 INSERT INTO `status_color_palette` VALUES (4, 'НУЖНО НАЗНАЧЕНИЕ', '#FFF3E0', '#EF6C00');
 
 -- ----------------------------
--- Table structure for users
--- ----------------------------
-DROP TABLE IF EXISTS `users`;
-CREATE TABLE `users`  (
-  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
-  `login` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Логин для входа в ПК-приложение',
-  `password_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Хэш пароля (SHA-256 + соль)',
-  `salt` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Случайная соль для защиты пароля',
-  `employee_id` bigint UNSIGNED NULL DEFAULT NULL COMMENT 'Привязка к карточке сотрудника (таблица employees)',
-  `account_status` enum('pending','active','blocked') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT 'pending - ждет модерации, active - активен, blocked - заблокирован',
-  `telegram_id` bigint NULL DEFAULT NULL COMMENT 'Chat ID пользователя в Telegram',
-  `telegram_username` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Никнейм в Telegram (@username)',
-  `telegram_link_code` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Временный код для привязки ТГ к учетке',
-  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `last_login_at` datetime NULL DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `login`(`login` ASC) USING BTREE,
-  UNIQUE INDEX `employee_id`(`employee_id` ASC) USING BTREE,
-  UNIQUE INDEX `telegram_id`(`telegram_id` ASC) USING BTREE,
-  CONSTRAINT `fk_users_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
-
--- ----------------------------
--- Records of users
--- ----------------------------
-
--- ----------------------------
 -- Table structure for work_areas
 -- ----------------------------
 DROP TABLE IF EXISTS `work_areas`;
@@ -1218,18 +1239,19 @@ CREATE TABLE `work_areas`  (
   `sort_order` int NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of work_areas
 -- ----------------------------
-INSERT INTO `work_areas` VALUES (1, 'Участок склейки', '{\"stamp\": true, \"colors\": false, \"element\": false, \"duration\": true, \"material\": false, \"order_name\": true, \"tech_notes\": false, \"date_time_end\": true, \"planned_output\": true, \"sheet_trimming\": false, \"date_time_start\": true}', 0);
+INSERT INTO `work_areas` VALUES (1, 'Участок склейки', '{\"stamp\": true, \"colors\": false, \"element\": false, \"duration\": true, \"material\": false, \"order_name\": true, \"tech_notes\": true, \"date_time_end\": true, \"planned_output\": true, \"sheet_trimming\": false, \"date_time_start\": true}', 0);
 INSERT INTO `work_areas` VALUES (2, 'Участок вырубки и тиснения', '{\"stamp\": true, \"colors\": false, \"element\": true, \"duration\": true, \"material\": false, \"order_name\": true, \"tech_notes\": false, \"date_time_end\": true, \"planned_output\": true, \"sheet_trimming\": false, \"date_time_start\": true}', 1);
 INSERT INTO `work_areas` VALUES (4, 'Участок плоской печати', '{\"stamp\": false, \"colors\": true, \"element\": true, \"duration\": true, \"material\": true, \"order_name\": true, \"tech_notes\": true, \"date_time_end\": true, \"planned_output\": true, \"sheet_trimming\": true, \"date_time_start\": true}', 3);
 INSERT INTO `work_areas` VALUES (5, 'Управление производством', '{\"stamp\": false, \"colors\": true, \"element\": true, \"duration\": true, \"material\": true, \"order_name\": true, \"tech_notes\": true, \"date_time_end\": true, \"planned_output\": true, \"sheet_trimming\": false, \"date_time_start\": true}', 4);
 INSERT INTO `work_areas` VALUES (6, 'Участок лакировки', '{\"stamp\": false, \"colors\": false, \"element\": true, \"duration\": true, \"material\": false, \"order_name\": true, \"tech_notes\": false, \"date_time_end\": true, \"planned_output\": true, \"sheet_trimming\": false, \"date_time_start\": true}', 5);
 INSERT INTO `work_areas` VALUES (7, 'Резерв', '{\"stamp\": false, \"colors\": false, \"element\": false, \"duration\": false, \"material\": false, \"order_name\": false, \"tech_notes\": false, \"date_time_end\": false, \"planned_output\": false, \"sheet_trimming\": false, \"date_time_start\": false}', 6);
 INSERT INTO `work_areas` VALUES (8, 'Участок маркировки', '{\"stamp\": false, \"colors\": false, \"element\": true, \"duration\": true, \"material\": false, \"order_name\": true, \"tech_notes\": true, \"date_time_end\": true, \"planned_output\": true, \"sheet_trimming\": false, \"date_time_start\": true}', 7);
+INSERT INTO `work_areas` VALUES (9, 'Учатсток фальцовки', '{\"stamp\": false, \"colors\": true, \"element\": true, \"duration\": true, \"material\": true, \"order_name\": true, \"tech_notes\": true, \"date_time_end\": true, \"planned_output\": true, \"sheet_trimming\": true, \"date_time_start\": true}', 8);
 
 -- ----------------------------
 -- Procedure structure for GetAvailableEmployeesForShift
