@@ -15,6 +15,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.ComponentModel.Design.ObjectSelectorEditor;
+using FontAwesome.Sharp;
 
 namespace Production_planning
 {
@@ -127,6 +128,8 @@ namespace Production_planning
 
             materialTabControl1.SelectedIndex = 0;
             materialTabControl1_SelectedIndexChangedAsync(sender, e);
+
+            ApplyUserPermissions();
 
             InitCalendarGrid();
             InitOverridesGrid();
@@ -5146,6 +5149,117 @@ namespace Production_planning
                         }
                     }
                 }
+            }
+        }
+
+
+
+        // =========================================================================
+        // АВТОРИЗАЦИЯ СОТРУДНИКА
+        // =========================================================================
+        private void ApplyUserPermissions()
+        {
+            // 1. Обновляем блок текущего пользователя в правом верхнем углу
+            if (UserSession.IsAuthenticated)
+            {
+                string roleRu = UserSession.IsChief ? "Начальник/Диспетчер"
+                              : UserSession.IsMaster ? "Мастер"
+                              : "Сотрудник";
+
+                labelCurrentUser.Text = $"👤 {UserSession.EmployeeFullName} ({roleRu})";
+                //btnAuthAction.Text = "Сменить";
+                btnAuthAction.Icon = IconChar.ExchangeAlt.ToBitmap(IconFont.Auto, 48, Color.White);
+                btnLogout.Icon = IconChar.SignOutAlt.ToBitmap(IconFont.Auto, 48, Color.White);
+                btnLogout.Visible = true;
+            }
+            else
+            {
+                labelCurrentUser.Text = "👤 Гость (только просмотр)";
+                //btnAuthAction.Text = "Войти";
+                btnAuthAction.Icon = IconChar.SignInAlt.ToBitmap(IconFont.Auto, 48, Color.White);
+                btnLogout.Visible = false;
+            }
+
+            // 2. Если пользователь вышел из учетки, находясь на закрытой вкладке — переводим на главную (индекс 0)
+            if (materialTabControl1.SelectedTab == tabPage3 && !UserSession.IsChief)
+            {
+                materialTabControl1.SelectedIndex = 0;
+            }
+            else if (materialTabControl1.SelectedTab == tabPage4 && !UserSession.CanAssignStaff)
+            {
+                materialTabControl1.SelectedIndex = 0;
+            }
+
+            if (!IsTabAllowed(materialTabControl1.SelectedTab))
+            {
+                materialTabControl1.SelectedTab = tabPage1;
+            }
+
+            // 3. Обновляем видимость/активность кнопок внутри формы (если нужно)
+            // Например: btnModeration.Visible = UserSession.IsChief;
+
+            // Перерисовываем селектор вкладок, если нужно визуально выделить заблокированные вкладки
+            materialTabSelector1?.Invalidate();
+        }
+
+
+        // Кнопка "Войти" / "Сменить"
+        private void btnAuthAction_Click(object sender, EventArgs e)
+        {
+            using (var authForm = new FormAuth(AuthFormMode.Login))
+            {
+                if (authForm.ShowDialog() == DialogResult.OK)
+                {
+                    // Пользователь успешно вошел — перестраиваем вкладки и права без перезапуска программы
+                    ApplyUserPermissions();
+                }
+            }
+        }
+
+        // Кнопка "Выйти" (возврат в гостевой режим без закрытия окна)
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+            UserSession.Clear();
+
+            // Переключаемся на первую (общедоступную) вкладку шахматки
+            materialTabControl1.SelectedIndex = 0;
+
+            // Применяем права гостя
+            ApplyUserPermissions();
+        }
+
+        private bool IsTabAllowed(TabPage tab)
+        {
+            if (tab == null) return false;
+
+            // 1. Для Начальника / Диспетчера доступны абсолютно все вкладки (tabPage1 - tabPage7)
+            if (UserSession.IsChief)
+                return true;
+
+            // 2. Вкладки 1 ("Расстановка персонала") и 2 ("План работы") доступны всем (включая Гостя и Рабочего)
+            if (tab == tabPage1 || tab == tabPage2)
+                return true;
+
+            // 3. Для Мастера дополнительно открыта вкладка 4 ("Сотрудники")
+            if (UserSession.IsMaster && tab == tabPage4)
+                return true;
+
+            // Все остальные вкладки (3, 5, 6, 7 и т.д.) заблокированы
+            return false;
+        }
+
+
+        private void materialTabControl1_Selecting(object sender, TabControlCancelEventArgs e)
+        {
+            if (!IsTabAllowed(e.TabPage))
+            {
+                e.Cancel = true;
+
+                string message = UserSession.IsAuthenticated
+                    ? $"У вашей учётной записи недостаточно прав для доступа к разделу «{e.TabPage.Text}»."
+                    : $"Раздел «{e.TabPage.Text}» закрыт в гостевом режиме. Пожалуйста, авторизуйтесь.";
+
+                MessageBox.Show(message, "Ограничение доступа", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
     }

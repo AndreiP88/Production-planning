@@ -263,6 +263,7 @@
             this.btnSwitchMode.TabIndex = 0;
             this.btnSwitchMode.Text = "У меня уже есть аккаунт";
             this.btnSwitchMode.UseVisualStyleBackColor = true;
+            this.btnSwitchMode.CheckedChanged += new System.EventHandler(this.btnSwitchMode_CheckedChanged);
             // 
             // tableLayoutPanel3
             // 

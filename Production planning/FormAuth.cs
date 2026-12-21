@@ -196,5 +196,11 @@ namespace Production_planning
                 btnSubmit.Enabled = true;
             }
         }
+
+        private async void btnSwitchMode_CheckedChanged(object sender, EventArgs e)
+        {
+            _mode = (_mode == AuthFormMode.Login) ? AuthFormMode.Register : AuthFormMode.Login;
+            await ApplyModeUIAsync();
+        }
     }
 }

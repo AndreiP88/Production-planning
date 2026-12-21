@@ -1,14 +1,15 @@
 ﻿namespace data
 {
-    public class UserSession
+    public static class UserSession
     {
         public static ulong UserId { get; private set; }
         public static string Login { get; private set; }
         public static ulong? EmployeeId { get; private set; }
         public static string EmployeeFullName { get; private set; }
-
-        // "worker", "master", "chief"
         public static string SystemRole { get; private set; }
+
+        // True, если пользователь вошел под своей учеткой; False — гостевой режим
+        public static bool IsAuthenticated => UserId > 0;
 
         public static void StartSession(ulong userId, string login, ulong? employeeId, string fullName, string role)
         {
@@ -28,15 +29,12 @@
             SystemRole = null;
         }
 
-        // Удобные свойства для проверки прав в интерфейсе
-        public static bool IsChief => SystemRole == "chief";
-        public static bool IsMaster => SystemRole == "master";
-        public static bool IsWorker => SystemRole == "worker";
+        // Проверка ролей (в гостевом режиме права на изменения отключены)
+        public static bool IsChief => IsAuthenticated && SystemRole == "chief";
+        public static bool IsMaster => IsAuthenticated && SystemRole == "master";
+        public static bool IsWorker => !IsAuthenticated || SystemRole == "worker";
 
-        // Может ли назначать людей на смены (Мастер и Начальник/Диспетчер)
         public static bool CanAssignStaff => IsChief || IsMaster;
-
-        // Какой статус ставить при создании назначения (2 = Утверждено сразу, 1 = Черновик)
         public static int DefaultOverrideStatus => IsChief ? 2 : 1;
     }
 }
