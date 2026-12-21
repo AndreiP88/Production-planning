@@ -31,9 +31,7 @@
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
             this.tableLayoutPanel7 = new System.Windows.Forms.TableLayoutPanel();
-            this.textBoxConfirmPassword = new MaterialSkin.Controls.MaterialTextBox();
             this.tableLayoutPanel6 = new System.Windows.Forms.TableLayoutPanel();
-            this.textBoxPassword = new MaterialSkin.Controls.MaterialTextBox();
             this.tableLayoutPanel4 = new System.Windows.Forms.TableLayoutPanel();
             this.comboBoxEmployees = new MaterialSkin.Controls.MaterialComboBox();
             this.tableLayoutPanel5 = new System.Windows.Forms.TableLayoutPanel();
@@ -43,6 +41,8 @@
             this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
             this.btnSubmit = new MaterialSkin.Controls.MaterialButton();
             this.materialButton2 = new MaterialSkin.Controls.MaterialButton();
+            this.textBoxPassword = new MaterialSkin.Controls.MaterialTextBox2();
+            this.textBoxConfirmPassword = new MaterialSkin.Controls.MaterialTextBox2();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
             this.tableLayoutPanel7.SuspendLayout();
@@ -108,25 +108,6 @@
             this.tableLayoutPanel7.Size = new System.Drawing.Size(505, 49);
             this.tableLayoutPanel7.TabIndex = 5;
             // 
-            // textBoxConfirmPassword
-            // 
-            this.textBoxConfirmPassword.AnimateReadOnly = false;
-            this.textBoxConfirmPassword.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.textBoxConfirmPassword.Depth = 0;
-            this.textBoxConfirmPassword.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.textBoxConfirmPassword.Font = new System.Drawing.Font("Roboto", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.textBoxConfirmPassword.Hint = "Подтверждение пароля";
-            this.textBoxConfirmPassword.LeadingIcon = null;
-            this.textBoxConfirmPassword.Location = new System.Drawing.Point(3, 3);
-            this.textBoxConfirmPassword.MaxLength = 50;
-            this.textBoxConfirmPassword.MouseState = MaterialSkin.MouseState.OUT;
-            this.textBoxConfirmPassword.Multiline = false;
-            this.textBoxConfirmPassword.Name = "textBoxConfirmPassword";
-            this.textBoxConfirmPassword.Size = new System.Drawing.Size(499, 50);
-            this.textBoxConfirmPassword.TabIndex = 1;
-            this.textBoxConfirmPassword.Text = "";
-            this.textBoxConfirmPassword.TrailingIcon = null;
-            // 
             // tableLayoutPanel6
             // 
             this.tableLayoutPanel6.ColumnCount = 1;
@@ -140,25 +121,6 @@
             this.tableLayoutPanel6.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel6.Size = new System.Drawing.Size(505, 49);
             this.tableLayoutPanel6.TabIndex = 4;
-            // 
-            // textBoxPassword
-            // 
-            this.textBoxPassword.AnimateReadOnly = false;
-            this.textBoxPassword.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.textBoxPassword.Depth = 0;
-            this.textBoxPassword.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.textBoxPassword.Font = new System.Drawing.Font("Roboto", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.textBoxPassword.Hint = "Пароль";
-            this.textBoxPassword.LeadingIcon = null;
-            this.textBoxPassword.Location = new System.Drawing.Point(3, 3);
-            this.textBoxPassword.MaxLength = 50;
-            this.textBoxPassword.MouseState = MaterialSkin.MouseState.OUT;
-            this.textBoxPassword.Multiline = false;
-            this.textBoxPassword.Name = "textBoxPassword";
-            this.textBoxPassword.Size = new System.Drawing.Size(499, 50);
-            this.textBoxPassword.TabIndex = 1;
-            this.textBoxPassword.Text = "";
-            this.textBoxPassword.TrailingIcon = null;
             // 
             // tableLayoutPanel4
             // 
@@ -323,6 +285,67 @@
             this.materialButton2.UseVisualStyleBackColor = true;
             this.materialButton2.Visible = false;
             // 
+            // textBoxPassword
+            // 
+            this.textBoxPassword.AnimateReadOnly = false;
+            this.textBoxPassword.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.textBoxPassword.CharacterCasing = System.Windows.Forms.CharacterCasing.Normal;
+            this.textBoxPassword.Depth = 0;
+            this.textBoxPassword.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.textBoxPassword.Font = new System.Drawing.Font("Roboto", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.textBoxPassword.HideSelection = true;
+            this.textBoxPassword.Hint = "Пароль";
+            this.textBoxPassword.LeadingIcon = null;
+            this.textBoxPassword.Location = new System.Drawing.Point(3, 3);
+            this.textBoxPassword.MaxLength = 32767;
+            this.textBoxPassword.MouseState = MaterialSkin.MouseState.OUT;
+            this.textBoxPassword.Name = "textBoxPassword";
+            this.textBoxPassword.PasswordChar = '●';
+            this.textBoxPassword.PrefixSuffixText = null;
+            this.textBoxPassword.ReadOnly = false;
+            this.textBoxPassword.RightToLeft = System.Windows.Forms.RightToLeft.No;
+            this.textBoxPassword.SelectedText = "";
+            this.textBoxPassword.SelectionLength = 0;
+            this.textBoxPassword.SelectionStart = 0;
+            this.textBoxPassword.ShortcutsEnabled = true;
+            this.textBoxPassword.Size = new System.Drawing.Size(499, 48);
+            this.textBoxPassword.TabIndex = 7;
+            this.textBoxPassword.TabStop = false;
+            this.textBoxPassword.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.textBoxPassword.TrailingIcon = null;
+            this.textBoxPassword.UseSystemPasswordChar = false;
+            // 
+            // textBoxConfirmPassword
+            // 
+            this.textBoxConfirmPassword.AnimateReadOnly = false;
+            this.textBoxConfirmPassword.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.textBoxConfirmPassword.CharacterCasing = System.Windows.Forms.CharacterCasing.Normal;
+            this.textBoxConfirmPassword.Depth = 0;
+            this.textBoxConfirmPassword.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.textBoxConfirmPassword.Font = new System.Drawing.Font("Roboto", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.textBoxConfirmPassword.HideSelection = true;
+            this.textBoxConfirmPassword.Hint = "Подтвержденеи пароля";
+            this.textBoxConfirmPassword.LeadingIcon = null;
+            this.textBoxConfirmPassword.Location = new System.Drawing.Point(3, 3);
+            this.textBoxConfirmPassword.MaxLength = 32767;
+            this.textBoxConfirmPassword.MouseState = MaterialSkin.MouseState.OUT;
+            this.textBoxConfirmPassword.Name = "textBoxConfirmPassword";
+            this.textBoxConfirmPassword.PasswordChar = '●';
+            this.textBoxConfirmPassword.PrefixSuffixText = null;
+            this.textBoxConfirmPassword.ReadOnly = false;
+            this.textBoxConfirmPassword.RightToLeft = System.Windows.Forms.RightToLeft.No;
+            this.textBoxConfirmPassword.SelectedText = "";
+            this.textBoxConfirmPassword.SelectionLength = 0;
+            this.textBoxConfirmPassword.SelectionStart = 0;
+            this.textBoxConfirmPassword.ShortcutsEnabled = true;
+            this.textBoxConfirmPassword.Size = new System.Drawing.Size(499, 48);
+            this.textBoxConfirmPassword.TabIndex = 7;
+            this.textBoxConfirmPassword.TabStop = false;
+            this.textBoxConfirmPassword.Text = "materialTextBox21";
+            this.textBoxConfirmPassword.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.textBoxConfirmPassword.TrailingIcon = null;
+            this.textBoxConfirmPassword.UseSystemPasswordChar = false;
+            // 
             // FormAuth
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -364,10 +387,10 @@
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel4;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel5;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel7;
-        private MaterialSkin.Controls.MaterialTextBox textBoxConfirmPassword;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel6;
-        private MaterialSkin.Controls.MaterialTextBox textBoxPassword;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel8;
         private MaterialSkin.Controls.MaterialSwitch btnSwitchMode;
+        private MaterialSkin.Controls.MaterialTextBox2 textBoxPassword;
+        private MaterialSkin.Controls.MaterialTextBox2 textBoxConfirmPassword;
     }
 }

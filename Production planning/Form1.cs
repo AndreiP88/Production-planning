@@ -25,6 +25,8 @@ namespace Production_planning
         {
             InitializeComponent();
 
+            PlaceUserControlsInHeader();
+
             var materialSkinManager = MaterialSkinManager.Instance;
             materialSkinManager.AddFormToManage(this);
             materialSkinManager.Theme = MaterialSkinManager.Themes.LIGHT;
@@ -5195,11 +5197,67 @@ namespace Production_planning
                 materialTabControl1.SelectedTab = tabPage1;
             }
 
+            // В конце метода ApplyUserPermissions():
+            if (btnLogout.Visible)
+            {
+                btnAuthAction.Left = btnLogout.Left - btnAuthAction.Width - 8;
+            }
+            else
+            {
+                // Если кнопка "Выйти" скрыта (гость), прижимаем кнопку "Войти" к правому краю
+                btnAuthAction.Left = this.ClientSize.Width - btnAuthAction.Width - 15;
+            }
+
+            labelCurrentUser.Left = btnAuthAction.Left - labelCurrentUser.Width - 12;
+
+
             // 3. Обновляем видимость/активность кнопок внутри формы (если нужно)
             // Например: btnModeration.Visible = UserSession.IsChief;
 
             // Перерисовываем селектор вкладок, если нужно визуально выделить заблокированные вкладки
             materialTabSelector1?.Invalidate();
+        }
+        private void PlaceUserControlsInHeader()
+        {
+            // Высота основной зеленой шапки: с 24 по 64 пиксель (высота 40px)
+            // Размещаем элементы по вертикали на Y = 28 (высота кнопок ~32px — встанут ровно по центру шапки)
+            int topY = 42;
+            int rightMargin = 15;
+
+            // Для btnLogout
+            btnLogout.AutoSize = false;
+            btnLogout.MinimumSize = new Size(0, 0);
+            btnLogout.MaximumSize = new Size(40, 40); // Жестко фиксируем предел
+            btnLogout.Size = new Size(36, 36);
+
+            // Для btnAuthAction
+            btnAuthAction.AutoSize = false;
+            btnAuthAction.MinimumSize = new Size(0, 0);
+            btnAuthAction.MaximumSize = new Size(40, 40);
+            btnAuthAction.Size = new Size(36, 36);
+
+            // 1. Кнопка "Выйти" (крайняя справа)
+            btnLogout.Size = new Size(36, 36);
+            btnLogout.Location = new Point(this.ClientSize.Width - btnLogout.Width - rightMargin, topY);
+            btnLogout.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnLogout.BringToFront();
+
+            // 2. Кнопка "Войти" / "Сменить" (левее кнопки "Выйти")
+            btnAuthAction.Size = new Size(36, 36);
+            btnAuthAction.Location = new Point(btnLogout.Left - btnAuthAction.Width - 8, topY);
+            btnAuthAction.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnAuthAction.BringToFront();
+
+            // 3. Надпись с именем пользователя и ролью (левее кнопок)
+            labelCurrentUser.AutoSize = true;
+            labelCurrentUser.BackColor = Color.Transparent;
+            labelCurrentUser.ForeColor = Color.White;
+            labelCurrentUser.Font = new Font("Segoe UI", 14F, FontStyle.Regular);
+
+            // Выравниваем текст по вертикальному центру кнопок и прижимаем справа к кнопке входа
+            labelCurrentUser.Location = new Point(btnAuthAction.Left - labelCurrentUser.Width - 12, topY + 6);
+            labelCurrentUser.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            labelCurrentUser.BringToFront();
         }
 
 
@@ -5261,6 +5319,12 @@ namespace Production_planning
 
                 MessageBox.Show(message, "Ограничение доступа", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+        }
+
+        private void Form1_Shown(object sender, EventArgs e)
+        {
+            labelCurrentUser.BackColor = MaterialSkin.MaterialSkinManager.Instance.ColorScheme.PrimaryColor;
+            labelCurrentUser.ForeColor = Color.White;
         }
     }
 }
