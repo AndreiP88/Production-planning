@@ -1,17 +1,17 @@
 /*
  Navicat Premium Dump SQL
 
- Source Server         : Local
+ Source Server         : local
  Source Server Type    : MySQL
- Source Server Version : 80040 (8.0.40)
+ Source Server Version : 80400 (8.4.0)
  Source Host           : localhost:3309
  Source Schema         : workplan
 
  Target Server Type    : MySQL
- Target Server Version : 80040 (8.0.40)
+ Target Server Version : 80400 (8.4.0)
  File Encoding         : 65001
 
- Date: 21/12/2026 11:19:45
+ Date: 21/12/2026 23:14:52
 */
 
 SET NAMES utf8mb4;
@@ -1227,6 +1227,35 @@ INSERT INTO `status_color_palette` VALUES (1, 'Не требуется (Вне �
 INSERT INTO `status_color_palette` VALUES (2, 'Укомплектовано', '#E8F5E9', '#2E7D32');
 INSERT INTO `status_color_palette` VALUES (3, 'ТРЕБУЕТСЯ ПЕРСОНАЛ', '#FFEBEE', '#C62828');
 INSERT INTO `status_color_palette` VALUES (4, 'НУЖНО НАЗНАЧЕНИЕ', '#FFF3E0', '#EF6C00');
+
+-- ----------------------------
+-- Table structure for users
+-- ----------------------------
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE `users`  (
+  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `login` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Логин для входа в ПК-приложение',
+  `password_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Хэш пароля (SHA-256 + соль)',
+  `salt` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Случайная соль для защиты пароля',
+  `employee_id` bigint UNSIGNED NULL DEFAULT NULL COMMENT 'Привязка к карточке сотрудника (таблица employees)',
+  `account_status` enum('pending','active','blocked') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT 'pending - ждет модерации, active - активен, blocked - заблокирован',
+  `telegram_id` bigint NULL DEFAULT NULL COMMENT 'Chat ID пользователя в Telegram',
+  `telegram_username` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Никнейм в Telegram (@username)',
+  `telegram_link_code` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Временный код для привязки ТГ к учетке',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last_login_at` datetime NULL DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `login`(`login` ASC) USING BTREE,
+  UNIQUE INDEX `employee_id`(`employee_id` ASC) USING BTREE,
+  UNIQUE INDEX `telegram_id`(`telegram_id` ASC) USING BTREE,
+  CONSTRAINT `fk_users_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of users
+-- ----------------------------
+INSERT INTO `users` VALUES (1, 'fox', '0sB8gfEAeZ1aiSXVgxz1VY7Nn/Spsz5PSbHx73FbLG4=', 'Q6fxVK1ZWMJYUzbeWJqM5yGgnbHntOX4JY47Tl9CfLc=', 1, 'active', NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-21 11:16:50');
+INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-21 17:16:15');
 
 -- ----------------------------
 -- Table structure for work_areas
