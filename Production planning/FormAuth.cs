@@ -57,19 +57,30 @@ namespace Production_planning
                     break;
 
                 case AuthFormMode.Register:
-                    this.Text = "Регистрация нового пользователя";
+                    var authService = new AuthService(_param.GetMySQLConnectionString());
+                    bool isFirstAdmin = await authService.IsFirstUserSetupAsync();
+
+                    this.Text = isFirstAdmin ? "Создание администратора системы" : "Регистрация нового пользователя";
                     textBoxFirst.Hint = "Придумайте логин";
                     textBoxFirst.Password = false;
 
                     textBoxPassword.Hint = "Пароль";
-
                     textBoxConfirmPassword.Hint = "Подтвердите пароль";
                     textBoxConfirmPassword.Visible = true;
+                    checkBoxRememberMe.Visible = false;
 
-                    comboBoxEmployees.Visible = true;
-                    await LoadFreeEmployeesAsync();
+                    if (isFirstAdmin)
+                    {
+                        // Для первого администратора список сотрудников не нужен и скрыт
+                        comboBoxEmployees.Visible = false;
+                    }
+                    else
+                    {
+                        comboBoxEmployees.Visible = true;
+                        await LoadFreeEmployeesAsync();
+                    }
 
-                    btnSubmit.Text = "Зарегистрироваться";
+                    btnSubmit.Text = isFirstAdmin ? "Создать администратора" : "Зарегистрироваться";
                     btnSwitchMode.Text = "Назад ко входу";
                     btnSwitchMode.Visible = true;
                     break;
@@ -153,7 +164,7 @@ namespace Production_planning
                         return;
                     }
 
-                    ulong empId = (ulong)comboBoxEmployees.SelectedValue;
+                    ulong? empId = comboBoxEmployees.Visible ? (ulong?)comboBoxEmployees.SelectedValue : null;
                     var result = await authService.RegisterUserAsync(textBoxFirst.Text, textBoxPassword.Text, empId);
 
                     if (result.IsSuccess)

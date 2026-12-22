@@ -40,10 +40,10 @@
             this.textBoxFirst = new MaterialSkin.Controls.MaterialTextBox();
             this.tableLayoutPanel8 = new System.Windows.Forms.TableLayoutPanel();
             this.btnSwitchMode = new MaterialSkin.Controls.MaterialSwitch();
+            this.checkBoxRememberMe = new MaterialSkin.Controls.MaterialCheckbox();
             this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
             this.btnSubmit = new MaterialSkin.Controls.MaterialButton();
             this.materialButton2 = new MaterialSkin.Controls.MaterialButton();
-            this.checkBoxRememberMe = new MaterialSkin.Controls.MaterialCheckbox();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
             this.tableLayoutPanel7.SuspendLayout();
@@ -290,12 +290,29 @@
             this.btnSwitchMode.UseVisualStyleBackColor = true;
             this.btnSwitchMode.CheckedChanged += new System.EventHandler(this.btnSwitchMode_CheckedChanged);
             // 
+            // checkBoxRememberMe
+            // 
+            this.checkBoxRememberMe.AutoSize = true;
+            this.checkBoxRememberMe.Depth = 0;
+            this.checkBoxRememberMe.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.checkBoxRememberMe.Location = new System.Drawing.Point(0, 110);
+            this.checkBoxRememberMe.Margin = new System.Windows.Forms.Padding(0);
+            this.checkBoxRememberMe.MouseLocation = new System.Drawing.Point(-1, -1);
+            this.checkBoxRememberMe.MouseState = MaterialSkin.MouseState.HOVER;
+            this.checkBoxRememberMe.Name = "checkBoxRememberMe";
+            this.checkBoxRememberMe.ReadOnly = false;
+            this.checkBoxRememberMe.Ripple = true;
+            this.checkBoxRememberMe.Size = new System.Drawing.Size(511, 50);
+            this.checkBoxRememberMe.TabIndex = 7;
+            this.checkBoxRememberMe.Text = "Запомнить на устройстве";
+            this.checkBoxRememberMe.UseVisualStyleBackColor = true;
+            // 
             // tableLayoutPanel3
             // 
             this.tableLayoutPanel3.ColumnCount = 3;
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 15F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 70F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 15F));
             this.tableLayoutPanel3.Controls.Add(this.btnSubmit, 1, 0);
             this.tableLayoutPanel3.Controls.Add(this.materialButton2, 2, 0);
             this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -314,12 +331,12 @@
             this.btnSubmit.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnSubmit.HighEmphasis = true;
             this.btnSubmit.Icon = null;
-            this.btnSubmit.Location = new System.Drawing.Point(131, 6);
+            this.btnSubmit.Location = new System.Drawing.Point(80, 6);
             this.btnSubmit.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.btnSubmit.MouseState = MaterialSkin.MouseState.HOVER;
             this.btnSubmit.Name = "btnSubmit";
             this.btnSubmit.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.btnSubmit.Size = new System.Drawing.Size(247, 32);
+            this.btnSubmit.Size = new System.Drawing.Size(349, 32);
             this.btnSubmit.TabIndex = 0;
             this.btnSubmit.Text = "Регистрация";
             this.btnSubmit.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -335,35 +352,18 @@
             this.materialButton2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.materialButton2.HighEmphasis = true;
             this.materialButton2.Icon = null;
-            this.materialButton2.Location = new System.Drawing.Point(386, 6);
+            this.materialButton2.Location = new System.Drawing.Point(437, 6);
             this.materialButton2.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             this.materialButton2.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialButton2.Name = "materialButton2";
             this.materialButton2.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.materialButton2.Size = new System.Drawing.Size(121, 32);
+            this.materialButton2.Size = new System.Drawing.Size(70, 32);
             this.materialButton2.TabIndex = 1;
             this.materialButton2.Text = "Отмена";
             this.materialButton2.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             this.materialButton2.UseAccentColor = false;
             this.materialButton2.UseVisualStyleBackColor = true;
             this.materialButton2.Visible = false;
-            // 
-            // checkBoxRememberMe
-            // 
-            this.checkBoxRememberMe.AutoSize = true;
-            this.checkBoxRememberMe.Depth = 0;
-            this.checkBoxRememberMe.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.checkBoxRememberMe.Location = new System.Drawing.Point(0, 110);
-            this.checkBoxRememberMe.Margin = new System.Windows.Forms.Padding(0);
-            this.checkBoxRememberMe.MouseLocation = new System.Drawing.Point(-1, -1);
-            this.checkBoxRememberMe.MouseState = MaterialSkin.MouseState.HOVER;
-            this.checkBoxRememberMe.Name = "checkBoxRememberMe";
-            this.checkBoxRememberMe.ReadOnly = false;
-            this.checkBoxRememberMe.Ripple = true;
-            this.checkBoxRememberMe.Size = new System.Drawing.Size(511, 50);
-            this.checkBoxRememberMe.TabIndex = 7;
-            this.checkBoxRememberMe.Text = "Запомнить на устройстве";
-            this.checkBoxRememberMe.UseVisualStyleBackColor = true;
             // 
             // FormAuth
             // 
