@@ -5170,7 +5170,7 @@ namespace Production_planning
                               : UserSession.IsMaster ? "Мастер"
                               : "Сотрудник";
 
-                labelCurrentUser.Text = $"👤 {UserSession.EmployeeFullName} ({roleRu})";
+                labelCurrentUser.Text = $"👤 {UserSession.EmployeeFullName} \n{roleRu}";
                 //btnAuthAction.Text = "Сменить";
                 btnAuthAction.Icon = IconChar.ExchangeAlt.ToBitmap(IconFont.Auto, 48, Color.White);
                 btnLogout.Icon = IconChar.SignOutAlt.ToBitmap(IconFont.Auto, 48, Color.White);
