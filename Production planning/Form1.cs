@@ -131,6 +131,8 @@ namespace Production_planning
             materialTabControl1.SelectedIndex = 0;
             materialTabControl1_SelectedIndexChangedAsync(sender, e);
 
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            await authService.TryAutoLoginAsync();
             ApplyUserPermissions();
 
             InitCalendarGrid();
@@ -5275,14 +5277,17 @@ namespace Production_planning
         }
 
         // Кнопка "Выйти" (возврат в гостевой режим без закрытия окна)
-        private void btnLogout_Click(object sender, EventArgs e)
+        private async void btnLogout_Click(object sender, EventArgs e)
         {
             UserSession.Clear();
 
             // Переключаемся на первую (общедоступную) вкладку шахматки
-            materialTabControl1.SelectedIndex = 0;
+            //materialTabControl1.SelectedIndex = 0;
 
-            // Применяем права гостя
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            await authService.LogoutAsync(UserSession.UserId);
+
+            materialTabControl1.SelectedTab = tabPage1;
             ApplyUserPermissions();
         }
 

@@ -31,7 +31,9 @@
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
             this.tableLayoutPanel7 = new System.Windows.Forms.TableLayoutPanel();
+            this.textBoxConfirmPassword = new MaterialSkin.Controls.MaterialTextBox2();
             this.tableLayoutPanel6 = new System.Windows.Forms.TableLayoutPanel();
+            this.textBoxPassword = new MaterialSkin.Controls.MaterialTextBox2();
             this.tableLayoutPanel4 = new System.Windows.Forms.TableLayoutPanel();
             this.comboBoxEmployees = new MaterialSkin.Controls.MaterialComboBox();
             this.tableLayoutPanel5 = new System.Windows.Forms.TableLayoutPanel();
@@ -41,8 +43,7 @@
             this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
             this.btnSubmit = new MaterialSkin.Controls.MaterialButton();
             this.materialButton2 = new MaterialSkin.Controls.MaterialButton();
-            this.textBoxPassword = new MaterialSkin.Controls.MaterialTextBox2();
-            this.textBoxConfirmPassword = new MaterialSkin.Controls.MaterialTextBox2();
+            this.checkBoxRememberMe = new MaterialSkin.Controls.MaterialCheckbox();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
             this.tableLayoutPanel7.SuspendLayout();
@@ -68,7 +69,7 @@
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 50F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(537, 381);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(537, 408);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
             // tableLayoutPanel2
@@ -80,18 +81,19 @@
             this.tableLayoutPanel2.Controls.Add(this.tableLayoutPanel4, 0, 5);
             this.tableLayoutPanel2.Controls.Add(this.tableLayoutPanel5, 0, 1);
             this.tableLayoutPanel2.Controls.Add(this.tableLayoutPanel8, 0, 0);
+            this.tableLayoutPanel2.Controls.Add(this.checkBoxRememberMe, 0, 2);
             this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel2.Location = new System.Drawing.Point(13, 13);
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
             this.tableLayoutPanel2.RowCount = 7;
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 50F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 55F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel2.Size = new System.Drawing.Size(511, 315);
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(511, 342);
             this.tableLayoutPanel2.TabIndex = 0;
             // 
             // tableLayoutPanel7
@@ -101,12 +103,43 @@
             this.tableLayoutPanel7.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutPanel7.Controls.Add(this.textBoxConfirmPassword, 0, 0);
             this.tableLayoutPanel7.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel7.Location = new System.Drawing.Point(3, 188);
+            this.tableLayoutPanel7.Location = new System.Drawing.Point(3, 218);
             this.tableLayoutPanel7.Name = "tableLayoutPanel7";
             this.tableLayoutPanel7.RowCount = 1;
             this.tableLayoutPanel7.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel7.Size = new System.Drawing.Size(505, 49);
             this.tableLayoutPanel7.TabIndex = 5;
+            // 
+            // textBoxConfirmPassword
+            // 
+            this.textBoxConfirmPassword.AnimateReadOnly = false;
+            this.textBoxConfirmPassword.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.textBoxConfirmPassword.CharacterCasing = System.Windows.Forms.CharacterCasing.Normal;
+            this.textBoxConfirmPassword.Depth = 0;
+            this.textBoxConfirmPassword.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.textBoxConfirmPassword.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.textBoxConfirmPassword.HideSelection = true;
+            this.textBoxConfirmPassword.Hint = "Подтвержденеи пароля";
+            this.textBoxConfirmPassword.LeadingIcon = null;
+            this.textBoxConfirmPassword.Location = new System.Drawing.Point(3, 3);
+            this.textBoxConfirmPassword.MaxLength = 32767;
+            this.textBoxConfirmPassword.MouseState = MaterialSkin.MouseState.OUT;
+            this.textBoxConfirmPassword.Name = "textBoxConfirmPassword";
+            this.textBoxConfirmPassword.PasswordChar = '●';
+            this.textBoxConfirmPassword.PrefixSuffixText = null;
+            this.textBoxConfirmPassword.ReadOnly = false;
+            this.textBoxConfirmPassword.RightToLeft = System.Windows.Forms.RightToLeft.No;
+            this.textBoxConfirmPassword.SelectedText = "";
+            this.textBoxConfirmPassword.SelectionLength = 0;
+            this.textBoxConfirmPassword.SelectionStart = 0;
+            this.textBoxConfirmPassword.ShortcutsEnabled = true;
+            this.textBoxConfirmPassword.Size = new System.Drawing.Size(499, 48);
+            this.textBoxConfirmPassword.TabIndex = 7;
+            this.textBoxConfirmPassword.TabStop = false;
+            this.textBoxConfirmPassword.Text = "materialTextBox21";
+            this.textBoxConfirmPassword.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.textBoxConfirmPassword.TrailingIcon = null;
+            this.textBoxConfirmPassword.UseSystemPasswordChar = false;
             // 
             // tableLayoutPanel6
             // 
@@ -115,12 +148,42 @@
             this.tableLayoutPanel6.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutPanel6.Controls.Add(this.textBoxPassword, 0, 0);
             this.tableLayoutPanel6.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel6.Location = new System.Drawing.Point(3, 133);
+            this.tableLayoutPanel6.Location = new System.Drawing.Point(3, 163);
             this.tableLayoutPanel6.Name = "tableLayoutPanel6";
             this.tableLayoutPanel6.RowCount = 1;
             this.tableLayoutPanel6.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel6.Size = new System.Drawing.Size(505, 49);
             this.tableLayoutPanel6.TabIndex = 4;
+            // 
+            // textBoxPassword
+            // 
+            this.textBoxPassword.AnimateReadOnly = false;
+            this.textBoxPassword.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.textBoxPassword.CharacterCasing = System.Windows.Forms.CharacterCasing.Normal;
+            this.textBoxPassword.Depth = 0;
+            this.textBoxPassword.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.textBoxPassword.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.textBoxPassword.HideSelection = true;
+            this.textBoxPassword.Hint = "Пароль";
+            this.textBoxPassword.LeadingIcon = null;
+            this.textBoxPassword.Location = new System.Drawing.Point(3, 3);
+            this.textBoxPassword.MaxLength = 32767;
+            this.textBoxPassword.MouseState = MaterialSkin.MouseState.OUT;
+            this.textBoxPassword.Name = "textBoxPassword";
+            this.textBoxPassword.PasswordChar = '●';
+            this.textBoxPassword.PrefixSuffixText = null;
+            this.textBoxPassword.ReadOnly = false;
+            this.textBoxPassword.RightToLeft = System.Windows.Forms.RightToLeft.No;
+            this.textBoxPassword.SelectedText = "";
+            this.textBoxPassword.SelectionLength = 0;
+            this.textBoxPassword.SelectionStart = 0;
+            this.textBoxPassword.ShortcutsEnabled = true;
+            this.textBoxPassword.Size = new System.Drawing.Size(499, 48);
+            this.textBoxPassword.TabIndex = 7;
+            this.textBoxPassword.TabStop = false;
+            this.textBoxPassword.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.textBoxPassword.TrailingIcon = null;
+            this.textBoxPassword.UseSystemPasswordChar = false;
             // 
             // tableLayoutPanel4
             // 
@@ -131,7 +194,7 @@
             this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutPanel4.Controls.Add(this.comboBoxEmployees, 0, 0);
             this.tableLayoutPanel4.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel4.Location = new System.Drawing.Point(3, 243);
+            this.tableLayoutPanel4.Location = new System.Drawing.Point(3, 273);
             this.tableLayoutPanel4.Name = "tableLayoutPanel4";
             this.tableLayoutPanel4.RowCount = 1;
             this.tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
@@ -236,7 +299,7 @@
             this.tableLayoutPanel3.Controls.Add(this.btnSubmit, 1, 0);
             this.tableLayoutPanel3.Controls.Add(this.materialButton2, 2, 0);
             this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 334);
+            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 361);
             this.tableLayoutPanel3.Name = "tableLayoutPanel3";
             this.tableLayoutPanel3.RowCount = 1;
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
@@ -285,72 +348,28 @@
             this.materialButton2.UseVisualStyleBackColor = true;
             this.materialButton2.Visible = false;
             // 
-            // textBoxPassword
+            // checkBoxRememberMe
             // 
-            this.textBoxPassword.AnimateReadOnly = false;
-            this.textBoxPassword.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
-            this.textBoxPassword.CharacterCasing = System.Windows.Forms.CharacterCasing.Normal;
-            this.textBoxPassword.Depth = 0;
-            this.textBoxPassword.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.textBoxPassword.Font = new System.Drawing.Font("Roboto", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.textBoxPassword.HideSelection = true;
-            this.textBoxPassword.Hint = "Пароль";
-            this.textBoxPassword.LeadingIcon = null;
-            this.textBoxPassword.Location = new System.Drawing.Point(3, 3);
-            this.textBoxPassword.MaxLength = 32767;
-            this.textBoxPassword.MouseState = MaterialSkin.MouseState.OUT;
-            this.textBoxPassword.Name = "textBoxPassword";
-            this.textBoxPassword.PasswordChar = '●';
-            this.textBoxPassword.PrefixSuffixText = null;
-            this.textBoxPassword.ReadOnly = false;
-            this.textBoxPassword.RightToLeft = System.Windows.Forms.RightToLeft.No;
-            this.textBoxPassword.SelectedText = "";
-            this.textBoxPassword.SelectionLength = 0;
-            this.textBoxPassword.SelectionStart = 0;
-            this.textBoxPassword.ShortcutsEnabled = true;
-            this.textBoxPassword.Size = new System.Drawing.Size(499, 48);
-            this.textBoxPassword.TabIndex = 7;
-            this.textBoxPassword.TabStop = false;
-            this.textBoxPassword.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
-            this.textBoxPassword.TrailingIcon = null;
-            this.textBoxPassword.UseSystemPasswordChar = false;
-            // 
-            // textBoxConfirmPassword
-            // 
-            this.textBoxConfirmPassword.AnimateReadOnly = false;
-            this.textBoxConfirmPassword.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
-            this.textBoxConfirmPassword.CharacterCasing = System.Windows.Forms.CharacterCasing.Normal;
-            this.textBoxConfirmPassword.Depth = 0;
-            this.textBoxConfirmPassword.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.textBoxConfirmPassword.Font = new System.Drawing.Font("Roboto", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.textBoxConfirmPassword.HideSelection = true;
-            this.textBoxConfirmPassword.Hint = "Подтвержденеи пароля";
-            this.textBoxConfirmPassword.LeadingIcon = null;
-            this.textBoxConfirmPassword.Location = new System.Drawing.Point(3, 3);
-            this.textBoxConfirmPassword.MaxLength = 32767;
-            this.textBoxConfirmPassword.MouseState = MaterialSkin.MouseState.OUT;
-            this.textBoxConfirmPassword.Name = "textBoxConfirmPassword";
-            this.textBoxConfirmPassword.PasswordChar = '●';
-            this.textBoxConfirmPassword.PrefixSuffixText = null;
-            this.textBoxConfirmPassword.ReadOnly = false;
-            this.textBoxConfirmPassword.RightToLeft = System.Windows.Forms.RightToLeft.No;
-            this.textBoxConfirmPassword.SelectedText = "";
-            this.textBoxConfirmPassword.SelectionLength = 0;
-            this.textBoxConfirmPassword.SelectionStart = 0;
-            this.textBoxConfirmPassword.ShortcutsEnabled = true;
-            this.textBoxConfirmPassword.Size = new System.Drawing.Size(499, 48);
-            this.textBoxConfirmPassword.TabIndex = 7;
-            this.textBoxConfirmPassword.TabStop = false;
-            this.textBoxConfirmPassword.Text = "materialTextBox21";
-            this.textBoxConfirmPassword.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
-            this.textBoxConfirmPassword.TrailingIcon = null;
-            this.textBoxConfirmPassword.UseSystemPasswordChar = false;
+            this.checkBoxRememberMe.AutoSize = true;
+            this.checkBoxRememberMe.Depth = 0;
+            this.checkBoxRememberMe.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.checkBoxRememberMe.Location = new System.Drawing.Point(0, 110);
+            this.checkBoxRememberMe.Margin = new System.Windows.Forms.Padding(0);
+            this.checkBoxRememberMe.MouseLocation = new System.Drawing.Point(-1, -1);
+            this.checkBoxRememberMe.MouseState = MaterialSkin.MouseState.HOVER;
+            this.checkBoxRememberMe.Name = "checkBoxRememberMe";
+            this.checkBoxRememberMe.ReadOnly = false;
+            this.checkBoxRememberMe.Ripple = true;
+            this.checkBoxRememberMe.Size = new System.Drawing.Size(511, 50);
+            this.checkBoxRememberMe.TabIndex = 7;
+            this.checkBoxRememberMe.Text = "Запомнить на устройстве";
+            this.checkBoxRememberMe.UseVisualStyleBackColor = true;
             // 
             // FormAuth
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(543, 472);
+            this.ClientSize = new System.Drawing.Size(543, 499);
             this.Controls.Add(this.tableLayoutPanel1);
             this.FormStyle = MaterialSkin.Controls.MaterialForm.FormStyles.ActionBar_64;
             this.MaximizeBox = false;
@@ -363,6 +382,7 @@
             this.Load += new System.EventHandler(this.FormAuth_Load);
             this.tableLayoutPanel1.ResumeLayout(false);
             this.tableLayoutPanel2.ResumeLayout(false);
+            this.tableLayoutPanel2.PerformLayout();
             this.tableLayoutPanel7.ResumeLayout(false);
             this.tableLayoutPanel6.ResumeLayout(false);
             this.tableLayoutPanel4.ResumeLayout(false);
@@ -392,5 +412,6 @@
         private MaterialSkin.Controls.MaterialSwitch btnSwitchMode;
         private MaterialSkin.Controls.MaterialTextBox2 textBoxPassword;
         private MaterialSkin.Controls.MaterialTextBox2 textBoxConfirmPassword;
+        private MaterialSkin.Controls.MaterialCheckbox checkBoxRememberMe;
     }
 }

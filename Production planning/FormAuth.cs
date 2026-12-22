@@ -127,7 +127,8 @@ namespace Production_planning
 
                 if (_mode == AuthFormMode.Login)
                 {
-                    var result = await authService.LoginAsync(textBoxFirst.Text, textBoxPassword.Text);
+                    var result = await authService.LoginAsync(textBoxFirst.Text, textBoxPassword.Text, checkBoxRememberMe.Checked);
+
                     if (result.IsSuccess)
                     {
                         this.DialogResult = DialogResult.OK;

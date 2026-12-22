@@ -114,7 +114,7 @@ namespace Production_planning
         /// <summary>
         /// Авторизация пользователя и запуск глобальной сессии UserSession
         /// </summary>
-        public async Task<AuthResult> LoginAsync(string login, string password)
+        public async Task<AuthResult> LoginAsync(string login, string password, bool rememberMe = false)
         {
             login = login?.Trim();
             if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(password))
@@ -179,7 +179,121 @@ namespace Production_planning
                 // Запускаем глобальную сессию
                 UserSession.StartSession(user.Id, user.Login, user.EmployeeId, user.EmployeeFullName, user.SystemRole);
 
+                if (rememberMe)
+                {
+                    // Генерируем случайный токен и сохраняем его хэш в БД на 30 дней
+                    string rawToken = PasswordHelper.GenerateSalt();
+                    string tokenHash = PasswordHelper.HashPassword(rawToken, user.Salt);
+
+                    await conn.ExecuteAsync(@"
+                        UPDATE users 
+                        SET remember_token_hash = @TokenHash, 
+                            remember_expires_at = DATE_ADD(NOW(), INTERVAL 30 DAY) 
+                        WHERE id = @Id;",
+                        new { TokenHash = tokenHash, Id = user.Id });
+
+                    // Сохраняем токен на текущий ПК
+                    LocalSessionStorage.SaveSession(user.Login, rawToken);
+                }
+                else
+                {
+                    // Если галочка не стоит — очищаем старый токен на ПК и в БД
+                    LocalSessionStorage.ClearSession();
+                    await conn.ExecuteAsync(
+                        "UPDATE users SET remember_token_hash = NULL, remember_expires_at = NULL WHERE id = @Id;",
+                        new { Id = user.Id });
+                }
+
                 return new AuthResult { IsSuccess = true };
+            }
+        }
+        public async Task<bool> TryAutoLoginAsync()
+        {
+            var saved = LocalSessionStorage.LoadSession();
+            if (saved == null) return false;
+
+            const string sql = @"
+        SELECT 
+            u.id AS Id,
+            u.login AS Login,
+            u.salt AS Salt,
+            u.remember_token_hash AS RememberTokenHash,
+            u.employee_id AS EmployeeId,
+            u.account_status AS AccountStatus,
+            e.full_name AS EmployeeFullName,
+            COALESCE(p.system_role, 'worker') AS SystemRole
+        FROM users u
+        LEFT JOIN employees e ON u.employee_id = e.id
+        LEFT JOIN employee_position_assignments epa ON epa.id = (
+            SELECT id FROM employee_position_assignments 
+            WHERE employee_id = e.id AND valid_from <= CURDATE() 
+            ORDER BY valid_from DESC, id DESC LIMIT 1
+        )
+        LEFT JOIN positions p ON epa.position_id = p.id
+        WHERE LOWER(u.login) = LOWER(@Login)
+          AND u.remember_expires_at > NOW()
+        LIMIT 1;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                await conn.OpenAsync();
+                var user = await conn.QueryFirstOrDefaultAsync<dynamic>(sql, new { Login = saved.Value.Login });
+
+                if (user == null || user.AccountStatus != "active" || user.EmployeeId == null)
+                {
+                    LocalSessionStorage.ClearSession();
+                    return false;
+                }
+
+                // Проверяем совпадение токена
+                string storedHash = user.RememberTokenHash;
+                if (string.IsNullOrEmpty(storedHash) || !PasswordHelper.VerifyPassword(saved.Value.RawToken, storedHash, (string)user.Salt))
+                {
+                    LocalSessionStorage.ClearSession();
+                    return false;
+                }
+
+                // Проверяем, не уволен ли сотрудник
+                int isEmployed = await conn.ExecuteScalarAsync<int>(@"
+                    SELECT COUNT(1) FROM employment_periods 
+                    WHERE employee_id = @EmpId AND hire_date <= CURDATE() 
+                      AND (fire_date IS NULL OR fire_date >= CURDATE());",
+                    new { EmpId = (ulong)user.EmployeeId });
+
+                if (isEmployed == 0)
+                {
+                    LocalSessionStorage.ClearSession();
+                    return false;
+                }
+
+                await conn.ExecuteAsync("UPDATE users SET last_login_at = NOW() WHERE id = @Id;", new { Id = (ulong)user.Id });
+
+                UserSession.StartSession(
+                    (ulong)user.Id,
+                    (string)user.Login,
+                    (ulong?)user.EmployeeId,
+                    (string)user.EmployeeFullName,
+                    (string)user.SystemRole
+                );
+
+                return true;
+            }
+        }
+
+        // 3. Метод полного выхода (с очисткой запомненного входа):
+        public async Task LogoutAsync(ulong userId)
+        {
+            LocalSessionStorage.ClearSession();
+            UserSession.Clear();
+
+            if (userId > 0)
+            {
+                using (var conn = new MySqlConnection(_connectionString))
+                {
+                    await conn.ExecuteAsync(
+                        "UPDATE users SET remember_token_hash = NULL, remember_expires_at = NULL WHERE id = @Id;",
+                        new { Id = userId });
+                }
             }
         }
 
