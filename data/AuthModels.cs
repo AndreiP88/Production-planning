@@ -24,9 +24,12 @@
         public string Login { get; set; }
         public string PasswordHash { get; set; }
         public string Salt { get; set; }
+        public string RememberTokenHash { get; set; }
         public ulong? EmployeeId { get; set; }
-        public string AccountStatus { get; set; } // 'pending', 'active', 'blocked'
+        public string AccountStatus { get; set; }
+        public bool IsSuperAdmin { get; set; }
         public string EmployeeFullName { get; set; }
-        public string SystemRole { get; set; }    // 'worker', 'master', 'chief'
+        public string SystemRole { get; set; }
     }
+
 }

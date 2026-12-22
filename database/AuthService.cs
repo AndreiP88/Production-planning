@@ -1,6 +1,7 @@
 ﻿using Dapper;
 using data;
 using MySqlConnector;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -48,61 +49,73 @@ namespace Production_planning
                 return result.ToList();
             }
         }
-
         /// <summary>
-        /// Регистрация нового пользователя
+        /// Проверяет, есть ли в базе хоть один пользователь (True = база пустая, создаем первого админа)
         /// </summary>
-        public async Task<AuthResult> RegisterUserAsync(string login, string password, ulong employeeId)
+        public async Task<bool> IsFirstUserSetupAsync()
+        {
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int count = await conn.ExecuteScalarAsync<int>("SELECT COUNT(1) FROM users;");
+                return count == 0;
+            }
+        }
+        /// <summary>
+        /// Регистрация нового пользователя (первый пользователь создается как суперадмин без привязки к сотруднику)
+        /// </summary>
+        public async Task<AuthResult> RegisterUserAsync(string login, string password, ulong? employeeId)
         {
             login = login?.Trim();
             if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(password))
                 return new AuthResult { IsSuccess = false, ErrorMessage = "Логин и пароль не могут быть пустыми." };
 
-            if (employeeId == 0)
-                return new AuthResult { IsSuccess = false, ErrorMessage = "Выберите сотрудника из списка для привязки учётной записи." };
-
             using (var conn = new MySqlConnection(_connectionString))
             {
                 await conn.OpenAsync();
 
-                // 1. Проверяем, свободен ли логин
+                int totalUsers = await conn.ExecuteScalarAsync<int>("SELECT COUNT(1) FROM users;");
+                bool isFirstUser = (totalUsers == 0);
+
+                // Если это НЕ первый пользователь, привязка к сотруднику обязательна
+                if (!isFirstUser && (!employeeId.HasValue || employeeId.Value == 0))
+                    return new AuthResult { IsSuccess = false, ErrorMessage = "Выберите сотрудника из списка для привязки учётной записи." };
+
                 int loginExists = await conn.ExecuteScalarAsync<int>(
                     "SELECT COUNT(1) FROM users WHERE LOWER(login) = LOWER(@Login);", new { Login = login });
                 if (loginExists > 0)
                     return new AuthResult { IsSuccess = false, ErrorMessage = "Пользователь с таким логином уже существует." };
 
-                // 2. Проверяем, не привязан ли уже этот сотрудник
-                int empExists = await conn.ExecuteScalarAsync<int>(
-                    "SELECT COUNT(1) FROM users WHERE employee_id = @EmpId;", new { EmpId = employeeId });
-                if (empExists > 0)
-                    return new AuthResult { IsSuccess = false, ErrorMessage = "Этот сотрудник уже привязан к другой учётной записи." };
+                if (!isFirstUser && employeeId.HasValue)
+                {
+                    int empExists = await conn.ExecuteScalarAsync<int>(
+                        "SELECT COUNT(1) FROM users WHERE employee_id = @EmpId;", new { EmpId = employeeId.Value });
+                    if (empExists > 0)
+                        return new AuthResult { IsSuccess = false, ErrorMessage = "Этот сотрудник уже привязан к другой учётной записи." };
+                }
 
-                // 3. Первый пользователь в системе становится активным сразу, остальные ждут модерации
-                int totalUsers = await conn.ExecuteScalarAsync<int>("SELECT COUNT(1) FROM users;");
-                string initialStatus = (totalUsers == 0) ? "active" : "pending";
-
-                // 4. Генерируем соль и хэшируем пароль
+                string initialStatus = isFirstUser ? "active" : "pending";
                 string salt = PasswordHelper.GenerateSalt();
                 string hash = PasswordHelper.HashPassword(password, salt);
 
                 const string insertSql = @"
-                    INSERT INTO users (login, password_hash, salt, employee_id, account_status)
-                    VALUES (@Login, @Hash, @Salt, @EmpId, @Status);";
+                    INSERT INTO users (login, password_hash, salt, employee_id, account_status, is_superadmin)
+                    VALUES (@Login, @Hash, @Salt, @EmpId, @Status, @IsSuperAdmin);";
 
                 int rows = await conn.ExecuteAsync(insertSql, new
                 {
                     Login = login,
                     Hash = hash,
                     Salt = salt,
-                    EmpId = employeeId,
-                    Status = initialStatus
+                    EmpId = isFirstUser ? (object)DBNull.Value : employeeId.Value,
+                    Status = initialStatus,
+                    IsSuperAdmin = isFirstUser ? 1 : 0
                 });
 
                 if (rows > 0)
                 {
-                    string msg = initialStatus == "active"
-                        ? "Первый администратор успешно зарегистрирован! Теперь вы можете войти."
-                        : "Заявка на регистрацию отправлена! Дождитесь подтверждения учётной записи Начальником или Диспетчером.";
+                    string msg = isFirstUser
+                        ? "Учётная запись системного администратора создана! Теперь вы можете войти с полным доступом."
+                        : "Заявка на регистрацию отправлена! Дождитесь подтверждения Начальником или Диспетчером.";
 
                     return new AuthResult { IsSuccess = true, ErrorMessage = msg };
                 }
@@ -112,7 +125,7 @@ namespace Production_planning
         }
 
         /// <summary>
-        /// Авторизация пользователя и запуск глобальной сессии UserSession
+        /// Авторизация пользователя по логину и паролю с опцией запоминания на ПК
         /// </summary>
         public async Task<AuthResult> LoginAsync(string login, string password, bool rememberMe = false)
         {
@@ -128,6 +141,7 @@ namespace Production_planning
                     u.salt AS Salt,
                     u.employee_id AS EmployeeId,
                     u.account_status AS AccountStatus,
+                    u.is_superadmin AS IsSuperAdmin,
                     e.full_name AS EmployeeFullName,
                     COALESCE(p.system_role, 'worker') AS SystemRole
                 FROM users u
@@ -149,39 +163,39 @@ namespace Production_planning
                 if (user == null)
                     return new AuthResult { IsSuccess = false, ErrorMessage = "Неверный логин или пароль." };
 
-                // Проверяем пароль
                 if (!PasswordHelper.VerifyPassword(password, user.PasswordHash, user.Salt))
                     return new AuthResult { IsSuccess = false, ErrorMessage = "Неверный логин или пароль." };
 
-                // Проверяем статус модерации
                 if (user.AccountStatus == "pending")
                     return new AuthResult { IsSuccess = false, ErrorMessage = "Ваша учётная запись ещё не подтверждена администратором (ожидает модерации)." };
 
                 if (user.AccountStatus == "blocked")
                     return new AuthResult { IsSuccess = false, ErrorMessage = "Ваша учётная запись заблокирована." };
 
-                if (!user.EmployeeId.HasValue)
-                    return new AuthResult { IsSuccess = false, ErrorMessage = "Учётная запись не привязана ни к одному сотруднику. Обратитесь к диспетчеру." };
+                // Для обычных пользователей (не суперадминов) проверяем привязку к сотруднику и статус работы
+                if (!user.IsSuperAdmin)
+                {
+                    if (!user.EmployeeId.HasValue)
+                        return new AuthResult { IsSuccess = false, ErrorMessage = "Учётная запись не привязана ни к одному сотруднику. Обратитесь к диспетчеру." };
 
-                // Проверяем, не уволен ли сотрудник
-                int isEmployed = await conn.ExecuteScalarAsync<int>(@"
-                    SELECT COUNT(1) FROM employment_periods 
-                    WHERE employee_id = @EmpId AND hire_date <= CURDATE() 
-                      AND (fire_date IS NULL OR fire_date >= CURDATE());",
-                    new { EmpId = user.EmployeeId.Value });
+                    int isEmployed = await conn.ExecuteScalarAsync<int>(@"
+                        SELECT COUNT(1) FROM employment_periods 
+                        WHERE employee_id = @EmpId AND hire_date <= CURDATE() 
+                          AND (fire_date IS NULL OR fire_date >= CURDATE());",
+                        new { EmpId = user.EmployeeId.Value });
 
-                if (isEmployed == 0)
-                    return new AuthResult { IsSuccess = false, ErrorMessage = "Сотрудник, привязанный к этой учётной записи, числится уволенным." };
+                    if (isEmployed == 0)
+                        return new AuthResult { IsSuccess = false, ErrorMessage = "Сотрудник, привязанный к этой учётной записи, числится уволенным." };
+                }
 
-                // Фиксируем время последнего входа
                 await conn.ExecuteAsync("UPDATE users SET last_login_at = NOW() WHERE id = @Id;", new { Id = user.Id });
 
-                // Запускаем глобальную сессию
-                UserSession.StartSession(user.Id, user.Login, user.EmployeeId, user.EmployeeFullName, user.SystemRole);
+                // Запускаем сессию
+                UserSession.StartSession(user.Id, user.Login, user.EmployeeId, user.EmployeeFullName, user.SystemRole, user.IsSuperAdmin);
 
+                // Сохраняем или очищаем токен автовхода на ПК
                 if (rememberMe)
                 {
-                    // Генерируем случайный токен и сохраняем его хэш в БД на 30 дней
                     string rawToken = PasswordHelper.GenerateSalt();
                     string tokenHash = PasswordHelper.HashPassword(rawToken, user.Salt);
 
@@ -192,12 +206,10 @@ namespace Production_planning
                         WHERE id = @Id;",
                         new { TokenHash = tokenHash, Id = user.Id });
 
-                    // Сохраняем токен на текущий ПК
                     LocalSessionStorage.SaveSession(user.Login, rawToken);
                 }
                 else
                 {
-                    // Если галочка не стоит — очищаем старый токен на ПК и в БД
                     LocalSessionStorage.ClearSession();
                     await conn.ExecuteAsync(
                         "UPDATE users SET remember_token_hash = NULL, remember_expires_at = NULL WHERE id = @Id;",
@@ -207,92 +219,96 @@ namespace Production_planning
                 return new AuthResult { IsSuccess = true };
             }
         }
+        /// <summary>
+        /// Попытка автоматического входа по сохранённому токену при запуске программы
+        /// </summary>
         public async Task<bool> TryAutoLoginAsync()
         {
             var saved = LocalSessionStorage.LoadSession();
             if (saved == null) return false;
 
             const string sql = @"
-        SELECT 
-            u.id AS Id,
-            u.login AS Login,
-            u.salt AS Salt,
-            u.remember_token_hash AS RememberTokenHash,
-            u.employee_id AS EmployeeId,
-            u.account_status AS AccountStatus,
-            e.full_name AS EmployeeFullName,
-            COALESCE(p.system_role, 'worker') AS SystemRole
-        FROM users u
-        LEFT JOIN employees e ON u.employee_id = e.id
-        LEFT JOIN employee_position_assignments epa ON epa.id = (
-            SELECT id FROM employee_position_assignments 
-            WHERE employee_id = e.id AND valid_from <= CURDATE() 
-            ORDER BY valid_from DESC, id DESC LIMIT 1
-        )
-        LEFT JOIN positions p ON epa.position_id = p.id
-        WHERE LOWER(u.login) = LOWER(@Login)
-          AND u.remember_expires_at > NOW()
-        LIMIT 1;";
+                SELECT 
+                    u.id AS Id,
+                    u.login AS Login,
+                    u.salt AS Salt,
+                    u.remember_token_hash AS RememberTokenHash,
+                    u.employee_id AS EmployeeId,
+                    u.account_status AS AccountStatus,
+                    u.is_superadmin AS IsSuperAdmin,
+                    e.full_name AS EmployeeFullName,
+                    COALESCE(p.system_role, 'worker') AS SystemRole
+                FROM users u
+                LEFT JOIN employees e ON u.employee_id = e.id
+                LEFT JOIN employee_position_assignments epa ON epa.id = (
+                    SELECT id FROM employee_position_assignments 
+                    WHERE employee_id = e.id AND valid_from <= CURDATE() 
+                    ORDER BY valid_from DESC, id DESC LIMIT 1
+                )
+                LEFT JOIN positions p ON epa.position_id = p.id
+                WHERE LOWER(u.login) = LOWER(@Login)
+                  AND u.remember_expires_at > NOW()
+                LIMIT 1;";
 
             using (var conn = new MySqlConnection(_connectionString))
             {
                 await conn.OpenAsync();
-                var user = await conn.QueryFirstOrDefaultAsync<dynamic>(sql, new { Login = saved.Value.Login });
+                var user = await conn.QueryFirstOrDefaultAsync<UserDbRecord>(sql, new { Login = saved.Value.Login });
 
-                if (user == null || user.AccountStatus != "active" || user.EmployeeId == null)
+                if (user == null || user.AccountStatus != "active")
                 {
                     LocalSessionStorage.ClearSession();
                     return false;
                 }
 
-                // Проверяем совпадение токена
-                string storedHash = user.RememberTokenHash;
-                if (string.IsNullOrEmpty(storedHash) || !PasswordHelper.VerifyPassword(saved.Value.RawToken, storedHash, (string)user.Salt))
+                if (string.IsNullOrEmpty(user.RememberTokenHash) || !PasswordHelper.VerifyPassword(saved.Value.RawToken, user.RememberTokenHash, user.Salt))
                 {
                     LocalSessionStorage.ClearSession();
                     return false;
                 }
 
-                // Проверяем, не уволен ли сотрудник
-                int isEmployed = await conn.ExecuteScalarAsync<int>(@"
-                    SELECT COUNT(1) FROM employment_periods 
-                    WHERE employee_id = @EmpId AND hire_date <= CURDATE() 
-                      AND (fire_date IS NULL OR fire_date >= CURDATE());",
-                    new { EmpId = (ulong)user.EmployeeId });
-
-                if (isEmployed == 0)
+                if (!user.IsSuperAdmin)
                 {
-                    LocalSessionStorage.ClearSession();
-                    return false;
+                    if (!user.EmployeeId.HasValue)
+                    {
+                        LocalSessionStorage.ClearSession();
+                        return false;
+                    }
+
+                    int isEmployed = await conn.ExecuteScalarAsync<int>(@"
+                        SELECT COUNT(1) FROM employment_periods 
+                        WHERE employee_id = @EmpId AND hire_date <= CURDATE() 
+                          AND (fire_date IS NULL OR fire_date >= CURDATE());",
+                        new { EmpId = user.EmployeeId.Value });
+
+                    if (isEmployed == 0)
+                    {
+                        LocalSessionStorage.ClearSession();
+                        return false;
+                    }
                 }
 
-                await conn.ExecuteAsync("UPDATE users SET last_login_at = NOW() WHERE id = @Id;", new { Id = (ulong)user.Id });
-
-                UserSession.StartSession(
-                    (ulong)user.Id,
-                    (string)user.Login,
-                    (ulong?)user.EmployeeId,
-                    (string)user.EmployeeFullName,
-                    (string)user.SystemRole
-                );
-
+                await conn.ExecuteAsync("UPDATE users SET last_login_at = NOW() WHERE id = @Id;", new { Id = user.Id });
+                UserSession.StartSession(user.Id, user.Login, user.EmployeeId, user.EmployeeFullName, user.SystemRole, user.IsSuperAdmin);
                 return true;
             }
         }
 
         // 3. Метод полного выхода (с очисткой запомненного входа):
+        /// 
+        /// Выход из учётной записи с очисткой локального токена
+        /// 
         public async Task LogoutAsync(ulong userId)
         {
             LocalSessionStorage.ClearSession();
             UserSession.Clear();
-
             if (userId > 0)
             {
                 using (var conn = new MySqlConnection(_connectionString))
                 {
                     await conn.ExecuteAsync(
-                        "UPDATE users SET remember_token_hash = NULL, remember_expires_at = NULL WHERE id = @Id;",
-                        new { Id = userId });
+                    "UPDATE users SET remember_token_hash = NULL, remember_expires_at = NULL WHERE id = @Id;",
+                    new { Id = userId });
                 }
             }
         }

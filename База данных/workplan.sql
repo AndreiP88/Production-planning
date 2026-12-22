@@ -1,17 +1,17 @@
 /*
  Navicat Premium Dump SQL
 
- Source Server         : local
+ Source Server         : Local
  Source Server Type    : MySQL
- Source Server Version : 80400 (8.4.0)
+ Source Server Version : 80040 (8.0.40)
  Source Host           : localhost:3309
  Source Schema         : workplan
 
  Target Server Type    : MySQL
- Target Server Version : 80400 (8.4.0)
+ Target Server Version : 80040 (8.0.40)
  File Encoding         : 65001
 
- Date: 21/12/2026 23:14:52
+ Date: 22/12/2026 19:37:39
 */
 
 SET NAMES utf8mb4;
@@ -356,7 +356,7 @@ INSERT INTO `employees` VALUES (9, 'Собаль', 'Татьяна', 'Иосиф
 INSERT INTO `employees` VALUES (10, 'Кохан', 'Анастасия', 'Сергеевна', 'Кохан А. С.', 'worker');
 INSERT INTO `employees` VALUES (11, 'Кошель', 'Юрий', 'Васильевич', 'Кошель Ю. В.', 'worker');
 INSERT INTO `employees` VALUES (12, 'Давидович', 'Дмитрий', 'Сергеевич', 'Давидович Д. С.', 'worker');
-INSERT INTO `employees` VALUES (13, 'Золотая', 'Галина', '', 'Золотая Г.', 'worker');
+INSERT INTO `employees` VALUES (13, 'Золотая', 'Галина', 'П', 'Золотая Г. П.', 'worker');
 INSERT INTO `employees` VALUES (14, 'Журко', 'Андрей', 'Михайлович', 'Журко А. М.', 'worker');
 INSERT INTO `employees` VALUES (15, 'Лойко', 'Александр', 'Петрович', 'Лойко А. П.', 'worker');
 INSERT INTO `employees` VALUES (16, 'Сидоров', 'Сидор', 'Сидорович', 'Сидоров С. С.', 'worker');
@@ -878,7 +878,7 @@ CREATE TABLE `schedule_overrides`  (
   UNIQUE INDEX `employee_id`(`employee_id` ASC, `override_date` ASC, `shift_id` ASC) USING BTREE,
   INDEX `fk_overrides_parent_shift`(`parent_plan_shift_id` ASC) USING BTREE,
   CONSTRAINT `fk_overrides_parent_shift` FOREIGN KEY (`parent_plan_shift_id`) REFERENCES `shift_definitions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 439 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 443 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of schedule_overrides
@@ -1153,6 +1153,9 @@ INSERT INTO `schedule_overrides` VALUES (435, 21, '2026-12-19', 2, 4, 2, NULL, 0
 INSERT INTO `schedule_overrides` VALUES (436, 23, '2026-12-18', 2, NULL, 2, 'Отмена мастером в карточке смены', 1, NULL);
 INSERT INTO `schedule_overrides` VALUES (437, 23, '2026-12-19', 1, 3, 2, NULL, 0, 1);
 INSERT INTO `schedule_overrides` VALUES (438, 1, '2026-12-17', 2, 4, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (439, 29, '2026-12-22', 2, 3, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (441, 1, '2026-12-27', 2, 1, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (442, 1, '2026-12-26', 2, 1, 2, NULL, 0, 1);
 
 -- ----------------------------
 -- Table structure for schedule_templates
@@ -1239,11 +1242,14 @@ CREATE TABLE `users`  (
   `salt` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Случайная соль для защиты пароля',
   `employee_id` bigint UNSIGNED NULL DEFAULT NULL COMMENT 'Привязка к карточке сотрудника (таблица employees)',
   `account_status` enum('pending','active','blocked') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT 'pending - ждет модерации, active - активен, blocked - заблокирован',
+  `is_superadmin` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 - системный администратор (работает без привязки к сотруднику)',
   `telegram_id` bigint NULL DEFAULT NULL COMMENT 'Chat ID пользователя в Telegram',
   `telegram_username` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Никнейм в Telegram (@username)',
   `telegram_link_code` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Временный код для привязки ТГ к учетке',
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `last_login_at` datetime NULL DEFAULT NULL,
+  `remember_token_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Хэш токена для авто-входа на ПК',
+  `remember_expires_at` datetime NULL DEFAULT NULL COMMENT 'Срок действия авто-входа',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `login`(`login` ASC) USING BTREE,
   UNIQUE INDEX `employee_id`(`employee_id` ASC) USING BTREE,
@@ -1254,8 +1260,8 @@ CREATE TABLE `users`  (
 -- ----------------------------
 -- Records of users
 -- ----------------------------
-INSERT INTO `users` VALUES (1, 'fox', '0sB8gfEAeZ1aiSXVgxz1VY7Nn/Spsz5PSbHx73FbLG4=', 'Q6fxVK1ZWMJYUzbeWJqM5yGgnbHntOX4JY47Tl9CfLc=', 1, 'active', NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-21 11:16:50');
-INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-21 17:16:15');
+INSERT INTO `users` VALUES (1, 'fox', '0sB8gfEAeZ1aiSXVgxz1VY7Nn/Spsz5PSbHx73FbLG4=', 'Q6fxVK1ZWMJYUzbeWJqM5yGgnbHntOX4JY47Tl9CfLc=', 1, 'active', 0, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-22 19:37:11', '2kJ1ZJHFi9dkO2RfIJzJpvEvpD5R8WTnyMjbcEvO0Nc=', '2027-01-21 19:37:11');
+INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-22 19:36:55', 'BNwOHqJGXpUVMgJvd9MRyfzXKZXtElKmrndMEF6Fbek=', '2027-01-21 18:30:11');
 
 -- ----------------------------
 -- Table structure for work_areas
