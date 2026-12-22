@@ -1861,7 +1861,7 @@ namespace Production_planning
         private async void materialTabControl1_SelectedIndexChangedAsync(object sender, EventArgs e)
         {
             int index = materialTabControl1.SelectedIndex;
-            string namePage = materialTabControl1.TabPages[index].Text;
+            string namePage = "";//materialTabControl1.TabPages[index].Text;
 
             this.Text = "Производственный план - " + namePage/* + " (" + index + ")"*/;
 
@@ -5170,7 +5170,7 @@ namespace Production_planning
                               : UserSession.IsMaster ? "Мастер"
                               : "Сотрудник";
 
-                labelCurrentUser.Text = $"👤 {UserSession.EmployeeFullName} \n{roleRu}";
+                labelCurrentUser.Text = $"👤 {UserSession.EmployeeFullName} \n      {roleRu}";
                 //btnAuthAction.Text = "Сменить";
                 btnAuthAction.Icon = IconChar.ExchangeAlt.ToBitmap(IconFont.Auto, 48, Color.White);
                 btnLogout.Icon = IconChar.SignOutAlt.ToBitmap(IconFont.Auto, 48, Color.White);
@@ -5185,7 +5185,7 @@ namespace Production_planning
             }
 
             // 2. Если пользователь вышел из учетки, находясь на закрытой вкладке — переводим на главную (индекс 0)
-            if (materialTabControl1.SelectedTab == tabPage3 && !UserSession.IsChief)
+            /*if (materialTabControl1.SelectedTab == tabPage3 && !UserSession.IsChief)
             {
                 materialTabControl1.SelectedIndex = 0;
             }
@@ -5197,7 +5197,7 @@ namespace Production_planning
             if (!IsTabAllowed(materialTabControl1.SelectedTab))
             {
                 materialTabControl1.SelectedTab = tabPage1;
-            }
+            }*/
 
             // В конце метода ApplyUserPermissions():
             if (btnLogout.Visible)
@@ -5212,7 +5212,7 @@ namespace Production_planning
 
             labelCurrentUser.Left = btnAuthAction.Left - labelCurrentUser.Width - 12;
 
-
+            UpdateVisibleTabs();
             // 3. Обновляем видимость/активность кнопок внутри формы (если нужно)
             // Например: btnModeration.Visible = UserSession.IsChief;
 
@@ -5257,7 +5257,7 @@ namespace Production_planning
             labelCurrentUser.Font = new Font("Segoe UI", 14F, FontStyle.Regular);
 
             // Выравниваем текст по вертикальному центру кнопок и прижимаем справа к кнопке входа
-            labelCurrentUser.Location = new Point(btnAuthAction.Left - labelCurrentUser.Width - 12, topY + 6);
+            labelCurrentUser.Location = new Point(btnAuthAction.Left - labelCurrentUser.Width - 12, topY - 0);
             labelCurrentUser.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             labelCurrentUser.BringToFront();
         }
@@ -5314,7 +5314,7 @@ namespace Production_planning
 
         private void materialTabControl1_Selecting(object sender, TabControlCancelEventArgs e)
         {
-            if (!IsTabAllowed(e.TabPage))
+            /*if (!IsTabAllowed(e.TabPage))
             {
                 e.Cancel = true;
 
@@ -5323,7 +5323,7 @@ namespace Production_planning
                     : $"Раздел «{e.TabPage.Text}» закрыт в гостевом режиме. Пожалуйста, авторизуйтесь.";
 
                 MessageBox.Show(message, "Ограничение доступа", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
+            }*/
         }
 
         private void Form1_Shown(object sender, EventArgs e)
@@ -5331,5 +5331,56 @@ namespace Production_planning
             labelCurrentUser.BackColor = MaterialSkin.MaterialSkinManager.Instance.ColorScheme.PrimaryColor;
             labelCurrentUser.ForeColor = Color.White;
         }
+
+        private void UpdateVisibleTabs()
+        {
+            materialTabControl1.SuspendLayout();
+
+            TabPage previouslySelected = materialTabControl1.SelectedTab;
+
+            // 1. Временно отвязываем боковое меню MaterialDrawer от TabControl, 
+            // чтобы оно не пыталось перерисовывать пункты и не роняло SelectedIndex во время пересборки!
+            var drawer = this.DrawerTabControl;
+            this.DrawerTabControl = null;
+
+            try
+            {
+                materialTabControl1.TabPages.Clear();
+
+                // Вкладки 1 и 2 видны всем
+                materialTabControl1.TabPages.Add(tabPage1);
+                materialTabControl1.TabPages.Add(tabPage2);
+
+                if (UserSession.IsMaster)
+                {
+                    materialTabControl1.TabPages.Add(tabPage4);
+                }
+                else if (UserSession.IsChief)
+                {
+                    materialTabControl1.TabPages.Add(tabPage3);
+                    materialTabControl1.TabPages.Add(tabPage4);
+                    materialTabControl1.TabPages.Add(tabPage5);
+                    materialTabControl1.TabPages.Add(tabPage6);
+                    materialTabControl1.TabPages.Add(tabPage7);
+                }
+
+                // Возвращаем выделение на нужную вкладку
+                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
+                {
+                    materialTabControl1.SelectedTab = previouslySelected;
+                }
+                else
+                {
+                    materialTabControl1.SelectedTab = tabPage1;
+                }
+            }
+            finally
+            {
+                // 2. Возвращаем привязку бокового меню обратно — оно само чисто отрисует новый список вкладок
+                this.DrawerTabControl = drawer;
+                materialTabControl1.ResumeLayout();
+            }
+        }
+
     }
 }
