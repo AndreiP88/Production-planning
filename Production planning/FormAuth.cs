@@ -216,5 +216,24 @@ namespace Production_planning
             _mode = (_mode == AuthFormMode.Login) ? AuthFormMode.Register : AuthFormMode.Login;
             await ApplyModeUIAsync();
         }
+
+        private void materialButton2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void buttonLogin_Click(object sender, EventArgs e)
+        {
+            btnSwitchMode.Checked = false;
+            buttonLogin.UseAccentColor = true;
+            buttonRegistration.UseAccentColor = false;
+        }
+
+        private void buttonRegistration_Click(object sender, EventArgs e)
+        {
+            btnSwitchMode.Checked = true;
+            buttonLogin.UseAccentColor = false;
+            buttonRegistration.UseAccentColor = true;
+        }
     }
 }
