@@ -160,19 +160,23 @@ namespace Production_planning
                         return;
                     }
 
-                    if (comboBoxEmployees.SelectedValue == null)
+                    // Проверяем выбор сотрудника ТОЛЬКО если список видим (т.е. это не первый администратор)
+                    ulong? empId = null;
+                    if (comboBoxEmployees.Visible)
                     {
-                        MessageBox.Show("Выберите себя из списка сотрудников!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
+                        if (comboBoxEmployees.SelectedValue == null)
+                        {
+                            MessageBox.Show("Выберите себя из списка сотрудников!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                        empId = (ulong)comboBoxEmployees.SelectedValue;
                     }
 
-                    ulong? empId = comboBoxEmployees.Visible ? (ulong?)comboBoxEmployees.SelectedValue : null;
                     var result = await authService.RegisterUserAsync(textBoxFirst.Text, textBoxPassword.Text, empId);
 
                     if (result.IsSuccess)
                     {
                         MessageBox.Show(result.ErrorMessage, "Регистрация", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        // Переключаем форму обратно в режим входа и подставляем только что созданный логин
                         string registeredLogin = textBoxFirst.Text.Trim();
                         _mode = AuthFormMode.Login;
                         await ApplyModeUIAsync();
