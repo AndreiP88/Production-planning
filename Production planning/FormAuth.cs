@@ -39,6 +39,8 @@ namespace Production_planning
             textBoxPassword.Text = string.Empty;
             textBoxConfirmPassword.Text = string.Empty;
 
+            checkBoxRememberMe.Visible = (_mode == AuthFormMode.Login);
+
             switch (_mode)
             {
                 case AuthFormMode.Login:
