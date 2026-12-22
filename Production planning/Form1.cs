@@ -5335,36 +5335,44 @@ namespace Production_planning
         private void UpdateVisibleTabs()
         {
             materialTabControl1.SuspendLayout();
-
             TabPage previouslySelected = materialTabControl1.SelectedTab;
 
-            // 1. Временно отвязываем боковое меню MaterialDrawer от TabControl, 
-            // чтобы оно не пыталось перерисовывать пункты и не роняло SelectedIndex во время пересборки!
+            // 1. Отвязываем И боковое меню, И селектор вкладок (если он есть на форме)
             var drawer = this.DrawerTabControl;
             this.DrawerTabControl = null;
 
+            var selectorTabControl = materialTabSelector1?.BaseTabControl;
+            if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = null;
+
             try
             {
-                materialTabControl1.TabPages.Clear();
+                // Удаляем только лишние вкладки, НЕ трогая tabPage1
+                TabPage[] allExtraTabs = { tabPage2, tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
+                foreach (var tab in allExtraTabs)
+                {
+                    if (materialTabControl1.TabPages.Contains(tab))
+                        materialTabControl1.TabPages.Remove(tab);
+                }
 
-                // Вкладки 1 и 2 видны всем
-                materialTabControl1.TabPages.Add(tabPage1);
-                materialTabControl1.TabPages.Add(tabPage2);
+                // Формируем список нужных вкладок
+                var allowedTabs = new List<TabPage> { tabPage2 };
 
                 if (UserSession.IsMaster)
                 {
-                    materialTabControl1.TabPages.Add(tabPage4);
+                    allowedTabs.Add(tabPage4);
                 }
                 else if (UserSession.IsChief)
                 {
-                    materialTabControl1.TabPages.Add(tabPage3);
-                    materialTabControl1.TabPages.Add(tabPage4);
-                    materialTabControl1.TabPages.Add(tabPage5);
-                    materialTabControl1.TabPages.Add(tabPage6);
-                    materialTabControl1.TabPages.Add(tabPage7);
+                    allowedTabs.Add(tabPage3);
+                    allowedTabs.Add(tabPage4);
+                    allowedTabs.Add(tabPage5);
+                    allowedTabs.Add(tabPage6);
+                    allowedTabs.Add(tabPage7);
                 }
 
-                // Возвращаем выделение на нужную вкладку
+                // Добавляем через AddRange за один раз вместо поштучного Add
+                materialTabControl1.TabPages.AddRange(allowedTabs.ToArray());
+
                 if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
                 {
                     materialTabControl1.SelectedTab = previouslySelected;
@@ -5376,11 +5384,13 @@ namespace Production_planning
             }
             finally
             {
-                // 2. Возвращаем привязку бокового меню обратно — оно само чисто отрисует новый список вкладок
+                // Возвращаем привязки обратно
+                if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = selectorTabControl;
                 this.DrawerTabControl = drawer;
                 materialTabControl1.ResumeLayout();
             }
         }
+
 
     }
 }
