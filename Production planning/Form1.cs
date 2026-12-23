@@ -5287,7 +5287,7 @@ namespace Production_planning
             var authService = new AuthService(parameter.GetMySQLConnectionString());
             await authService.LogoutAsync(UserSession.UserId);
 
-            materialTabControl1.SelectedTab = tabPage1;
+            //materialTabControl1.SelectedTab = tabPage1;
             ApplyUserPermissions();
         }
 
@@ -5332,7 +5332,7 @@ namespace Production_planning
             labelCurrentUser.ForeColor = Color.White;
         }
 
-        private void UpdateVisibleTabs()
+        /*private void UpdateVisibleTabs()
         {
             materialTabControl1.SuspendLayout();
             TabPage previouslySelected = materialTabControl1.SelectedTab;
@@ -5369,7 +5369,7 @@ namespace Production_planning
                     allowedTabs.Add(tabPage6);
                     allowedTabs.Add(tabPage7);
                 }
-
+                materialTabControl1.TabPages[2].Hide();
                 // Добавляем через AddRange за один раз вместо поштучного Add
                 materialTabControl1.TabPages.AddRange(allowedTabs.ToArray());
 
@@ -5389,7 +5389,70 @@ namespace Production_planning
                 this.DrawerTabControl = drawer;
                 materialTabControl1.ResumeLayout();
             }
+        }*/
+
+        private void UpdateVisibleTabs()
+        {
+            // Гарантируем, что дескриптор окна создан
+            IntPtr handle = materialTabControl1.Handle;
+
+            materialTabControl1.SuspendLayout();
+            TabPage previouslySelected = materialTabControl1.SelectedTab;
+
+            var drawer = this.DrawerTabControl;
+            this.DrawerTabControl = null;
+
+            var selectorTabControl = materialTabSelector1?.BaseTabControl;
+            if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = null;
+
+            try
+            {
+                // Убираем вкладки со 2-й по 7-ю
+                TabPage[] allExtraTabs = { tabPage2, tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
+                foreach (var tab in allExtraTabs)
+                {
+                    if (materialTabControl1.TabPages.Contains(tab))
+                        materialTabControl1.TabPages.Remove(tab);
+                }
+
+                // Принудительно фиксируем индекс на первой вкладке ДО добавления новых
+                materialTabControl1.SelectedIndex = 0;
+
+                // Вставляем нужные вкладки по очереди через Insert
+                int insertIndex = 1;
+                materialTabControl1.TabPages.Insert(insertIndex++, tabPage2);
+
+                if (UserSession.IsMaster)
+                {
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage4);
+                }
+                else if (UserSession.IsChief)
+                {
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage3);
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage4);
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage5);
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage6);
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage7);
+                }
+
+                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
+                {
+                    materialTabControl1.SelectedTab = previouslySelected;
+                }
+                else
+                {
+                    materialTabControl1.SelectedIndex = 0;
+                }
+            }
+            finally
+            {
+                if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = selectorTabControl;
+                this.DrawerTabControl = drawer;
+                materialTabControl1.ResumeLayout();
+            }
         }
+
+
 
 
     }

@@ -11,7 +11,7 @@
  Target Server Version : 80040 (8.0.40)
  File Encoding         : 65001
 
- Date: 22/12/2026 19:37:39
+ Date: 23/12/2026 19:55:50
 */
 
 SET NAMES utf8mb4;
@@ -526,7 +526,7 @@ CREATE TABLE `equipment_daily_plan`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE,
   UNIQUE INDEX `equipment_id`(`equipment_id` ASC, `plan_date` ASC, `shift_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 275 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 278 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of equipment_daily_plan
@@ -661,6 +661,9 @@ INSERT INTO `equipment_daily_plan` VALUES (271, 5, '2026-12-20', 2, 1);
 INSERT INTO `equipment_daily_plan` VALUES (272, 5, '2026-12-21', 2, 1);
 INSERT INTO `equipment_daily_plan` VALUES (273, 7, '2026-12-22', 1, 0);
 INSERT INTO `equipment_daily_plan` VALUES (274, 3, '2026-12-18', 1, 1);
+INSERT INTO `equipment_daily_plan` VALUES (275, 4, '2026-12-24', 2, 1);
+INSERT INTO `equipment_daily_plan` VALUES (276, 3, '2026-12-24', 2, 1);
+INSERT INTO `equipment_daily_plan` VALUES (277, 3, '2026-12-25', 1, 1);
 
 -- ----------------------------
 -- Table structure for equipment_schedule_history
@@ -878,7 +881,7 @@ CREATE TABLE `schedule_overrides`  (
   UNIQUE INDEX `employee_id`(`employee_id` ASC, `override_date` ASC, `shift_id` ASC) USING BTREE,
   INDEX `fk_overrides_parent_shift`(`parent_plan_shift_id` ASC) USING BTREE,
   CONSTRAINT `fk_overrides_parent_shift` FOREIGN KEY (`parent_plan_shift_id`) REFERENCES `shift_definitions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 443 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 448 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of schedule_overrides
@@ -1156,6 +1159,11 @@ INSERT INTO `schedule_overrides` VALUES (438, 1, '2026-12-17', 2, 4, 2, NULL, 0,
 INSERT INTO `schedule_overrides` VALUES (439, 29, '2026-12-22', 2, 3, 2, NULL, 0, 2);
 INSERT INTO `schedule_overrides` VALUES (441, 1, '2026-12-27', 2, 1, 2, NULL, 0, 1);
 INSERT INTO `schedule_overrides` VALUES (442, 1, '2026-12-26', 2, 1, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (443, 1, '2026-12-24', 1, 2, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (444, 23, '2026-12-25', 2, 3, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (445, 29, '2026-12-23', 2, 3, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (446, 6, '2026-12-25', 2, 4, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (447, 22, '2026-12-25', 1, 2, 2, NULL, 0, 1);
 
 -- ----------------------------
 -- Table structure for schedule_templates
@@ -1260,7 +1268,7 @@ CREATE TABLE `users`  (
 -- ----------------------------
 -- Records of users
 -- ----------------------------
-INSERT INTO `users` VALUES (1, 'fox', '0sB8gfEAeZ1aiSXVgxz1VY7Nn/Spsz5PSbHx73FbLG4=', 'Q6fxVK1ZWMJYUzbeWJqM5yGgnbHntOX4JY47Tl9CfLc=', 1, 'active', 0, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-22 19:37:11', '2kJ1ZJHFi9dkO2RfIJzJpvEvpD5R8WTnyMjbcEvO0Nc=', '2027-01-21 19:37:11');
+INSERT INTO `users` VALUES (1, 'fox', '0sB8gfEAeZ1aiSXVgxz1VY7Nn/Spsz5PSbHx73FbLG4=', 'Q6fxVK1ZWMJYUzbeWJqM5yGgnbHntOX4JY47Tl9CfLc=', 1, 'active', 0, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-23 17:14:46', '2kJ1ZJHFi9dkO2RfIJzJpvEvpD5R8WTnyMjbcEvO0Nc=', '2027-01-21 19:37:11');
 INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-22 19:36:55', 'BNwOHqJGXpUVMgJvd9MRyfzXKZXtElKmrndMEF6Fbek=', '2027-01-21 18:30:11');
 
 -- ----------------------------
