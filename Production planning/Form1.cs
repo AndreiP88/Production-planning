@@ -1860,14 +1860,16 @@ namespace Production_planning
 
         private async void materialTabControl1_SelectedIndexChangedAsync(object sender, EventArgs e)
         {
-            int index = materialTabControl1.SelectedIndex;
-            string namePage = "";//materialTabControl1.TabPages[index].Text;
+            TabPage page = materialTabControl1.SelectedTab;
+
+            string namePage = page.Text;
 
             this.Text = "Производственный план - " + namePage/* + " (" + index + ")"*/;
 
             await UpdateWorkAreasAsync();
 
-            if (index == 0)
+            //if (index == 0)
+            if (page == tabPage1)
             {
                 dataGridPlanning.Rows.Clear();
                 dataGridPlanning.Columns.Clear();
@@ -1891,7 +1893,7 @@ namespace Production_planning
                 }*/
             }
 
-            if (index == 1)
+            if (page == tabPage2)
             {
                 dataGridViewPlan.Rows.Clear();
                 dataGridViewPlan.Columns.Clear();
@@ -1918,19 +1920,19 @@ namespace Production_planning
                 }*/
             }
 
-            if (index == 3)
+            if (page == tabPage4)
             {
                 await UpdateUsersShortInfo();
                 await LoadPositions();
                 await LoadUserListToListBox();
             }
 
-            if (index == 4)
+            if (page == tabPage5)
             {
                 await LoadAreaListToListBox();
             }
 
-            if (index == 5)
+            if (page == tabPage6)
             {
                 await UpdateDataTab();
             }
@@ -5407,8 +5409,8 @@ namespace Production_planning
 
             try
             {
-                // Убираем вкладки со 2-й по 7-ю
-                TabPage[] allExtraTabs = { tabPage2, tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
+                // Убираем вкладки с 3-й по 7-ю
+                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
                 foreach (var tab in allExtraTabs)
                 {
                     if (materialTabControl1.TabPages.Contains(tab))
@@ -5419,8 +5421,8 @@ namespace Production_planning
                 materialTabControl1.SelectedIndex = 0;
 
                 // Вставляем нужные вкладки по очереди через Insert
-                int insertIndex = 1;
-                materialTabControl1.TabPages.Insert(insertIndex++, tabPage2);
+                int insertIndex = 2;
+                //materialTabControl1.TabPages.Insert(insertIndex++, tabPage2);
 
                 if (UserSession.IsMaster)
                 {

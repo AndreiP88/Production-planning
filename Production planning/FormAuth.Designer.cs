@@ -40,12 +40,12 @@
             this.textBoxFirst = new MaterialSkin.Controls.MaterialTextBox();
             this.tableLayoutPanel8 = new System.Windows.Forms.TableLayoutPanel();
             this.btnSwitchMode = new MaterialSkin.Controls.MaterialSwitch();
-            this.checkBoxRememberMe = new MaterialSkin.Controls.MaterialCheckbox();
-            this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
-            this.btnSubmit = new MaterialSkin.Controls.MaterialButton();
             this.tableLayoutPanel9 = new System.Windows.Forms.TableLayoutPanel();
             this.buttonLogin = new MaterialSkin.Controls.MaterialButton();
             this.buttonRegistration = new MaterialSkin.Controls.MaterialButton();
+            this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
+            this.btnSubmit = new MaterialSkin.Controls.MaterialButton();
+            this.checkBoxRememberMe = new MaterialSkin.Controls.MaterialCheckbox();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
             this.tableLayoutPanel7.SuspendLayout();
@@ -53,8 +53,8 @@
             this.tableLayoutPanel4.SuspendLayout();
             this.tableLayoutPanel5.SuspendLayout();
             this.tableLayoutPanel8.SuspendLayout();
-            this.tableLayoutPanel3.SuspendLayout();
             this.tableLayoutPanel9.SuspendLayout();
+            this.tableLayoutPanel3.SuspendLayout();
             this.SuspendLayout();
             // 
             // tableLayoutPanel1
@@ -273,7 +273,7 @@
             this.tableLayoutPanel8.Name = "tableLayoutPanel8";
             this.tableLayoutPanel8.RowCount = 1;
             this.tableLayoutPanel8.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel8.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 49F));
+            this.tableLayoutPanel8.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 1F));
             this.tableLayoutPanel8.Size = new System.Drawing.Size(505, 1);
             this.tableLayoutPanel8.TabIndex = 6;
             // 
@@ -293,61 +293,6 @@
             this.btnSwitchMode.Text = "У меня уже есть аккаунт";
             this.btnSwitchMode.UseVisualStyleBackColor = true;
             this.btnSwitchMode.CheckedChanged += new System.EventHandler(this.btnSwitchMode_CheckedChanged);
-            // 
-            // checkBoxRememberMe
-            // 
-            this.checkBoxRememberMe.AutoSize = true;
-            this.checkBoxRememberMe.CheckAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.checkBoxRememberMe.Depth = 0;
-            this.checkBoxRememberMe.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.checkBoxRememberMe.Location = new System.Drawing.Point(0, 0);
-            this.checkBoxRememberMe.Margin = new System.Windows.Forms.Padding(0);
-            this.checkBoxRememberMe.MouseLocation = new System.Drawing.Point(-1, -1);
-            this.checkBoxRememberMe.MouseState = MaterialSkin.MouseState.HOVER;
-            this.checkBoxRememberMe.Name = "checkBoxRememberMe";
-            this.checkBoxRememberMe.ReadOnly = false;
-            this.checkBoxRememberMe.Ripple = true;
-            this.checkBoxRememberMe.Size = new System.Drawing.Size(255, 44);
-            this.checkBoxRememberMe.TabIndex = 7;
-            this.checkBoxRememberMe.Text = "Запомнить меня";
-            this.checkBoxRememberMe.UseVisualStyleBackColor = true;
-            // 
-            // tableLayoutPanel3
-            // 
-            this.tableLayoutPanel3.ColumnCount = 2;
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel3.Controls.Add(this.btnSubmit, 1, 0);
-            this.tableLayoutPanel3.Controls.Add(this.checkBoxRememberMe, 0, 0);
-            this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 312);
-            this.tableLayoutPanel3.Name = "tableLayoutPanel3";
-            this.tableLayoutPanel3.RowCount = 1;
-            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel3.Size = new System.Drawing.Size(511, 44);
-            this.tableLayoutPanel3.TabIndex = 2;
-            // 
-            // btnSubmit
-            // 
-            this.btnSubmit.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.btnSubmit.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            this.btnSubmit.Depth = 0;
-            this.btnSubmit.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.btnSubmit.HighEmphasis = true;
-            this.btnSubmit.Icon = null;
-            this.btnSubmit.Location = new System.Drawing.Point(259, 6);
-            this.btnSubmit.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            this.btnSubmit.MouseState = MaterialSkin.MouseState.HOVER;
-            this.btnSubmit.Name = "btnSubmit";
-            this.btnSubmit.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.btnSubmit.Size = new System.Drawing.Size(248, 32);
-            this.btnSubmit.TabIndex = 0;
-            this.btnSubmit.Text = "Регистрация";
-            this.btnSubmit.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            this.btnSubmit.UseAccentColor = false;
-            this.btnSubmit.UseVisualStyleBackColor = true;
-            this.btnSubmit.Click += new System.EventHandler(this.btnSubmit_Click);
             // 
             // tableLayoutPanel9
             // 
@@ -406,6 +351,61 @@
             this.buttonRegistration.UseVisualStyleBackColor = true;
             this.buttonRegistration.Click += new System.EventHandler(this.buttonRegistration_Click);
             // 
+            // tableLayoutPanel3
+            // 
+            this.tableLayoutPanel3.ColumnCount = 2;
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel3.Controls.Add(this.btnSubmit, 1, 0);
+            this.tableLayoutPanel3.Controls.Add(this.checkBoxRememberMe, 0, 0);
+            this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableLayoutPanel3.Location = new System.Drawing.Point(13, 312);
+            this.tableLayoutPanel3.Name = "tableLayoutPanel3";
+            this.tableLayoutPanel3.RowCount = 1;
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel3.Size = new System.Drawing.Size(511, 44);
+            this.tableLayoutPanel3.TabIndex = 2;
+            // 
+            // btnSubmit
+            // 
+            this.btnSubmit.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.btnSubmit.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.btnSubmit.Depth = 0;
+            this.btnSubmit.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnSubmit.HighEmphasis = true;
+            this.btnSubmit.Icon = null;
+            this.btnSubmit.Location = new System.Drawing.Point(259, 6);
+            this.btnSubmit.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            this.btnSubmit.MouseState = MaterialSkin.MouseState.HOVER;
+            this.btnSubmit.Name = "btnSubmit";
+            this.btnSubmit.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.btnSubmit.Size = new System.Drawing.Size(248, 32);
+            this.btnSubmit.TabIndex = 0;
+            this.btnSubmit.Text = "Регистрация";
+            this.btnSubmit.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            this.btnSubmit.UseAccentColor = false;
+            this.btnSubmit.UseVisualStyleBackColor = true;
+            this.btnSubmit.Click += new System.EventHandler(this.btnSubmit_Click);
+            // 
+            // checkBoxRememberMe
+            // 
+            this.checkBoxRememberMe.AutoSize = true;
+            this.checkBoxRememberMe.CheckAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.checkBoxRememberMe.Depth = 0;
+            this.checkBoxRememberMe.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.checkBoxRememberMe.Location = new System.Drawing.Point(0, 0);
+            this.checkBoxRememberMe.Margin = new System.Windows.Forms.Padding(0);
+            this.checkBoxRememberMe.MouseLocation = new System.Drawing.Point(-1, -1);
+            this.checkBoxRememberMe.MouseState = MaterialSkin.MouseState.HOVER;
+            this.checkBoxRememberMe.Name = "checkBoxRememberMe";
+            this.checkBoxRememberMe.ReadOnly = false;
+            this.checkBoxRememberMe.Ripple = true;
+            this.checkBoxRememberMe.Size = new System.Drawing.Size(255, 44);
+            this.checkBoxRememberMe.TabIndex = 7;
+            this.checkBoxRememberMe.Text = "Запомнить меня";
+            this.checkBoxRememberMe.UseVisualStyleBackColor = true;
+            // 
             // FormAuth
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -429,10 +429,10 @@
             this.tableLayoutPanel5.ResumeLayout(false);
             this.tableLayoutPanel8.ResumeLayout(false);
             this.tableLayoutPanel8.PerformLayout();
-            this.tableLayoutPanel3.ResumeLayout(false);
-            this.tableLayoutPanel3.PerformLayout();
             this.tableLayoutPanel9.ResumeLayout(false);
             this.tableLayoutPanel9.PerformLayout();
+            this.tableLayoutPanel3.ResumeLayout(false);
+            this.tableLayoutPanel3.PerformLayout();
             this.ResumeLayout(false);
 
         }
