@@ -131,15 +131,19 @@ namespace Production_planning
             materialTabControl1.SelectedIndex = 0;
             materialTabControl1_SelectedIndexChangedAsync(sender, e);
 
-            var authService = new AuthService(parameter.GetMySQLConnectionString());
-            await authService.TryAutoLoginAsync();
-            ApplyUserPermissions();
-
             InitCalendarGrid();
             InitOverridesGrid();
         }
+        private async void Form1_Shown(object sender, EventArgs e)
+        {
+            labelCurrentUser.BackColor = MaterialSkin.MaterialSkinManager.Instance.ColorScheme.PrimaryColor;
+            labelCurrentUser.ForeColor = Color.White;
 
-        
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            await authService.TryAutoLoginAsync();
+            ApplyUserPermissions();
+        }
+
 
 
 
@@ -5328,12 +5332,6 @@ namespace Production_planning
             }*/
         }
 
-        private void Form1_Shown(object sender, EventArgs e)
-        {
-            labelCurrentUser.BackColor = MaterialSkin.MaterialSkinManager.Instance.ColorScheme.PrimaryColor;
-            labelCurrentUser.ForeColor = Color.White;
-        }
-
         /*private void UpdateVisibleTabs()
         {
             materialTabControl1.SuspendLayout();
@@ -5393,7 +5391,7 @@ namespace Production_planning
             }
         }*/
 
-        private void UpdateVisibleTabs()
+        /*private void UpdateVisibleTabs()
         {
             // Гарантируем, что дескриптор окна создан
             IntPtr handle = materialTabControl1.Handle;
@@ -5452,10 +5450,77 @@ namespace Production_planning
                 this.DrawerTabControl = drawer;
                 materialTabControl1.ResumeLayout();
             }
+        }*/
+
+        /*private void SaveInitialTabIcons()
+        {
+            if (materialTabControl1.ImageList == null) return;
+
+            TabPage[] allTabs = { tabPage1, tabPage2, tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
+            foreach (var tab in allTabs)
+            {
+                if (tab == null) continue;
+
+                if (!string.IsNullOrEmpty(tab.ImageKey) && materialTabControl1.ImageList.Images.ContainsKey(tab.ImageKey))
+                {
+                    var img = materialTabControl1.ImageList.Images[tab.ImageKey];
+                    _tabImagesCache[tab] = (tab.ImageKey, new Bitmap(img));
+                }
+            }
+        }*/
+        private void UpdateVisibleTabs()
+        {
+            IntPtr handle = materialTabControl1.Handle;
+            materialTabControl1.SuspendLayout();
+            TabPage previouslySelected = materialTabControl1.SelectedTab;
+
+            var drawer = this.DrawerTabControl;
+            this.DrawerTabControl = null;
+
+            var selectorTabControl = materialTabSelector1?.BaseTabControl;
+            if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = null;
+
+            try
+            {
+                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
+                foreach (var tab in allExtraTabs)
+                {
+                    if (materialTabControl1.TabPages.Contains(tab))
+                        materialTabControl1.TabPages.Remove(tab);
+                }
+
+                materialTabControl1.SelectedIndex = 0;
+
+                int insertIndex = 2;
+                if (UserSession.IsMaster)
+                {
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage4);
+                }
+                else if (UserSession.IsChief)
+                {
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage3);
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage4);
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage5);
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage6);
+                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage7);
+                }
+
+                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
+                {
+                    materialTabControl1.SelectedTab = previouslySelected;
+                }
+                else
+                {
+                    materialTabControl1.SelectedIndex = 0;
+                }
+            }
+            finally
+            {
+                if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = selectorTabControl;
+                this.DrawerTabControl = drawer;
+                materialTabControl1.ResumeLayout();
+            }
         }
-
-
-
 
     }
 }
