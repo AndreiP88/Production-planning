@@ -5182,8 +5182,8 @@ namespace Production_planning
             {
                 string roleRu = UserSession.IsSuperAdmin ? "Системный администратор"
                               : UserSession.IsChief ? "Начальник/Диспетчер"
-                              : UserSession.IsMaster ? "Мастер"
-                              : "Сотрудник";
+                              : UserSession.IsMaster ? "Заместитель начальника"
+                              : "Рядовой сотрудник";
 
                 labelCurrentUser.Text = $"👤 {UserSession.EmployeeFullName} \n      {roleRu}";
                 //btnAuthAction.Text = "Сменить";
