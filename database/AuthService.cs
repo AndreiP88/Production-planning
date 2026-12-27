@@ -346,5 +346,28 @@ namespace Production_planning
                 return new AuthResult { IsSuccess = true, ErrorMessage = "Пароль успешно изменён!" };
             }
         }
+
+        public async Task<List<string>> GetAllowedTabsForCurrentUserAsync()
+        {
+            // Суперадмин видит все вкладки без ограничений
+            if (UserSession.IsSuperAdmin)
+            {
+                return new List<string> { "tabPage3", "tabPage4", "tabPage5", "tabPage6", "tabPage7" };
+            }
+
+            string currentRole = !UserSession.IsAuthenticated ? "guest" : UserSession.SystemRole;
+
+            const string sql = @"
+                SELECT tab_name 
+                FROM role_tab_permissions 
+                WHERE role_code = @RoleCode AND is_allowed = 1;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                var result = await conn.QueryAsync<string>(sql, new { RoleCode = currentRole });
+                return result.ToList();
+            }
+        }
+
     }
 }

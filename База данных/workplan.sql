@@ -1,17 +1,17 @@
 /*
  Navicat Premium Dump SQL
 
- Source Server         : Local
+ Source Server         : localhost_3309
  Source Server Type    : MySQL
- Source Server Version : 80040 (8.0.40)
+ Source Server Version : 80046 (8.0.46)
  Source Host           : localhost:3309
  Source Schema         : workplan
 
  Target Server Type    : MySQL
- Target Server Version : 80040 (8.0.40)
+ Target Server Version : 80046 (8.0.46)
  File Encoding         : 65001
 
- Date: 23/12/2026 19:55:50
+ Date: 27/12/2026 01:51:52
 */
 
 SET NAMES utf8mb4;
@@ -52,7 +52,7 @@ CREATE TABLE `absences`  (
   `end_date` date NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 27 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 28 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of absences
@@ -81,6 +81,7 @@ INSERT INTO `absences` VALUES (23, 18, 2, '2026-12-10', '2026-12-23');
 INSERT INTO `absences` VALUES (24, 36, 2, '2026-12-04', '2026-12-17');
 INSERT INTO `absences` VALUES (25, 7, 1, '2026-12-14', NULL);
 INSERT INTO `absences` VALUES (26, 1, 3, '2026-12-18', '2026-12-18');
+INSERT INTO `absences` VALUES (27, 21, 1, '2026-12-24', NULL);
 
 -- ----------------------------
 -- Table structure for contact_types
@@ -801,6 +802,44 @@ INSERT INTO `positions` VALUES (7, 'Заместитель начальника'
 INSERT INTO `positions` VALUES (8, 'Печатник плоской печати', 'worker', 1, '');
 
 -- ----------------------------
+-- Table structure for role_tab_permissions
+-- ----------------------------
+DROP TABLE IF EXISTS `role_tab_permissions`;
+CREATE TABLE `role_tab_permissions`  (
+  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
+  `role_code` enum('guest','worker','master','chief') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Роль пользователя',
+  `tab_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Системное имя вкладки (tabPage3, tabPage4...)',
+  `tab_title` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Понятное название раздела для настроек',
+  `is_allowed` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 - показывать вкладку, 0 - скрывать',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_role_tab`(`role_code` ASC, `tab_name` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of role_tab_permissions
+-- ----------------------------
+INSERT INTO `role_tab_permissions` VALUES (1, 'guest', 'tabPage3', 'Отсутствия', 0);
+INSERT INTO `role_tab_permissions` VALUES (2, 'guest', 'tabPage4', 'Сотрудники', 0);
+INSERT INTO `role_tab_permissions` VALUES (3, 'guest', 'tabPage5', 'Рабочие места', 0);
+INSERT INTO `role_tab_permissions` VALUES (4, 'guest', 'tabPage6', 'Данные', 0);
+INSERT INTO `role_tab_permissions` VALUES (5, 'guest', 'tabPage7', 'Параметры', 0);
+INSERT INTO `role_tab_permissions` VALUES (6, 'worker', 'tabPage3', 'Отсутствия', 0);
+INSERT INTO `role_tab_permissions` VALUES (7, 'worker', 'tabPage4', 'Сотрудники', 0);
+INSERT INTO `role_tab_permissions` VALUES (8, 'worker', 'tabPage5', 'Рабочие места', 0);
+INSERT INTO `role_tab_permissions` VALUES (9, 'worker', 'tabPage6', 'Данные', 0);
+INSERT INTO `role_tab_permissions` VALUES (10, 'worker', 'tabPage7', 'Параметры', 0);
+INSERT INTO `role_tab_permissions` VALUES (11, 'master', 'tabPage3', 'Отсутствия', 0);
+INSERT INTO `role_tab_permissions` VALUES (12, 'master', 'tabPage4', 'Сотрудники', 1);
+INSERT INTO `role_tab_permissions` VALUES (13, 'master', 'tabPage5', 'Рабочие места', 0);
+INSERT INTO `role_tab_permissions` VALUES (14, 'master', 'tabPage6', 'Данные', 0);
+INSERT INTO `role_tab_permissions` VALUES (15, 'master', 'tabPage7', 'Параметры', 0);
+INSERT INTO `role_tab_permissions` VALUES (16, 'chief', 'tabPage3', 'Отсутствия', 1);
+INSERT INTO `role_tab_permissions` VALUES (17, 'chief', 'tabPage4', 'Сотрудники', 1);
+INSERT INTO `role_tab_permissions` VALUES (18, 'chief', 'tabPage5', 'Рабочие места', 1);
+INSERT INTO `role_tab_permissions` VALUES (19, 'chief', 'tabPage6', 'Данные', 1);
+INSERT INTO `role_tab_permissions` VALUES (20, 'chief', 'tabPage7', 'Параметры', 1);
+
+-- ----------------------------
 -- Table structure for schedule_cycle_items
 -- ----------------------------
 DROP TABLE IF EXISTS `schedule_cycle_items`;
@@ -1263,13 +1302,14 @@ CREATE TABLE `users`  (
   UNIQUE INDEX `employee_id`(`employee_id` ASC) USING BTREE,
   UNIQUE INDEX `telegram_id`(`telegram_id` ASC) USING BTREE,
   CONSTRAINT `fk_users_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of users
 -- ----------------------------
-INSERT INTO `users` VALUES (1, 'fox', '0sB8gfEAeZ1aiSXVgxz1VY7Nn/Spsz5PSbHx73FbLG4=', 'Q6fxVK1ZWMJYUzbeWJqM5yGgnbHntOX4JY47Tl9CfLc=', 1, 'active', 0, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-23 17:14:46', '2kJ1ZJHFi9dkO2RfIJzJpvEvpD5R8WTnyMjbcEvO0Nc=', '2027-01-21 19:37:11');
-INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-22 19:36:55', 'BNwOHqJGXpUVMgJvd9MRyfzXKZXtElKmrndMEF6Fbek=', '2027-01-21 18:30:11');
+INSERT INTO `users` VALUES (1, 'fox', '0sB8gfEAeZ1aiSXVgxz1VY7Nn/Spsz5PSbHx73FbLG4=', 'Q6fxVK1ZWMJYUzbeWJqM5yGgnbHntOX4JY47Tl9CfLc=', 1, 'active', 0, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-27 00:52:53', NULL, NULL);
+INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-27 01:20:28', NULL, NULL);
+INSERT INTO `users` VALUES (3, 'david', 'sCUwJOZ+Ori6Nc2cegHZc20leU+XttSCYdtlAL4GpaY=', 'QwJv5q9W4WCfi4YeRd9b08OnOKxeO5jgNt24999Wjyk=', 12, 'active', 0, NULL, NULL, NULL, '2026-12-26 23:14:23', '2026-12-27 01:08:18', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for work_areas
@@ -1301,7 +1341,7 @@ INSERT INTO `work_areas` VALUES (9, 'Учатсток фальцовки', '{\"s
 -- ----------------------------
 DROP PROCEDURE IF EXISTS `GetAvailableEmployeesForShift`;
 delimiter ;;
-CREATE PROCEDURE `GetAvailableEmployeesForShift`(IN p_target_date DATE,
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAvailableEmployeesForShift`(IN p_target_date DATE,
     IN p_target_shift_id INT,
     IN p_target_equipment_id INT)
 BEGIN
@@ -1450,7 +1490,7 @@ delimiter ;
 -- ----------------------------
 DROP PROCEDURE IF EXISTS `GetEquipmentShiftCard`;
 delimiter ;;
-CREATE PROCEDURE `GetEquipmentShiftCard`(IN p_target_date DATE,
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetEquipmentShiftCard`(IN p_target_date DATE,
     IN p_target_shift_id INT,
     IN p_target_equipment_id INT)
 BEGIN
@@ -1690,7 +1730,7 @@ delimiter ;
 -- ----------------------------
 DROP PROCEDURE IF EXISTS `GetEquipmentStaffingForPeriod`;
 delimiter ;;
-CREATE PROCEDURE `GetEquipmentStaffingForPeriod`(IN p_start_date DATE,
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetEquipmentStaffingForPeriod`(IN p_start_date DATE,
     IN p_end_date DATE,
     IN p_equipment_id INT)
 BEGIN
@@ -1819,7 +1859,7 @@ delimiter ;
 -- ----------------------------
 DROP PROCEDURE IF EXISTS `GetEquipmentStaffingReport`;
 delimiter ;;
-CREATE PROCEDURE `GetEquipmentStaffingReport`(IN p_start_date DATE,
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetEquipmentStaffingReport`(IN p_start_date DATE,
     IN p_end_date DATE,
     IN p_target_area_id INT)
 BEGIN

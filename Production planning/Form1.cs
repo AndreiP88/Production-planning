@@ -1,6 +1,7 @@
 ﻿using data;
 using data.Models;
 using database;
+using FontAwesome.Sharp;
 using MaterialSkin;
 using MaterialSkin.Controls;
 using System;
@@ -15,7 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.ComponentModel.Design.ObjectSelectorEditor;
-using FontAwesome.Sharp;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace Production_planning
 {
@@ -67,9 +68,13 @@ namespace Production_planning
             { "Для рабочих мест", ScheduleTargetType.Equipment },
             { "Для сотрудников", ScheduleTargetType.Employee }
         };
+        private readonly Dictionary<TabPage, (string Key, Image Img)> _initialTabIcons = new Dictionary<TabPage, (string Key, Image Img)>();
+        ImageList savedImageList;
 
         private async void Form1_Load(object sender, EventArgs e)
         {
+            savedImageList = imageList;
+
             var service = new ReportStaffing(parameter.GetMySQLConnectionString());
 
             _colorPalette = await service.GetColorPaletteAsync();
@@ -139,9 +144,11 @@ namespace Production_planning
             labelCurrentUser.BackColor = MaterialSkin.MaterialSkinManager.Instance.ColorScheme.PrimaryColor;
             labelCurrentUser.ForeColor = Color.White;
 
+            //SaveInitialTabIcons();
+
             var authService = new AuthService(parameter.GetMySQLConnectionString());
             await authService.TryAutoLoginAsync();
-            ApplyUserPermissions();
+            await ApplyUserPermissions();
         }
 
 
@@ -5167,7 +5174,7 @@ namespace Production_planning
         // =========================================================================
         // АВТОРИЗАЦИЯ СОТРУДНИКА
         // =========================================================================
-        private void ApplyUserPermissions()
+        private void ApplyUserPermissions2()
         {
             // 1. Обновляем блок текущего пользователя в правом верхнем углу
             if (UserSession.IsAuthenticated)
@@ -5218,13 +5225,56 @@ namespace Production_planning
 
             labelCurrentUser.Left = btnAuthAction.Left - labelCurrentUser.Width - 12;
 
-            UpdateVisibleTabs();
+            //UpdateVisibleTabs();
             // 3. Обновляем видимость/активность кнопок внутри формы (если нужно)
             // Например: btnModeration.Visible = UserSession.IsChief;
 
             // Перерисовываем селектор вкладок, если нужно визуально выделить заблокированные вкладки
             materialTabSelector1?.Invalidate();
         }
+        private async Task ApplyUserPermissions()
+        {
+            // 1. Обновляем шапку пользователя
+            if (UserSession.IsAuthenticated)
+            {
+                string roleRu = UserSession.IsSuperAdmin ? "Системный администратор"
+                              : UserSession.IsChief ? "Начальник/Диспетчер"
+                              : UserSession.IsMaster ? "Мастер"
+                              : "Сотрудник";
+
+                labelCurrentUser.Text = $"👤 {UserSession.EmployeeFullName} \n      {roleRu}";
+                //btnAuthAction.Text = "Сменить";
+                btnAuthAction.Icon = IconChar.ExchangeAlt.ToBitmap(IconFont.Auto, 48, Color.White);
+                btnLogout.Icon = IconChar.SignOutAlt.ToBitmap(IconFont.Auto, 48, Color.White);
+                btnLogout.Visible = true;
+            }
+            else
+            {
+                labelCurrentUser.Text = "👤 Гость (только просмотр)";
+                //btnAuthAction.Text = "Войти";
+                btnAuthAction.Icon = IconChar.SignInAlt.ToBitmap(IconFont.Auto, 48, Color.White);
+                btnLogout.Visible = false;
+            }
+
+            if (btnLogout.Visible)
+            {
+                btnAuthAction.Left = btnLogout.Left - btnAuthAction.Width - 8;
+            }
+            else
+            {
+                // Если кнопка "Выйти" скрыта (гость), прижимаем кнопку "Войти" к правому краю
+                btnAuthAction.Left = this.ClientSize.Width - btnAuthAction.Width - 15;
+            }
+
+            labelCurrentUser.Left = btnAuthAction.Left - labelCurrentUser.Width - 12;
+
+            // 2. Загружаем разрешённые вкладки из БД и обновляем боковое меню
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            var allowedTabs = await authService.GetAllowedTabsForCurrentUserAsync();
+
+            UpdateVisibleTabs(allowedTabs);
+        }
+
         private void PlaceUserControlsInHeader()
         {
             // Высота основной зеленой шапки: с 24 по 64 пиксель (высота 40px)
@@ -5270,14 +5320,14 @@ namespace Production_planning
 
 
         // Кнопка "Войти" / "Сменить"
-        private void btnAuthAction_Click(object sender, EventArgs e)
+        private async void btnAuthAction_Click(object sender, EventArgs e)
         {
             using (var authForm = new FormAuth(AuthFormMode.Login))
             {
                 if (authForm.ShowDialog() == DialogResult.OK)
                 {
                     // Пользователь успешно вошел — перестраиваем вкладки и права без перезапуска программы
-                    ApplyUserPermissions();
+                    await ApplyUserPermissions();
                 }
             }
         }
@@ -5294,29 +5344,8 @@ namespace Production_planning
             await authService.LogoutAsync(UserSession.UserId);
 
             //materialTabControl1.SelectedTab = tabPage1;
-            ApplyUserPermissions();
+            await ApplyUserPermissions();
         }
-
-        private bool IsTabAllowed(TabPage tab)
-        {
-            if (tab == null) return false;
-
-            // 1. Для Начальника / Диспетчера доступны абсолютно все вкладки (tabPage1 - tabPage7)
-            if (UserSession.IsChief)
-                return true;
-
-            // 2. Вкладки 1 ("Расстановка персонала") и 2 ("План работы") доступны всем (включая Гостя и Рабочего)
-            if (tab == tabPage1 || tab == tabPage2)
-                return true;
-
-            // 3. Для Мастера дополнительно открыта вкладка 4 ("Сотрудники")
-            if (UserSession.IsMaster && tab == tabPage4)
-                return true;
-
-            // Все остальные вкладки (3, 5, 6, 7 и т.д.) заблокированы
-            return false;
-        }
-
 
         private void materialTabControl1_Selecting(object sender, TabControlCancelEventArgs e)
         {
@@ -5332,143 +5361,19 @@ namespace Production_planning
             }*/
         }
 
-        /*private void UpdateVisibleTabs()
-        {
-            materialTabControl1.SuspendLayout();
-            TabPage previouslySelected = materialTabControl1.SelectedTab;
-
-            // 1. Отвязываем И боковое меню, И селектор вкладок (если он есть на форме)
-            var drawer = this.DrawerTabControl;
-            this.DrawerTabControl = null;
-
-            var selectorTabControl = materialTabSelector1?.BaseTabControl;
-            if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = null;
-
-            try
-            {
-                // Удаляем только лишние вкладки, НЕ трогая tabPage1
-                TabPage[] allExtraTabs = { tabPage2, tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
-                foreach (var tab in allExtraTabs)
-                {
-                    if (materialTabControl1.TabPages.Contains(tab))
-                        materialTabControl1.TabPages.Remove(tab);
-                }
-
-                // Формируем список нужных вкладок
-                var allowedTabs = new List<TabPage> { tabPage2 };
-
-                if (UserSession.IsMaster)
-                {
-                    allowedTabs.Add(tabPage4);
-                }
-                else if (UserSession.IsChief)
-                {
-                    allowedTabs.Add(tabPage3);
-                    allowedTabs.Add(tabPage4);
-                    allowedTabs.Add(tabPage5);
-                    allowedTabs.Add(tabPage6);
-                    allowedTabs.Add(tabPage7);
-                }
-                materialTabControl1.TabPages[2].Hide();
-                // Добавляем через AddRange за один раз вместо поштучного Add
-                materialTabControl1.TabPages.AddRange(allowedTabs.ToArray());
-
-                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
-                {
-                    materialTabControl1.SelectedTab = previouslySelected;
-                }
-                else
-                {
-                    materialTabControl1.SelectedTab = tabPage1;
-                }
-            }
-            finally
-            {
-                // Возвращаем привязки обратно
-                if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = selectorTabControl;
-                this.DrawerTabControl = drawer;
-                materialTabControl1.ResumeLayout();
-            }
-        }*/
-
-        /*private void UpdateVisibleTabs()
-        {
-            // Гарантируем, что дескриптор окна создан
-            IntPtr handle = materialTabControl1.Handle;
-
-            materialTabControl1.SuspendLayout();
-            TabPage previouslySelected = materialTabControl1.SelectedTab;
-
-            var drawer = this.DrawerTabControl;
-            this.DrawerTabControl = null;
-
-            var selectorTabControl = materialTabSelector1?.BaseTabControl;
-            if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = null;
-
-            try
-            {
-                // Убираем вкладки с 3-й по 7-ю
-                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
-                foreach (var tab in allExtraTabs)
-                {
-                    if (materialTabControl1.TabPages.Contains(tab))
-                        materialTabControl1.TabPages.Remove(tab);
-                }
-
-                // Принудительно фиксируем индекс на первой вкладке ДО добавления новых
-                materialTabControl1.SelectedIndex = 0;
-
-                // Вставляем нужные вкладки по очереди через Insert
-                int insertIndex = 2;
-                //materialTabControl1.TabPages.Insert(insertIndex++, tabPage2);
-
-                if (UserSession.IsMaster)
-                {
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage4);
-                }
-                else if (UserSession.IsChief)
-                {
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage3);
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage4);
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage5);
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage6);
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage7);
-                }
-
-                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
-                {
-                    materialTabControl1.SelectedTab = previouslySelected;
-                }
-                else
-                {
-                    materialTabControl1.SelectedIndex = 0;
-                }
-            }
-            finally
-            {
-                if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = selectorTabControl;
-                this.DrawerTabControl = drawer;
-                materialTabControl1.ResumeLayout();
-            }
-        }*/
-
-        /*private void SaveInitialTabIcons()
+        private void SaveInitialTabIcons()
         {
             if (materialTabControl1.ImageList == null) return;
-
-            TabPage[] allTabs = { tabPage1, tabPage2, tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
-            foreach (var tab in allTabs)
+            foreach (TabPage tab in materialTabControl1.TabPages)
             {
-                if (tab == null) continue;
-
                 if (!string.IsNullOrEmpty(tab.ImageKey) && materialTabControl1.ImageList.Images.ContainsKey(tab.ImageKey))
                 {
-                    var img = materialTabControl1.ImageList.Images[tab.ImageKey];
-                    _tabImagesCache[tab] = (tab.ImageKey, new Bitmap(img));
+                    _initialTabIcons[tab] = (tab.ImageKey, new Bitmap(materialTabControl1.ImageList.Images[tab.ImageKey]));
                 }
             }
-        }*/
-        private void UpdateVisibleTabs()
+        }
+
+        private void UpdateVisibleTabs(List<string> allowedTabNames)
         {
             IntPtr handle = materialTabControl1.Handle;
             materialTabControl1.SuspendLayout();
@@ -5477,11 +5382,13 @@ namespace Production_planning
             var drawer = this.DrawerTabControl;
             this.DrawerTabControl = null;
 
-            var selectorTabControl = materialTabSelector1?.BaseTabControl;
-            if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = null;
-
             try
             {
+                //
+                //var savedImageList = materialTabControl1.ImageList;
+                SaveInitialTabIcons();
+
+                // 1. Убираем динамические вкладки (кроме tabPage1 и tabPage2)
                 TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
                 foreach (var tab in allExtraTabs)
                 {
@@ -5490,19 +5397,35 @@ namespace Production_planning
                 }
 
                 materialTabControl1.SelectedIndex = 0;
-
+                Console.WriteLine("1::::: " + materialTabControl1.ImageList);
+                // 2. Вставляем разрешённые вкладки и возвращаем им РОДНОЙ ImageKey (сам ImageList не трогаем!)
                 int insertIndex = 2;
-                if (UserSession.IsMaster)
+                foreach (var tab in allExtraTabs)
                 {
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage4);
+                    if (UserSession.IsSuperAdmin || allowedTabNames.Contains(tab.Name))
+                    {
+                        materialTabControl1.TabPages.Insert(insertIndex++, tab);
+                    }
                 }
-                else if (UserSession.IsChief)
+
+                //
+                //
+                
+                materialTabControl1.ImageList = null;
+                materialTabControl1.ImageList = savedImageList;
+
+                foreach (var tab in allExtraTabs)
                 {
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage3);
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage4);
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage5);
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage6);
-                    materialTabControl1.TabPages.Insert(insertIndex++, tabPage7);
+                    if (UserSession.IsSuperAdmin || allowedTabNames.Contains(tab.Name))
+                    {
+
+                        if (_initialTabIcons.TryGetValue(tab, out var info))
+                        {
+                            Console.WriteLine("1::::: " + tab.ImageKey);
+                            tab.ImageKey = info.Key;
+
+                        }
+                    }
                 }
 
                 if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
@@ -5516,9 +5439,17 @@ namespace Production_planning
             }
             finally
             {
-                if (materialTabSelector1 != null) materialTabSelector1.BaseTabControl = selectorTabControl;
+                /*var savedImageList = materialTabControl1.ImageList;
+                materialTabControl1.ImageList = null;
+                materialTabControl1.ImageList = savedImageList;*/
+
+                // 3. Возвращаем привязку — так как ImageList не очищался, все родные ключи на месте!
                 this.DrawerTabControl = drawer;
                 materialTabControl1.ResumeLayout();
+                this.Invalidate(true);
+
+                drawer.Invalidate();
+                drawer.Refresh();
             }
         }
 
