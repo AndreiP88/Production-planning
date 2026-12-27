@@ -22,6 +22,10 @@ namespace Production_planning
 {
     public partial class Form1 : MaterialForm
     {
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern int SendMessage(IntPtr hWnd, Int32 wMsg, bool wParam, Int32 lParam);
+        private const int WM_SETREDRAW = 11;
+
         public Form1()
         {
             InitializeComponent();
@@ -69,12 +73,9 @@ namespace Production_planning
             { "Для сотрудников", ScheduleTargetType.Employee }
         };
         private readonly Dictionary<TabPage, (string Key, Image Img)> _initialTabIcons = new Dictionary<TabPage, (string Key, Image Img)>();
-        ImageList savedImageList;
 
         private async void Form1_Load(object sender, EventArgs e)
         {
-            savedImageList = imageList;
-
             var service = new ReportStaffing(parameter.GetMySQLConnectionString());
 
             _colorPalette = await service.GetColorPaletteAsync();
@@ -5174,64 +5175,6 @@ namespace Production_planning
         // =========================================================================
         // АВТОРИЗАЦИЯ СОТРУДНИКА
         // =========================================================================
-        private void ApplyUserPermissions2()
-        {
-            // 1. Обновляем блок текущего пользователя в правом верхнем углу
-            if (UserSession.IsAuthenticated)
-            {
-                string roleRu = UserSession.IsChief ? "Начальник/Диспетчер"
-                              : UserSession.IsMaster ? "Мастер"
-                              : "Сотрудник";
-
-                labelCurrentUser.Text = $"👤 {UserSession.EmployeeFullName} \n      {roleRu}";
-                //btnAuthAction.Text = "Сменить";
-                btnAuthAction.Icon = IconChar.ExchangeAlt.ToBitmap(IconFont.Auto, 48, Color.White);
-                btnLogout.Icon = IconChar.SignOutAlt.ToBitmap(IconFont.Auto, 48, Color.White);
-                btnLogout.Visible = true;
-            }
-            else
-            {
-                labelCurrentUser.Text = "👤 Гость (только просмотр)";
-                //btnAuthAction.Text = "Войти";
-                btnAuthAction.Icon = IconChar.SignInAlt.ToBitmap(IconFont.Auto, 48, Color.White);
-                btnLogout.Visible = false;
-            }
-
-            // 2. Если пользователь вышел из учетки, находясь на закрытой вкладке — переводим на главную (индекс 0)
-            /*if (materialTabControl1.SelectedTab == tabPage3 && !UserSession.IsChief)
-            {
-                materialTabControl1.SelectedIndex = 0;
-            }
-            else if (materialTabControl1.SelectedTab == tabPage4 && !UserSession.CanAssignStaff)
-            {
-                materialTabControl1.SelectedIndex = 0;
-            }
-
-            if (!IsTabAllowed(materialTabControl1.SelectedTab))
-            {
-                materialTabControl1.SelectedTab = tabPage1;
-            }*/
-
-            // В конце метода ApplyUserPermissions():
-            if (btnLogout.Visible)
-            {
-                btnAuthAction.Left = btnLogout.Left - btnAuthAction.Width - 8;
-            }
-            else
-            {
-                // Если кнопка "Выйти" скрыта (гость), прижимаем кнопку "Войти" к правому краю
-                btnAuthAction.Left = this.ClientSize.Width - btnAuthAction.Width - 15;
-            }
-
-            labelCurrentUser.Left = btnAuthAction.Left - labelCurrentUser.Width - 12;
-
-            //UpdateVisibleTabs();
-            // 3. Обновляем видимость/активность кнопок внутри формы (если нужно)
-            // Например: btnModeration.Visible = UserSession.IsChief;
-
-            // Перерисовываем селектор вкладок, если нужно визуально выделить заблокированные вкладки
-            materialTabSelector1?.Invalidate();
-        }
         private async Task ApplyUserPermissions()
         {
             // 1. Обновляем шапку пользователя
@@ -5360,20 +5303,265 @@ namespace Production_planning
                 MessageBox.Show(message, "Ограничение доступа", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }*/
         }
-
-        private void SaveInitialTabIcons()
+        private void UpdateVisibleTabs(List<string> allowedTabNames)
         {
-            if (materialTabControl1.ImageList == null) return;
-            foreach (TabPage tab in materialTabControl1.TabPages)
+            IntPtr handle = materialTabControl1.Handle;
+
+            // Замораживаем отрисовку окна, чтобы скрыть мерцание левой панели
+            SendMessage(this.Handle, WM_SETREDRAW, false, 0);
+
+            materialTabControl1.SuspendLayout();
+            TabPage previouslySelected = materialTabControl1.SelectedTab;
+
+            this.DrawerTabControl = null;
+
+            try
             {
-                if (!string.IsNullOrEmpty(tab.ImageKey) && materialTabControl1.ImageList.Images.ContainsKey(tab.ImageKey))
+                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
+
+                // Запоминаем исходные ключи до удаления
+                var keys = allExtraTabs.ToDictionary(t => t, t => t.ImageKey);
+
+                foreach (var tab in allExtraTabs)
                 {
-                    _initialTabIcons[tab] = (tab.ImageKey, new Bitmap(materialTabControl1.ImageList.Images[tab.ImageKey]));
+                    if (materialTabControl1.TabPages.Contains(tab))
+                        materialTabControl1.TabPages.Remove(tab);
+                }
+
+                materialTabControl1.SelectedIndex = 0;
+
+                // Вставляем разрешённые вкладки
+                int insertIndex = 2;
+                foreach (var tab in allExtraTabs)
+                {
+                    if (UserSession.IsSuperAdmin || allowedTabNames.Contains(tab.Name))
+                    {
+                        materialTabControl1.TabPages.Insert(insertIndex++, tab);
+
+                        string key = keys[tab];
+                        tab.ImageKey = string.Empty;
+                        tab.ImageKey = key;
+                    }
+                }
+
+                // Выравниваем индексы в ImageList под текущий порядок видимых вкладок
+                if (materialTabControl1.ImageList != null)
+                {
+                    var imgList = materialTabControl1.ImageList;
+                    var orderedImages = new List<(string Key, Image Img)>();
+
+                    foreach (TabPage visibleTab in materialTabControl1.TabPages)
+                    {
+                        if (!string.IsNullOrEmpty(visibleTab.ImageKey) && imgList.Images.ContainsKey(visibleTab.ImageKey))
+                        {
+                            orderedImages.Add((visibleTab.ImageKey, new Bitmap(imgList.Images[visibleTab.ImageKey])));
+                        }
+                    }
+
+                    var remainingImages = new List<(string Key, Image Img)>();
+                    foreach (string existingKey in imgList.Images.Keys)
+                    {
+                        if (!orderedImages.Any(x => x.Key == existingKey))
+                        {
+                            remainingImages.Add((existingKey, new Bitmap(imgList.Images[existingKey])));
+                        }
+                    }
+
+                    imgList.Images.Clear();
+                    foreach (var item in orderedImages) imgList.Images.Add(item.Key, item.Img);
+                    foreach (var item in remainingImages) imgList.Images.Add(item.Key, item.Img);
+                }
+
+                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
+                {
+                    materialTabControl1.SelectedTab = previouslySelected;
+                }
+                else
+                {
+                    materialTabControl1.SelectedIndex = 0;
                 }
             }
-        }
+            finally
+            {
+                this.DrawerTabControl = materialTabControl1;
+                materialTabControl1.ResumeLayout();
 
-        private void UpdateVisibleTabs(List<string> allowedTabNames)
+                // Пересчитываем иконки для свёрнутого состояния меню
+                if (this.DrawerShowIconsWhenHidden)
+                {
+                    this.DrawerShowIconsWhenHidden = false;
+                    this.DrawerShowIconsWhenHidden = true;
+                }
+
+                // Размораживаем отрисовку и обновляем окно одним плавным кадром
+                SendMessage(this.Handle, WM_SETREDRAW, true, 0);
+                this.Refresh();
+            }
+        }
+        /*private void UpdateVisibleTabs(List<string> allowedTabNames)
+        {
+            SendMessage(this.Handle, WM_SETREDRAW, false, 0);
+
+            IntPtr handle = materialTabControl1.Handle;
+            materialTabControl1.SuspendLayout();
+            TabPage previouslySelected = materialTabControl1.SelectedTab;
+
+            this.DrawerTabControl = null;
+
+            try
+            {
+                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
+
+                // Запоминаем исходные ключи до удаления (на случай если Remove их сбросит)
+                var keys = allExtraTabs.ToDictionary(t => t, t => t.ImageKey);
+                
+                foreach (var tab in allExtraTabs)
+                {
+                    if (materialTabControl1.TabPages.Contains(tab))
+                        materialTabControl1.TabPages.Remove(tab);
+                }
+
+                materialTabControl1.SelectedIndex = 0;
+
+                int insertIndex = 2;
+                foreach (var tab in allExtraTabs)
+                {
+                    if (UserSession.IsSuperAdmin || allowedTabNames.Contains(tab.Name))
+                    {
+                        materialTabControl1.TabPages.Insert(insertIndex++, tab);
+
+                        // Передергиваем ImageKey, как вы заметили
+                        string key = keys[tab];
+                        tab.ImageKey = string.Empty;
+                        tab.ImageKey = key;
+                    }
+                }
+
+                // Выравниваем индексы в ImageList под текущий порядок видимых вкладок (0, 1, 2...),
+                // чтобы MaterialDrawer при отрисовке по индексу i всегда попадал в нужную иконку!
+                if (materialTabControl1.ImageList != null)
+                {
+                    var imgList = materialTabControl1.ImageList;
+                    // Собираем картинки видимых вкладок по их ImageKey
+                    var orderedImages = new List<(string Key, Image Img)>();
+                    foreach (TabPage visibleTab in materialTabControl1.TabPages)
+                    {
+                        if (!string.IsNullOrEmpty(visibleTab.ImageKey) && imgList.Images.ContainsKey(visibleTab.ImageKey))
+                        {
+                            orderedImages.Add((visibleTab.ImageKey, new Bitmap(imgList.Images[visibleTab.ImageKey])));
+                        }
+                    }
+
+                    // Перезаписываем первые N позиций ImageList, сохраняя остальные ключи в конце
+                    var remainingImages = new List<(string Key, Image Img)>();
+                    foreach (string existingKey in imgList.Images.Keys)
+                    {
+                        if (!orderedImages.Any(x => x.Key == existingKey))
+                        {
+                            remainingImages.Add((existingKey, new Bitmap(imgList.Images[existingKey])));
+                        }
+                    }
+
+                    imgList.Images.Clear();
+                    foreach (var item in orderedImages) imgList.Images.Add(item.Key, item.Img);
+                    foreach (var item in remainingImages) imgList.Images.Add(item.Key, item.Img);
+                }
+
+                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
+                {
+                    materialTabControl1.SelectedTab = previouslySelected;
+                }
+                else
+                {
+                    materialTabControl1.SelectedIndex = 0;
+                }
+            }
+            finally
+            {
+                this.DrawerTabControl = materialTabControl1;
+                //materialTabControl1.ResumeLayout();
+
+                // Принудительно заставляем MaterialDrawer пересчитать иконки для свёрнутого режима
+                if (this.DrawerShowIconsWhenHidden)
+                {
+                    this.DrawerShowIconsWhenHidden = false;
+                    this.DrawerShowIconsWhenHidden = true;
+                }
+
+                this.Invalidate(true);
+            }
+
+        }*/
+
+        /*private void UpdateVisibleTabs(List<string> allowedTabNames)
+        {
+            IntPtr handle = materialTabControl1.Handle;
+            materialTabControl1.SuspendLayout();
+            TabPage previouslySelected = materialTabControl1.SelectedTab;
+
+            // 1. Отвязываем Drawer ДО любых изменений вкладок
+            this.DrawerTabControl = null;
+
+            try
+            {
+                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
+                foreach (var tab in allExtraTabs)
+                {
+                    if (materialTabControl1.TabPages.Contains(tab))
+                        materialTabControl1.TabPages.Remove(tab);
+                }
+
+                materialTabControl1.SelectedIndex = 0;
+
+                materialTabControl1.ImageList = null;
+                materialTabControl1.ImageList = imageList;
+
+                // 2. Вставляем вкладки И СРАЗУ внутри этого же цикла возвращаем ImageKey
+                int insertIndex = 2;
+
+                foreach (var tab in allExtraTabs)
+                {
+                    if (UserSession.IsSuperAdmin || allowedTabNames.Contains(tab.Name))
+                    {
+                        materialTabControl1.TabPages.Insert(insertIndex++, tab);
+                        Console.WriteLine("1::::: " + tab.ImageKey);
+                        string key = tab.ImageKey;
+                        tab.ImageKey = string.Empty;
+                        tab.ImageKey = key;
+                        Console.WriteLine("1::::: " + tab.ImageKey);
+                        if (_initialTabIcons.TryGetValue(tab, out var info))
+                        {
+                            tab.ImageKey = info.Key;
+                            Console.WriteLine("2::::: " + tab.ImageKey);
+                        }
+                        Console.WriteLine("3::::: " + tab.ImageKey + "\n");
+                    }
+                }
+
+                // Гарантируем привязку ImageList ДО подключения DrawerTabControl
+                materialTabControl1.ImageList = imageList;
+
+                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
+                {
+                    materialTabControl1.SelectedTab = previouslySelected;
+                }
+                else
+                {
+                    materialTabControl1.SelectedIndex = 0;
+                }
+            }
+            finally
+            {
+                // 3. Подключаем Drawer обратно ТОЛЬКО В КОНЦЕ, когда у всех вкладок уже прописаны ImageKey!
+                this.DrawerTabControl = materialTabControl1;
+                materialTabControl1.ResumeLayout();
+                this.Invalidate(true);
+                this.Refresh();
+            }
+        }*/
+
+
+        /*private void UpdateVisibleTabs(List<string> allowedTabNames)
         {
             IntPtr handle = materialTabControl1.Handle;
             materialTabControl1.SuspendLayout();
@@ -5412,7 +5600,7 @@ namespace Production_planning
                 //
                 
                 materialTabControl1.ImageList = null;
-                materialTabControl1.ImageList = savedImageList;
+                materialTabControl1.ImageList = imageList;
 
                 foreach (var tab in allExtraTabs)
                 {
@@ -5421,9 +5609,16 @@ namespace Production_planning
 
                         if (_initialTabIcons.TryGetValue(tab, out var info))
                         {
+                            Console.WriteLine("\n " + tab.Name);
                             Console.WriteLine("1::::: " + tab.ImageKey);
+                            tab.ImageKey = null;
+                            Console.WriteLine("2::::: " + tab.ImageKey);
+                            tab.ImageIndex = imageList.Images.IndexOfKey(info.Key);
                             tab.ImageKey = info.Key;
+                            
+                            Console.WriteLine("3::::: " + tab.ImageKey);
 
+                            pictureBox1.Image = imageList.Images[tab.ImageKey];
                         }
                     }
                 }
@@ -5439,9 +5634,9 @@ namespace Production_planning
             }
             finally
             {
-                /*var savedImageList = materialTabControl1.ImageList;
+                *//*var savedImageList = materialTabControl1.ImageList;
                 materialTabControl1.ImageList = null;
-                materialTabControl1.ImageList = savedImageList;*/
+                materialTabControl1.ImageList = savedImageList;*//*
 
                 // 3. Возвращаем привязку — так как ImageList не очищался, все родные ключи на месте!
                 this.DrawerTabControl = drawer;
@@ -5450,8 +5645,9 @@ namespace Production_planning
 
                 drawer.Invalidate();
                 drawer.Refresh();
+                
             }
-        }
+        }*/
 
     }
 }
