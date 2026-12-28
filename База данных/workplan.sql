@@ -11,7 +11,7 @@
  Target Server Version : 80046 (8.0.46)
  File Encoding         : 65001
 
- Date: 27/12/2026 01:51:52
+ Date: 28/12/2026 06:16:25
 */
 
 SET NAMES utf8mb4;
@@ -808,12 +808,12 @@ DROP TABLE IF EXISTS `role_tab_permissions`;
 CREATE TABLE `role_tab_permissions`  (
   `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
   `role_code` enum('guest','worker','master','chief') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Роль пользователя',
-  `tab_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Системное имя вкладки (tabPage3, tabPage4...)',
-  `tab_title` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Понятное название раздела для настроек',
+  `tab_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Системное имя вкладки (tabPage3 - tabPage9)',
+  `tab_title` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Название раздела для настроек',
   `is_allowed` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 - показывать вкладку, 0 - скрывать',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_role_tab`(`role_code` ASC, `tab_name` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 29 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of role_tab_permissions
@@ -821,23 +821,31 @@ CREATE TABLE `role_tab_permissions`  (
 INSERT INTO `role_tab_permissions` VALUES (1, 'guest', 'tabPage3', 'Отсутствия', 0);
 INSERT INTO `role_tab_permissions` VALUES (2, 'guest', 'tabPage4', 'Сотрудники', 0);
 INSERT INTO `role_tab_permissions` VALUES (3, 'guest', 'tabPage5', 'Рабочие места', 0);
-INSERT INTO `role_tab_permissions` VALUES (4, 'guest', 'tabPage6', 'Данные', 0);
-INSERT INTO `role_tab_permissions` VALUES (5, 'guest', 'tabPage7', 'Параметры', 0);
-INSERT INTO `role_tab_permissions` VALUES (6, 'worker', 'tabPage3', 'Отсутствия', 0);
-INSERT INTO `role_tab_permissions` VALUES (7, 'worker', 'tabPage4', 'Сотрудники', 0);
-INSERT INTO `role_tab_permissions` VALUES (8, 'worker', 'tabPage5', 'Рабочие места', 0);
-INSERT INTO `role_tab_permissions` VALUES (9, 'worker', 'tabPage6', 'Данные', 0);
-INSERT INTO `role_tab_permissions` VALUES (10, 'worker', 'tabPage7', 'Параметры', 0);
-INSERT INTO `role_tab_permissions` VALUES (11, 'master', 'tabPage3', 'Отсутствия', 0);
-INSERT INTO `role_tab_permissions` VALUES (12, 'master', 'tabPage4', 'Сотрудники', 1);
-INSERT INTO `role_tab_permissions` VALUES (13, 'master', 'tabPage5', 'Рабочие места', 0);
-INSERT INTO `role_tab_permissions` VALUES (14, 'master', 'tabPage6', 'Данные', 0);
-INSERT INTO `role_tab_permissions` VALUES (15, 'master', 'tabPage7', 'Параметры', 0);
-INSERT INTO `role_tab_permissions` VALUES (16, 'chief', 'tabPage3', 'Отсутствия', 1);
-INSERT INTO `role_tab_permissions` VALUES (17, 'chief', 'tabPage4', 'Сотрудники', 1);
-INSERT INTO `role_tab_permissions` VALUES (18, 'chief', 'tabPage5', 'Рабочие места', 1);
-INSERT INTO `role_tab_permissions` VALUES (19, 'chief', 'tabPage6', 'Данные', 1);
-INSERT INTO `role_tab_permissions` VALUES (20, 'chief', 'tabPage7', 'Параметры', 1);
+INSERT INTO `role_tab_permissions` VALUES (4, 'guest', 'tabPage6', 'Параметры', 0);
+INSERT INTO `role_tab_permissions` VALUES (5, 'guest', 'tabPage7', 'Пользователи', 0);
+INSERT INTO `role_tab_permissions` VALUES (6, 'guest', 'tabPage8', 'Черновики назначений', 0);
+INSERT INTO `role_tab_permissions` VALUES (7, 'guest', 'tabPage9', 'Информация', 0);
+INSERT INTO `role_tab_permissions` VALUES (8, 'worker', 'tabPage3', 'Отсутствия', 0);
+INSERT INTO `role_tab_permissions` VALUES (9, 'worker', 'tabPage4', 'Сотрудники', 0);
+INSERT INTO `role_tab_permissions` VALUES (10, 'worker', 'tabPage5', 'Рабочие места', 0);
+INSERT INTO `role_tab_permissions` VALUES (11, 'worker', 'tabPage6', 'Параметры', 0);
+INSERT INTO `role_tab_permissions` VALUES (12, 'worker', 'tabPage7', 'Пользователи', 0);
+INSERT INTO `role_tab_permissions` VALUES (13, 'worker', 'tabPage8', 'Черновики назначений', 0);
+INSERT INTO `role_tab_permissions` VALUES (14, 'worker', 'tabPage9', 'Информация', 1);
+INSERT INTO `role_tab_permissions` VALUES (15, 'master', 'tabPage3', 'Отсутствия', 0);
+INSERT INTO `role_tab_permissions` VALUES (16, 'master', 'tabPage4', 'Сотрудники', 1);
+INSERT INTO `role_tab_permissions` VALUES (17, 'master', 'tabPage5', 'Рабочие места', 0);
+INSERT INTO `role_tab_permissions` VALUES (18, 'master', 'tabPage6', 'Параметры', 0);
+INSERT INTO `role_tab_permissions` VALUES (19, 'master', 'tabPage7', 'Пользователи', 0);
+INSERT INTO `role_tab_permissions` VALUES (20, 'master', 'tabPage8', 'Черновики назначений', 1);
+INSERT INTO `role_tab_permissions` VALUES (21, 'master', 'tabPage9', 'Информация', 1);
+INSERT INTO `role_tab_permissions` VALUES (22, 'chief', 'tabPage3', 'Отсутствия', 1);
+INSERT INTO `role_tab_permissions` VALUES (23, 'chief', 'tabPage4', 'Сотрудники', 1);
+INSERT INTO `role_tab_permissions` VALUES (24, 'chief', 'tabPage5', 'Рабочие места', 1);
+INSERT INTO `role_tab_permissions` VALUES (25, 'chief', 'tabPage6', 'Параметры', 1);
+INSERT INTO `role_tab_permissions` VALUES (26, 'chief', 'tabPage7', 'Пользователи', 1);
+INSERT INTO `role_tab_permissions` VALUES (27, 'chief', 'tabPage8', 'Черновики назначений', 1);
+INSERT INTO `role_tab_permissions` VALUES (28, 'chief', 'tabPage9', 'Информация', 1);
 
 -- ----------------------------
 -- Table structure for schedule_cycle_items
@@ -920,7 +928,7 @@ CREATE TABLE `schedule_overrides`  (
   UNIQUE INDEX `employee_id`(`employee_id` ASC, `override_date` ASC, `shift_id` ASC) USING BTREE,
   INDEX `fk_overrides_parent_shift`(`parent_plan_shift_id` ASC) USING BTREE,
   CONSTRAINT `fk_overrides_parent_shift` FOREIGN KEY (`parent_plan_shift_id`) REFERENCES `shift_definitions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 448 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 452 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of schedule_overrides
@@ -1203,6 +1211,9 @@ INSERT INTO `schedule_overrides` VALUES (444, 23, '2026-12-25', 2, 3, 2, NULL, 0
 INSERT INTO `schedule_overrides` VALUES (445, 29, '2026-12-23', 2, 3, 2, NULL, 0, 2);
 INSERT INTO `schedule_overrides` VALUES (446, 6, '2026-12-25', 2, 4, 2, NULL, 0, 2);
 INSERT INTO `schedule_overrides` VALUES (447, 22, '2026-12-25', 1, 2, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (448, 7, '2026-12-25', 1, 4, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (450, 7, '2026-12-27', 1, 3, 2, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (451, 7, '2026-12-26', 1, 3, 2, NULL, 0, NULL);
 
 -- ----------------------------
 -- Table structure for schedule_templates
@@ -1302,14 +1313,15 @@ CREATE TABLE `users`  (
   UNIQUE INDEX `employee_id`(`employee_id` ASC) USING BTREE,
   UNIQUE INDEX `telegram_id`(`telegram_id` ASC) USING BTREE,
   CONSTRAINT `fk_users_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of users
 -- ----------------------------
-INSERT INTO `users` VALUES (1, 'fox', '0sB8gfEAeZ1aiSXVgxz1VY7Nn/Spsz5PSbHx73FbLG4=', 'Q6fxVK1ZWMJYUzbeWJqM5yGgnbHntOX4JY47Tl9CfLc=', 1, 'active', 0, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-27 00:52:53', NULL, NULL);
-INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-27 01:20:28', NULL, NULL);
-INSERT INTO `users` VALUES (3, 'david', 'sCUwJOZ+Ori6Nc2cegHZc20leU+XttSCYdtlAL4GpaY=', 'QwJv5q9W4WCfi4YeRd9b08OnOKxeO5jgNt24999Wjyk=', 12, 'active', 0, NULL, NULL, NULL, '2026-12-26 23:14:23', '2026-12-27 01:08:18', NULL, NULL);
+INSERT INTO `users` VALUES (1, 'admin', 'C8S2hyYJ80kSz88IrGGCdCF4WKqqfFCKZ7ti8phU2S4=', 'eESVWqdidNN2Qcz1WyylJvKsOA/ZjRt6IRxpH9jw30o=', NULL, 'active', 1, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-28 06:08:02', '6tCxSGU5ZHI2pDwrb7ob8OWwSuzVLJysokQXEmQq4rY=', '2027-01-27 05:54:52');
+INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-28 01:49:38', NULL, NULL);
+INSERT INTO `users` VALUES (3, 'david', 'sCUwJOZ+Ori6Nc2cegHZc20leU+XttSCYdtlAL4GpaY=', 'QwJv5q9W4WCfi4YeRd9b08OnOKxeO5jgNt24999Wjyk=', 12, 'active', 0, NULL, NULL, NULL, '2026-12-26 23:14:23', '2026-12-28 02:03:51', NULL, NULL);
+INSERT INTO `users` VALUES (4, 'k', 'leP1GJiTsnTOoETRoyxMWHVVIiR51cB1Igs3FDrJQnM=', 'Ju1T1MhxJXMaI5Ko1n6UQXrpTvUdBGa5Xx0WdFpv80Q=', 11, 'active', 0, NULL, NULL, NULL, '2026-12-27 05:29:01', '2026-12-28 02:04:00', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for work_areas
