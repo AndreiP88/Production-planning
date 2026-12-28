@@ -5411,61 +5411,95 @@ namespace Production_planning
         // =========================================================================
         private async Task LoadUsersModerationGridAsync()
         {
-            var authService = new AuthService(parameter.GetMySQLConnectionString());
-            _usersModerationList = await authService.GetAllUsersForModerationAsync();
-
-            gridUsersModeration.SuspendLayout();
-            gridUsersModeration.Rows.Clear();
-            gridUsersModeration.Columns.Clear();
-
-            gridUsersModeration.Columns.Add("Login", "Логин");
-            gridUsersModeration.Columns.Add("Employee", "Привязанный сотрудник");
-            gridUsersModeration.Columns.Add("Position", "Должность");
-            gridUsersModeration.Columns.Add("Role", "Права доступа");
-            gridUsersModeration.Columns.Add("Status", "Статус");
-            gridUsersModeration.Columns.Add("LastLogin", "Последний вход");
-
-            gridUsersModeration.Columns["Login"].Width = 130;
-            gridUsersModeration.Columns["Employee"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            gridUsersModeration.Columns["Position"].Width = 160;
-            gridUsersModeration.Columns["Role"].Width = 165;
-            gridUsersModeration.Columns["Status"].Width = 180;
-            gridUsersModeration.Columns["LastLogin"].Width = 125;
-
-            gridUsersModeration.AlternatingRowsDefaultCellStyle = gridUsersModeration.DefaultCellStyle;
-            gridUsersModeration.RowHeadersVisible = false;
-            gridUsersModeration.AllowUserToAddRows = false;
-            gridUsersModeration.ReadOnly = true;
-            gridUsersModeration.MultiSelect = false;
-            gridUsersModeration.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-
-            foreach (var u in _usersModerationList)
+            try
             {
-                int idx = gridUsersModeration.Rows.Add();
-                var row = gridUsersModeration.Rows[idx];
+                var authService = new AuthService(parameter.GetMySQLConnectionString());
+                _usersModerationList = await authService.GetAllUsersForModerationAsync();
 
-                row.Tag = u.Id;
-                row.Cells["Login"].Value = u.Login;
-                row.Cells["Employee"].Value = u.EmployeeDisplay;
-                row.Cells["Position"].Value = u.PositionName ?? "—";
-                row.Cells["Role"].Value = u.RoleDisplay;
-                row.Cells["Status"].Value = u.StatusDisplay;
-                row.Cells["LastLogin"].Value = u.LastLoginAt.HasValue ? u.LastLoginAt.Value.ToString("dd.MM.yyyy HH:mm") : "Никогда";
+                gridUsersModeration.DefaultCellStyle.SelectionBackColor = gridUsersModeration.DefaultCellStyle.BackColor;
+                gridUsersModeration.DefaultCellStyle.SelectionForeColor = gridUsersModeration.DefaultCellStyle.ForeColor;
+                gridUsersModeration.AllowUserToResizeRows = false;
+                gridUsersModeration.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
 
-                // Подсвечиваем заявки, ожидающие модерации, мягким желтым цветом
-                if (u.AccountStatus == "pending")
+                gridUsersModeration.SuspendLayout();
+                gridUsersModeration.Rows.Clear();
+                gridUsersModeration.Columns.Clear();
+
+                gridUsersModeration.Columns.Add("Number", "№");
+                gridUsersModeration.Columns.Add("Login", "Логин");
+                gridUsersModeration.Columns.Add("Employee", "Привязанный сотрудник");
+                gridUsersModeration.Columns.Add("Position", "Должность");
+                gridUsersModeration.Columns.Add("Role", "Права доступа");
+                gridUsersModeration.Columns.Add("Status", "Статус");
+                gridUsersModeration.Columns.Add("LastLogin", "Последний вход");
+
+                int rowFirst = gridUsersModeration.Rows.Add();
+
+                gridUsersModeration.Rows[rowFirst].Height = 40;
+
+                GridHelper.MergeCells(gridUsersModeration, "№", rowFirst, 0, 1, 1, Color.Gray, Color.White, gridUsersModeration.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridUsersModeration, "Логин", rowFirst, 1, 1, 1, Color.Gray, Color.White, gridUsersModeration.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridUsersModeration, "Привязанный сотрудник", rowFirst, 2, 1, 1, Color.Gray, Color.White, gridUsersModeration.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridUsersModeration, "Должность", rowFirst, 3, 1, 1, Color.Gray, Color.White, gridUsersModeration.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridUsersModeration, "Права доступа", rowFirst, 4, 1, 1, Color.Gray, Color.White, gridUsersModeration.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridUsersModeration, "Статус", rowFirst, 5, 1, 1, Color.Gray, Color.White, gridUsersModeration.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridUsersModeration, "Последний вход", rowFirst, 6, 1, 1, Color.Gray, Color.White, gridUsersModeration.Font, StringAlignment.Center, StringAlignment.Center);
+
+                gridUsersModeration.Columns["Number"].Width = 20;
+                gridUsersModeration.Columns["Login"].Width = 200;
+                gridUsersModeration.Columns["Employee"].Width = 400;
+                gridUsersModeration.Columns["Position"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                gridUsersModeration.Columns["Role"].Width = 280;
+                gridUsersModeration.Columns["Status"].Width = 200;
+                gridUsersModeration.Columns["LastLogin"].Width = 140;
+
+                gridUsersModeration.AlternatingRowsDefaultCellStyle = gridUsersModeration.DefaultCellStyle;
+                gridUsersModeration.RowHeadersVisible = false;
+                gridUsersModeration.AllowUserToAddRows = false;
+                gridUsersModeration.ReadOnly = true;
+                gridUsersModeration.MultiSelect = false;
+                gridUsersModeration.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+                foreach (var u in _usersModerationList)
                 {
-                    row.DefaultCellStyle.BackColor = Color.FromArgb(255, 249, 196);
+                    int rowIndex = gridUsersModeration.Rows.Add();
+                    var row = gridUsersModeration.Rows[rowIndex];
+
+                    gridUsersModeration.Rows[rowIndex].Height = 30;
+
+                    GridHelper.MergeCells(gridUsersModeration, rowIndex.ToString(), rowIndex, 0, 1, 1, Color.Gray, Color.White, gridUsersModeration.Font, StringAlignment.Center, StringAlignment.Center);
+
+                    row.Tag = u.Id;
+                    row.Cells["Login"].Value = u.Login;
+                    row.Cells["Employee"].Value = u.EmployeeDisplay;
+                    row.Cells["Position"].Value = u.PositionName ?? "—";
+                    row.Cells["Role"].Value = u.RoleDisplay;
+                    row.Cells["Status"].Value = u.StatusDisplay;
+                    row.Cells["LastLogin"].Value = u.LastLoginAt.HasValue ? u.LastLoginAt.Value.ToString("dd.MM.yyyy HH:mm") : "Никогда";
+
+                    // Подсвечиваем заявки, ожидающие модерации, мягким желтым цветом
+                    if (u.AccountStatus == "pending")
+                    {
+                        row.DefaultCellStyle.BackColor = Color.FromArgb(255, 249, 196);
+                    }
+                    else if (u.AccountStatus == "blocked")
+                    {
+                        row.DefaultCellStyle.ForeColor = Color.Gray;
+                    }
                 }
-                else if (u.AccountStatus == "blocked")
-                {
-                    row.DefaultCellStyle.ForeColor = Color.Gray;
-                }
+
+                gridUsersModeration.ClearSelection();             
             }
-
-            gridUsersModeration.ClearSelection();
-            gridUsersModeration.ResumeLayout();
-            UpdateUserModerationButtons();
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки справочника полей: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                gridUsersModeration.ResumeLayout();
+                UpdateUserModerationButtons();
+                gridUsersModeration_SelectionChanged(null, null);
+            }
         }
         private void UpdateUserModerationButtons()
         {
@@ -5569,6 +5603,71 @@ namespace Production_planning
                 if (await authService.DeleteUserAccountAsync(id))
                 {
                     await LoadUsersModerationGridAsync();
+                }
+            }
+        }
+
+        private void gridUsersModeration_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.RowIndex <= 0) return;
+            // Игнорируем клики по шапке таблицы (индекс -1)
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            var grid = (DataGridView)sender;
+
+            // 1. Если кликнули по первой строке (индекс 0) — запрещаем её выделять
+            if (e.RowIndex == 0)
+            {
+                grid.ClearSelection();
+                return;
+            }
+
+            grid.Invalidate();
+        }
+
+        private void gridUsersModeration_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            if (e.RowIndex == 0) return;
+
+            var grid = (DataGridView)sender;
+
+            // ПРОВЕРКА №2: Проверяем, является ли текущая рисуемая строка АКТИВНОЙ (выбранной пользователем)
+            if (grid.CurrentRow != null && grid.CurrentRow.Index == e.RowIndex)
+            {
+                // Берем границы строки с небольшим отступом внутрь, чтобы линия не обрезалась
+                Rectangle bounds = new Rectangle(
+                    e.RowBounds.Left + 0,
+                    e.RowBounds.Top + 0,
+                    e.RowBounds.Width - 1,
+                    e.RowBounds.Height - 1
+                );
+
+                // Рисуем рамку ярким цветом для теста
+                using (Pen pen = new Pen(Color.Orange, 2))
+                {
+                    e.Graphics.DrawRectangle(pen, bounds);
+                }
+            }
+        }
+
+        private void gridUsersModeration_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            // Игнорируем шапку таблицы и пустые строки
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            // Находим ячейки, у которых задан кастомный цвет (например, колонка "Цвет индикатора" или дни в плане)
+            // Укажите здесь индекс или имя вашей цветной колонки (например, "Color" или индекс >= 4 для дней)
+            if (e.ColumnIndex == 3 || e.ColumnIndex >= 4)
+            {
+                // 🌟 ГЛАВНЫЙ СЕКРЕТ: Если ячейка выделена, мы принудительно заставляем WinForms
+                // использовать её оригинальный BackColor вместо системного SelectionBackColor!
+                if ((e.State & DataGridViewElementStates.Selected) != 0)
+                {
+                    // Задаем цвет фона выделения равным её собственному цвету ячейки
+                    e.CellStyle.SelectionBackColor = e.CellStyle.BackColor;
+
+                    // Цвет текста выделения делаем контрастным (черным)
+                    e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
                 }
             }
         }
