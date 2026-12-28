@@ -78,5 +78,14 @@ namespace data
             }
         }
     }
+    public class TabPermissionMatrixRow
+    {
+        public string TabName { get; set; }     // "tabPage3" .. "tabPage9"
+        public string TabTitle { get; set; }    // "Отсутствия", "Сотрудники" ...
+        public bool GuestAllowed { get; set; }
+        public bool WorkerAllowed { get; set; }
+        public bool MasterAllowed { get; set; }
+        public bool ChiefAllowed { get; set; }
+    }
 
 }

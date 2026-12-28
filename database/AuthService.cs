@@ -461,5 +461,51 @@ namespace Production_planning
             }
         }
 
+        /// <summary>
+        /// Загружает матрицу прав доступа к вкладкам по всем ролям
+        /// </summary>
+        public async Task<List<TabPermissionMatrixRow>> GetTabPermissionsMatrixAsync()
+        {
+            const string sql = @"
+                SELECT 
+                    tab_name AS TabName,
+                    MAX(tab_title) AS TabTitle,
+                    MAX(CASE WHEN role_code = 'guest' THEN is_allowed ELSE 0 END) AS GuestAllowed,
+                    MAX(CASE WHEN role_code = 'worker' THEN is_allowed ELSE 0 END) AS WorkerAllowed,
+                    MAX(CASE WHEN role_code = 'master' THEN is_allowed ELSE 0 END) AS MasterAllowed,
+                    MAX(CASE WHEN role_code = 'chief' THEN is_allowed ELSE 0 END) AS ChiefAllowed
+                FROM role_tab_permissions
+                GROUP BY tab_name
+                ORDER BY MIN(id) ASC;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                var result = await conn.QueryAsync<TabPermissionMatrixRow>(sql);
+                return result.ToList();
+            }
+        }
+
+        /// <summary>
+        /// Обновляет разрешение конкретной роли на доступ к конкретной вкладке
+        /// </summary>
+        public async Task<bool> UpdateTabPermissionAsync(string roleCode, string tabName, bool isAllowed)
+        {
+            const string sql = @"
+                UPDATE role_tab_permissions 
+                SET is_allowed = @IsAllowed 
+                WHERE role_code = @RoleCode AND tab_name = @TabName;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int rows = await conn.ExecuteAsync(sql, new
+                {
+                    RoleCode = roleCode,
+                    TabName = tabName,
+                    IsAllowed = isAllowed ? 1 : 0
+                });
+                return rows > 0;
+            }
+        }
+
     }
 }

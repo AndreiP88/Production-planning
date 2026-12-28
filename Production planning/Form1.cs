@@ -4108,6 +4108,13 @@ namespace Production_planning
                 await LoadContactTypesGridAsync();
                 dataGridViewContact_SelectionChanged(null, null);
             }
+
+            if (index == 4)
+            {
+                await LoadTabPermissionsMatrixAsync();
+                //dataGridViewContact_SelectionChanged(null, null);
+            }
+            
         }
 
         // =========================================================================
@@ -5178,6 +5185,131 @@ namespace Production_planning
         }
 
 
+        // =========================================================================
+        // ВИДИМОСТЬ ВКЛАДОК ДЛЯ ПОЛЬЗОВАТЕЛЕЙ
+        // =========================================================================
+        private bool _isLoadingPermissionsMatrix = false;
+
+        private async Task LoadTabPermissionsMatrixAsync()
+        {
+            _isLoadingPermissionsMatrix = true;
+
+            try
+            {
+                var authService = new AuthService(parameter.GetMySQLConnectionString());
+                var matrix = await authService.GetTabPermissionsMatrixAsync();
+
+                gridTabPermissions.SuspendLayout();
+                gridTabPermissions.Rows.Clear();
+                gridTabPermissions.Columns.Clear();
+
+                // 1. Колонка с названием вкладки (только для чтения)
+                var colTitle = new DataGridViewTextBoxColumn
+                {
+                    Name = "TabTitle",
+                    HeaderText = "Раздел программы",
+                    ReadOnly = true,
+                    AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+                };
+                gridTabPermissions.Columns.Add(colTitle);
+
+                // 2. Четыре колонки с чекбоксами по ролям (в Tag колонки кладем код роли в БД!)
+                AddRoleCheckBoxColumn("guest", "Гость");
+                AddRoleCheckBoxColumn("worker", "Сотрудник");
+                AddRoleCheckBoxColumn("master", "Мастер");
+                AddRoleCheckBoxColumn("chief", "Начальник / Диспетчер");
+
+                // Выравниваем стиль и шрифт строк
+                gridTabPermissions.AlternatingRowsDefaultCellStyle = gridTabPermissions.DefaultCellStyle;
+                gridTabPermissions.RowHeadersVisible = false;
+                gridTabPermissions.AllowUserToAddRows = false;
+                gridTabPermissions.AllowUserToResizeRows = false;
+                gridTabPermissions.SelectionMode = DataGridViewSelectionMode.CellSelect;
+
+                // Запрещаем редактировать матрицу обычным пользователям (на всякий случай)
+                gridTabPermissions.ReadOnly = !UserSession.IsChief;
+
+                foreach (var rowItem in matrix)
+                {
+                    int idx = gridTabPermissions.Rows.Add();
+                    var row = gridTabPermissions.Rows[idx];
+
+                    row.Tag = rowItem.TabName; // Сохраняем системное имя вкладки ("tabPage3" и т.д.)
+                    row.Cells["TabTitle"].Value = rowItem.TabTitle;
+                    row.Cells["guest"].Value = rowItem.GuestAllowed;
+                    row.Cells["worker"].Value = rowItem.WorkerAllowed;
+                    row.Cells["master"].Value = rowItem.MasterAllowed;
+                    row.Cells["chief"].Value = rowItem.ChiefAllowed;
+                }
+
+                gridTabPermissions.ClearSelection();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки матрицы прав: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                gridTabPermissions.ResumeLayout();
+                _isLoadingPermissionsMatrix = false;
+            }
+        }
+
+        private void AddRoleCheckBoxColumn(string roleCode, string headerText)
+        {
+            var col = new DataGridViewCheckBoxColumn
+            {
+                Name = roleCode,
+                HeaderText = headerText,
+                Width = 140,
+                ReadOnly = false
+            };
+            col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            gridTabPermissions.Columns.Add(col);
+        }
+        private void gridTabPermissions_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+        {
+            if (gridTabPermissions.IsCurrentCellDirty && gridTabPermissions.CurrentCell is DataGridViewCheckBoxCell)
+            {
+                gridTabPermissions.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            }
+        }
+
+        private async void gridTabPermissions_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (_isLoadingPermissionsMatrix || e.RowIndex < 0 || e.ColumnIndex <= 0) return;
+
+            var row = gridTabPermissions.Rows[e.RowIndex];
+            var col = gridTabPermissions.Columns[e.ColumnIndex];
+
+            string tabName = row.Tag?.ToString();
+            string roleCode = col.Name; // "guest", "worker", "master" или "chief"
+
+            if (string.IsNullOrEmpty(tabName) || string.IsNullOrEmpty(roleCode)) return;
+
+            bool isAllowed = Convert.ToBoolean(row.Cells[e.ColumnIndex].Value ?? false);
+
+            // Защита от случайного снятия галочки со вкладки "Пользователи" у Начальника, чтобы не потерять доступ к настройкам
+            if (roleCode == "chief" && tabName == "tabPage7" && !isAllowed && !UserSession.IsSuperAdmin)
+            {
+                MessageBox.Show("Нельзя отключить доступ к разделу «Пользователи» для своей же роли.",
+                    "Защита настроек", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+                _isLoadingPermissionsMatrix = true;
+                row.Cells[e.ColumnIndex].Value = true;
+                _isLoadingPermissionsMatrix = false;
+                return;
+            }
+
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            bool saved = await authService.UpdateTabPermissionAsync(roleCode, tabName, isAllowed);
+
+            // Если Начальник изменил права своей текущей роли — сразу применяем изменения к боковому меню!
+            if (saved && !UserSession.IsSuperAdmin && UserSession.SystemRole == roleCode)
+            {
+                await ApplyUserPermissions();
+            }
+        }
 
         // =========================================================================
         // АВТОРИЗАЦИЯ СОТРУДНИКА
@@ -5671,5 +5803,6 @@ namespace Production_planning
                 }
             }
         }
+
     }
 }
