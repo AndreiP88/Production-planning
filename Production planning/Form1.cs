@@ -59,6 +59,7 @@ namespace Production_planning
         private Dictionary<int, StatusColorStyle> _colorPalette = new Dictionary<int, StatusColorStyle>();
         private Dictionary<int, DataGridViewCellStyle> _cellStyles = new Dictionary<int, DataGridViewCellStyle>();
         private Dictionary<int, DataGridViewCellStyle> _sharedStyles = new Dictionary<int, DataGridViewCellStyle>();
+        private List<UserManagementItemModel> _usersModerationList = new List<UserManagementItemModel>();
         private int _lastSelectedRowIndex = -1;
         private int _lastSelectedColumnIndex = -1;
         private int _firstVisibleRowIndex = -1;
@@ -1948,6 +1949,12 @@ namespace Production_planning
             {
                 await UpdateDataTab();
             }
+
+            if (page == tabPage7)
+            {
+                await LoadUsersModerationGridAsync();
+            }
+            
         }
 
         
@@ -5398,256 +5405,172 @@ namespace Production_planning
                 this.Refresh();
             }
         }
-        /*private void UpdateVisibleTabs(List<string> allowedTabNames)
+
+        // =========================================================================
+        // МОДЕРАЦИЯ ПОЛЬЗОВАТЕЛЕЙ
+        // =========================================================================
+        private async Task LoadUsersModerationGridAsync()
         {
-            SendMessage(this.Handle, WM_SETREDRAW, false, 0);
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            _usersModerationList = await authService.GetAllUsersForModerationAsync();
 
-            IntPtr handle = materialTabControl1.Handle;
-            materialTabControl1.SuspendLayout();
-            TabPage previouslySelected = materialTabControl1.SelectedTab;
+            gridUsersModeration.SuspendLayout();
+            gridUsersModeration.Rows.Clear();
+            gridUsersModeration.Columns.Clear();
 
-            this.DrawerTabControl = null;
+            gridUsersModeration.Columns.Add("Login", "Логин");
+            gridUsersModeration.Columns.Add("Employee", "Привязанный сотрудник");
+            gridUsersModeration.Columns.Add("Position", "Должность");
+            gridUsersModeration.Columns.Add("Role", "Права доступа");
+            gridUsersModeration.Columns.Add("Status", "Статус");
+            gridUsersModeration.Columns.Add("LastLogin", "Последний вход");
 
-            try
+            gridUsersModeration.Columns["Login"].Width = 130;
+            gridUsersModeration.Columns["Employee"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            gridUsersModeration.Columns["Position"].Width = 160;
+            gridUsersModeration.Columns["Role"].Width = 165;
+            gridUsersModeration.Columns["Status"].Width = 180;
+            gridUsersModeration.Columns["LastLogin"].Width = 125;
+
+            gridUsersModeration.AlternatingRowsDefaultCellStyle = gridUsersModeration.DefaultCellStyle;
+            gridUsersModeration.RowHeadersVisible = false;
+            gridUsersModeration.AllowUserToAddRows = false;
+            gridUsersModeration.ReadOnly = true;
+            gridUsersModeration.MultiSelect = false;
+            gridUsersModeration.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            foreach (var u in _usersModerationList)
             {
-                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
+                int idx = gridUsersModeration.Rows.Add();
+                var row = gridUsersModeration.Rows[idx];
 
-                // Запоминаем исходные ключи до удаления (на случай если Remove их сбросит)
-                var keys = allExtraTabs.ToDictionary(t => t, t => t.ImageKey);
-                
-                foreach (var tab in allExtraTabs)
+                row.Tag = u.Id;
+                row.Cells["Login"].Value = u.Login;
+                row.Cells["Employee"].Value = u.EmployeeDisplay;
+                row.Cells["Position"].Value = u.PositionName ?? "—";
+                row.Cells["Role"].Value = u.RoleDisplay;
+                row.Cells["Status"].Value = u.StatusDisplay;
+                row.Cells["LastLogin"].Value = u.LastLoginAt.HasValue ? u.LastLoginAt.Value.ToString("dd.MM.yyyy HH:mm") : "Никогда";
+
+                // Подсвечиваем заявки, ожидающие модерации, мягким желтым цветом
+                if (u.AccountStatus == "pending")
                 {
-                    if (materialTabControl1.TabPages.Contains(tab))
-                        materialTabControl1.TabPages.Remove(tab);
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(255, 249, 196);
                 }
-
-                materialTabControl1.SelectedIndex = 0;
-
-                int insertIndex = 2;
-                foreach (var tab in allExtraTabs)
+                else if (u.AccountStatus == "blocked")
                 {
-                    if (UserSession.IsSuperAdmin || allowedTabNames.Contains(tab.Name))
-                    {
-                        materialTabControl1.TabPages.Insert(insertIndex++, tab);
-
-                        // Передергиваем ImageKey, как вы заметили
-                        string key = keys[tab];
-                        tab.ImageKey = string.Empty;
-                        tab.ImageKey = key;
-                    }
-                }
-
-                // Выравниваем индексы в ImageList под текущий порядок видимых вкладок (0, 1, 2...),
-                // чтобы MaterialDrawer при отрисовке по индексу i всегда попадал в нужную иконку!
-                if (materialTabControl1.ImageList != null)
-                {
-                    var imgList = materialTabControl1.ImageList;
-                    // Собираем картинки видимых вкладок по их ImageKey
-                    var orderedImages = new List<(string Key, Image Img)>();
-                    foreach (TabPage visibleTab in materialTabControl1.TabPages)
-                    {
-                        if (!string.IsNullOrEmpty(visibleTab.ImageKey) && imgList.Images.ContainsKey(visibleTab.ImageKey))
-                        {
-                            orderedImages.Add((visibleTab.ImageKey, new Bitmap(imgList.Images[visibleTab.ImageKey])));
-                        }
-                    }
-
-                    // Перезаписываем первые N позиций ImageList, сохраняя остальные ключи в конце
-                    var remainingImages = new List<(string Key, Image Img)>();
-                    foreach (string existingKey in imgList.Images.Keys)
-                    {
-                        if (!orderedImages.Any(x => x.Key == existingKey))
-                        {
-                            remainingImages.Add((existingKey, new Bitmap(imgList.Images[existingKey])));
-                        }
-                    }
-
-                    imgList.Images.Clear();
-                    foreach (var item in orderedImages) imgList.Images.Add(item.Key, item.Img);
-                    foreach (var item in remainingImages) imgList.Images.Add(item.Key, item.Img);
-                }
-
-                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
-                {
-                    materialTabControl1.SelectedTab = previouslySelected;
-                }
-                else
-                {
-                    materialTabControl1.SelectedIndex = 0;
+                    row.DefaultCellStyle.ForeColor = Color.Gray;
                 }
             }
-            finally
-            {
-                this.DrawerTabControl = materialTabControl1;
-                //materialTabControl1.ResumeLayout();
 
-                // Принудительно заставляем MaterialDrawer пересчитать иконки для свёрнутого режима
-                if (this.DrawerShowIconsWhenHidden)
-                {
-                    this.DrawerShowIconsWhenHidden = false;
-                    this.DrawerShowIconsWhenHidden = true;
-                }
-
-                this.Invalidate(true);
-            }
-
-        }*/
-
-        /*private void UpdateVisibleTabs(List<string> allowedTabNames)
+            gridUsersModeration.ClearSelection();
+            gridUsersModeration.ResumeLayout();
+            UpdateUserModerationButtons();
+        }
+        private void UpdateUserModerationButtons()
         {
-            IntPtr handle = materialTabControl1.Handle;
-            materialTabControl1.SuspendLayout();
-            TabPage previouslySelected = materialTabControl1.SelectedTab;
-
-            // 1. Отвязываем Drawer ДО любых изменений вкладок
-            this.DrawerTabControl = null;
-
-            try
+            if (gridUsersModeration.CurrentRow?.Tag == null)
             {
-                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
-                foreach (var tab in allExtraTabs)
-                {
-                    if (materialTabControl1.TabPages.Contains(tab))
-                        materialTabControl1.TabPages.Remove(tab);
-                }
-
-                materialTabControl1.SelectedIndex = 0;
-
-                materialTabControl1.ImageList = null;
-                materialTabControl1.ImageList = imageList;
-
-                // 2. Вставляем вкладки И СРАЗУ внутри этого же цикла возвращаем ImageKey
-                int insertIndex = 2;
-
-                foreach (var tab in allExtraTabs)
-                {
-                    if (UserSession.IsSuperAdmin || allowedTabNames.Contains(tab.Name))
-                    {
-                        materialTabControl1.TabPages.Insert(insertIndex++, tab);
-                        Console.WriteLine("1::::: " + tab.ImageKey);
-                        string key = tab.ImageKey;
-                        tab.ImageKey = string.Empty;
-                        tab.ImageKey = key;
-                        Console.WriteLine("1::::: " + tab.ImageKey);
-                        if (_initialTabIcons.TryGetValue(tab, out var info))
-                        {
-                            tab.ImageKey = info.Key;
-                            Console.WriteLine("2::::: " + tab.ImageKey);
-                        }
-                        Console.WriteLine("3::::: " + tab.ImageKey + "\n");
-                    }
-                }
-
-                // Гарантируем привязку ImageList ДО подключения DrawerTabControl
-                materialTabControl1.ImageList = imageList;
-
-                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
-                {
-                    materialTabControl1.SelectedTab = previouslySelected;
-                }
-                else
-                {
-                    materialTabControl1.SelectedIndex = 0;
-                }
+                btnApproveUser.Enabled = false;
+                btnToggleBlockUser.Enabled = false;
+                btnResetUserPassword.Enabled = false;
+                btnDeleteUser.Enabled = false;
+                return;
             }
-            finally
-            {
-                // 3. Подключаем Drawer обратно ТОЛЬКО В КОНЦЕ, когда у всех вкладок уже прописаны ImageKey!
-                this.DrawerTabControl = materialTabControl1;
-                materialTabControl1.ResumeLayout();
-                this.Invalidate(true);
-                this.Refresh();
-            }
-        }*/
 
+            ulong selectedId = (ulong)gridUsersModeration.CurrentRow.Tag;
+            var user = _usersModerationList.Find(x => x.Id == selectedId);
+            if (user == null) return;
 
-        /*private void UpdateVisibleTabs(List<string> allowedTabNames)
+            // Нельзя заблокировать или удалить самого себя или главного суперадмина
+            bool isSelfOrSuper = (user.Id == UserSession.UserId) || user.IsSuperAdmin;
+
+            btnApproveUser.Enabled = (user.AccountStatus == "pending");
+            btnToggleBlockUser.Enabled = !isSelfOrSuper && (user.AccountStatus != "pending");
+            btnToggleBlockUser.Text = (user.AccountStatus == "blocked") ? "Разблокировать" : "Заблокировать";
+
+            btnResetUserPassword.Enabled = !user.IsSuperAdmin || UserSession.IsSuperAdmin;
+            btnDeleteUser.Enabled = !isSelfOrSuper;
+        }
+        private void gridUsersModeration_SelectionChanged(object sender, EventArgs e)
         {
-            IntPtr handle = materialTabControl1.Handle;
-            materialTabControl1.SuspendLayout();
-            TabPage previouslySelected = materialTabControl1.SelectedTab;
+            UpdateUserModerationButtons();
+        }
 
-            var drawer = this.DrawerTabControl;
-            this.DrawerTabControl = null;
+        private async void btnApproveUser_Click(object sender, EventArgs e)
+        {
+            if (gridUsersModeration.CurrentRow?.Tag == null) return;
+            ulong id = (ulong)gridUsersModeration.CurrentRow.Tag;
 
-            try
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            if (await authService.SetUserAccountStatusAsync(id, "active"))
             {
-                //
-                //var savedImageList = materialTabControl1.ImageList;
-                SaveInitialTabIcons();
+                await LoadUsersModerationGridAsync();
+            }
+        }
 
-                // 1. Убираем динамические вкладки (кроме tabPage1 и tabPage2)
-                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
-                foreach (var tab in allExtraTabs)
+        private async void btnToggleBlockUser_Click(object sender, EventArgs e)
+        {
+            if (gridUsersModeration.CurrentRow?.Tag == null) return;
+            ulong id = (ulong)gridUsersModeration.CurrentRow.Tag;
+            var user = _usersModerationList.Find(x => x.Id == id);
+            if (user == null) return;
+
+            string nextStatus = (user.AccountStatus == "blocked") ? "active" : "blocked";
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+
+            if (await authService.SetUserAccountStatusAsync(id, nextStatus))
+            {
+                await LoadUsersModerationGridAsync();
+            }
+        }
+
+        private async void btnResetUserPassword_Click(object sender, EventArgs e)
+        {
+            if (gridUsersModeration.CurrentRow?.Tag == null) return;
+            ulong id = (ulong)gridUsersModeration.CurrentRow.Tag;
+            var user = _usersModerationList.Find(x => x.Id == id);
+            if (user == null) return;
+
+            // Используем встроенный InputBox или небольшую форму ввода нового пароля
+            string newPass = Microsoft.VisualBasic.Interaction.InputBox(
+                $"Введите новый временный пароль для пользователя «{user.Login}» (минимум 4 символа):",
+                "Сброс пароля", "");
+
+            if (string.IsNullOrWhiteSpace(newPass)) return;
+
+            if (newPass.Length < 4)
+            {
+                MessageBox.Show("Пароль должен содержать минимум 4 символа.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            if (await authService.AdminResetPasswordAsync(id, newPass))
+            {
+                MessageBox.Show($"Пароль для «{user.Login}» успешно обновлён!", "Готово", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private async void btnDeleteUser_Click(object sender, EventArgs e)
+        {
+            if (gridUsersModeration.CurrentRow?.Tag == null) return;
+            ulong id = (ulong)gridUsersModeration.CurrentRow.Tag;
+            var user = _usersModerationList.Find(x => x.Id == id);
+            if (user == null) return;
+
+            var confirm = MessageBox.Show(
+                $"Вы уверены, что хотите навсегда удалить учётную запись «{user.Login}»?\n(Сама карточка сотрудника при этом останется в базе).",
+                "Удаление учётной записи", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+            if (confirm == DialogResult.Yes)
+            {
+                var authService = new AuthService(parameter.GetMySQLConnectionString());
+                if (await authService.DeleteUserAccountAsync(id))
                 {
-                    if (materialTabControl1.TabPages.Contains(tab))
-                        materialTabControl1.TabPages.Remove(tab);
-                }
-
-                materialTabControl1.SelectedIndex = 0;
-                Console.WriteLine("1::::: " + materialTabControl1.ImageList);
-                // 2. Вставляем разрешённые вкладки и возвращаем им РОДНОЙ ImageKey (сам ImageList не трогаем!)
-                int insertIndex = 2;
-                foreach (var tab in allExtraTabs)
-                {
-                    if (UserSession.IsSuperAdmin || allowedTabNames.Contains(tab.Name))
-                    {
-                        materialTabControl1.TabPages.Insert(insertIndex++, tab);
-                    }
-                }
-
-                //
-                //
-                
-                materialTabControl1.ImageList = null;
-                materialTabControl1.ImageList = imageList;
-
-                foreach (var tab in allExtraTabs)
-                {
-                    if (UserSession.IsSuperAdmin || allowedTabNames.Contains(tab.Name))
-                    {
-
-                        if (_initialTabIcons.TryGetValue(tab, out var info))
-                        {
-                            Console.WriteLine("\n " + tab.Name);
-                            Console.WriteLine("1::::: " + tab.ImageKey);
-                            tab.ImageKey = null;
-                            Console.WriteLine("2::::: " + tab.ImageKey);
-                            tab.ImageIndex = imageList.Images.IndexOfKey(info.Key);
-                            tab.ImageKey = info.Key;
-                            
-                            Console.WriteLine("3::::: " + tab.ImageKey);
-
-                            pictureBox1.Image = imageList.Images[tab.ImageKey];
-                        }
-                    }
-                }
-
-                if (previouslySelected != null && materialTabControl1.TabPages.Contains(previouslySelected))
-                {
-                    materialTabControl1.SelectedTab = previouslySelected;
-                }
-                else
-                {
-                    materialTabControl1.SelectedIndex = 0;
+                    await LoadUsersModerationGridAsync();
                 }
             }
-            finally
-            {
-                *//*var savedImageList = materialTabControl1.ImageList;
-                materialTabControl1.ImageList = null;
-                materialTabControl1.ImageList = savedImageList;*//*
-
-                // 3. Возвращаем привязку — так как ImageList не очищался, все родные ключи на месте!
-                this.DrawerTabControl = drawer;
-                materialTabControl1.ResumeLayout();
-                this.Invalidate(true);
-
-                drawer.Invalidate();
-                drawer.Refresh();
-                
-            }
-        }*/
-
+        }
     }
 }
