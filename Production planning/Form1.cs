@@ -5234,10 +5234,6 @@ namespace Production_planning
 
                 gridTabPermissions.Columns["Number"].Width = 20;
                 gridTabPermissions.Columns["TabTitle"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-                gridTabPermissions.Columns["guest"].Width = 220;
-                gridTabPermissions.Columns["worker"].Width = 220;
-                gridTabPermissions.Columns["master"].Width = 220;
-                gridTabPermissions.Columns["chief"].Width = 220;
 
                 // Выравниваем стиль и шрифт строк
                 gridTabPermissions.DefaultCellStyle.SelectionBackColor = gridTabPermissions.DefaultCellStyle.BackColor;
@@ -5296,7 +5292,7 @@ namespace Production_planning
             {
                 Name = roleCode,
                 HeaderText = headerText,
-                Width = 150,
+                Width = 220,
                 ReadOnly = false
             };
 
