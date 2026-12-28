@@ -375,32 +375,32 @@ namespace Production_planning
         public async Task<List<UserManagementItemModel>> GetAllUsersForModerationAsync()
         {
             const string sql = @"
-        SELECT 
-            u.id AS Id,
-            u.login AS Login,
-            u.employee_id AS EmployeeId,
-            e.full_name AS EmployeeFullName,
-            p.name AS PositionName,
-            COALESCE(p.system_role, 'worker') AS SystemRole,
-            u.account_status AS AccountStatus,
-            u.is_superadmin AS IsSuperAdmin,
-            u.created_at AS CreatedAt,
-            u.last_login_at AS LastLoginAt
-        FROM users u
-        LEFT JOIN employees e ON u.employee_id = e.id
-        LEFT JOIN employee_position_assignments epa ON epa.id = (
-            SELECT id FROM employee_position_assignments 
-            WHERE employee_id = e.id AND valid_from <= CURDATE() 
-            ORDER BY valid_from DESC, id DESC LIMIT 1
-        )
-        LEFT JOIN positions p ON epa.position_id = p.id
-        ORDER BY 
-            CASE u.account_status 
-                WHEN 'pending' THEN 1 
-                WHEN 'active' THEN 2 
-                ELSE 3 
-            END ASC,
-            u.created_at DESC;";
+                SELECT 
+                    u.id AS Id,
+                    u.login AS Login,
+                    u.employee_id AS EmployeeId,
+                    e.full_name AS EmployeeFullName,
+                    p.name AS PositionName,
+                    COALESCE(p.system_role, 'worker') AS SystemRole,
+                    u.account_status AS AccountStatus,
+                    u.is_superadmin AS IsSuperAdmin,
+                    u.created_at AS CreatedAt,
+                    u.last_login_at AS LastLoginAt
+                FROM users u
+                LEFT JOIN employees e ON u.employee_id = e.id
+                LEFT JOIN employee_position_assignments epa ON epa.id = (
+                    SELECT id FROM employee_position_assignments 
+                    WHERE employee_id = e.id AND valid_from <= CURDATE() 
+                    ORDER BY valid_from DESC, id DESC LIMIT 1
+                )
+                LEFT JOIN positions p ON epa.position_id = p.id
+                ORDER BY 
+                    CASE u.account_status 
+                        WHEN 'pending' THEN 1 
+                        WHEN 'active' THEN 2 
+                        ELSE 3 
+                    END ASC,
+                    u.created_at DESC;";
 
             using (var conn = new MySqlConnection(_connectionString))
             {
@@ -434,12 +434,12 @@ namespace Production_planning
             string newHash = PasswordHelper.HashPassword(newPassword, newSalt);
 
             const string sql = @"
-        UPDATE users 
-        SET password_hash = @Hash, 
-            salt = @Salt,
-            remember_token_hash = NULL,
-            remember_expires_at = NULL
-        WHERE id = @Id;";
+                UPDATE users 
+                SET password_hash = @Hash, 
+                    salt = @Salt,
+                    remember_token_hash = NULL,
+                    remember_expires_at = NULL
+                WHERE id = @Id;";
 
             using (var conn = new MySqlConnection(_connectionString))
             {
