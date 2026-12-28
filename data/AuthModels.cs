@@ -1,4 +1,6 @@
-﻿namespace data
+﻿using System;
+
+namespace data
 {
     public class AuthResult
     {
@@ -30,6 +32,51 @@
         public bool IsSuperAdmin { get; set; }
         public string EmployeeFullName { get; set; }
         public string SystemRole { get; set; }
+    }
+    public class UserManagementItemModel
+    {
+        public ulong Id { get; set; }
+        public string Login { get; set; }
+        public ulong? EmployeeId { get; set; }
+        public string EmployeeFullName { get; set; }
+        public string PositionName { get; set; }
+        public string SystemRole { get; set; }
+        public string AccountStatus { get; set; } // 'pending', 'active', 'blocked'
+        public bool IsSuperAdmin { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? LastLoginAt { get; set; }
+
+        public string EmployeeDisplay => IsSuperAdmin
+            ? "Системный администратор (без привязки)"
+            : (string.IsNullOrEmpty(EmployeeFullName) ? "— Не привязан —" : EmployeeFullName);
+
+        public string RoleDisplay
+        {
+            get
+            {
+                if (IsSuperAdmin) return "Суперадмин";
+                switch (SystemRole)
+                {
+                    case "chief": return "Начальник / Диспетчер";
+                    case "master": return "Заместитель начальника / Мастер";
+                    default: return "Сотрудник (просмотр)";
+                }
+            }
+        }
+
+        public string StatusDisplay
+        {
+            get
+            {
+                switch (AccountStatus)
+                {
+                    case "pending": return "⏳ Ожидает подтверждения";
+                    case "active": return "✅ Активен";
+                    case "blocked": return "🚫 Заблокирован";
+                    default: return AccountStatus;
+                }
+            }
+        }
     }
 
 }
