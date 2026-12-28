@@ -5211,6 +5211,8 @@ namespace Production_planning
                     ReadOnly = true,
                     AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
                 };
+
+                gridTabPermissions.Columns.Add("Number", "№");
                 gridTabPermissions.Columns.Add(colTitle);
 
                 // 2. Четыре колонки с чекбоксами по ролям (в Tag колонки кладем код роли в БД!)
@@ -5219,7 +5221,27 @@ namespace Production_planning
                 AddRoleCheckBoxColumn("master", "Мастер");
                 AddRoleCheckBoxColumn("chief", "Начальник / Диспетчер");
 
+                int rowFirst = gridTabPermissions.Rows.Add();
+
+                gridTabPermissions.Rows[rowFirst].Height = 40;
+
+                GridHelper.MergeCells(gridTabPermissions, "№", rowFirst, 0, 1, 1, Color.Gray, Color.White, gridTabPermissions.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridTabPermissions, "Раздел программы", rowFirst, 1, 1, 1, Color.Gray, Color.White, gridTabPermissions.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridTabPermissions, "Гость", rowFirst, 2, 1, 1, Color.Gray, Color.White, gridTabPermissions.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridTabPermissions, "Сотрудник", rowFirst, 3, 1, 1, Color.Gray, Color.White, gridTabPermissions.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridTabPermissions, "Заместитель начальника / Мастер", rowFirst, 4, 1, 1, Color.Gray, Color.White, gridTabPermissions.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridTabPermissions, "Начальник / Диспетчер", rowFirst, 5, 1, 1, Color.Gray, Color.White, gridTabPermissions.Font, StringAlignment.Center, StringAlignment.Center);
+
+                gridTabPermissions.Columns["Number"].Width = 20;
+                gridTabPermissions.Columns["TabTitle"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                gridTabPermissions.Columns["guest"].Width = 220;
+                gridTabPermissions.Columns["worker"].Width = 220;
+                gridTabPermissions.Columns["master"].Width = 220;
+                gridTabPermissions.Columns["chief"].Width = 220;
+
                 // Выравниваем стиль и шрифт строк
+                gridTabPermissions.DefaultCellStyle.SelectionBackColor = gridTabPermissions.DefaultCellStyle.BackColor;
+                gridTabPermissions.DefaultCellStyle.SelectionForeColor = gridTabPermissions.DefaultCellStyle.ForeColor;
                 gridTabPermissions.AlternatingRowsDefaultCellStyle = gridTabPermissions.DefaultCellStyle;
                 gridTabPermissions.RowHeadersVisible = false;
                 gridTabPermissions.AllowUserToAddRows = false;
@@ -5231,8 +5253,12 @@ namespace Production_planning
 
                 foreach (var rowItem in matrix)
                 {
-                    int idx = gridTabPermissions.Rows.Add();
-                    var row = gridTabPermissions.Rows[idx];
+                    int rowIndex = gridTabPermissions.Rows.Add();
+                    var row = gridTabPermissions.Rows[rowIndex];
+
+                    gridTabPermissions.Rows[rowIndex].Height = 30;
+
+                    GridHelper.MergeCells(gridTabPermissions, rowIndex.ToString(), rowIndex, 0, 1, 1, Color.Gray, Color.White, gridTabPermissions.Font, StringAlignment.Center, StringAlignment.Center);
 
                     row.Tag = rowItem.TabName; // Сохраняем системное имя вкладки ("tabPage3" и т.д.)
                     row.Cells["TabTitle"].Value = rowItem.TabTitle;
@@ -5250,6 +5276,15 @@ namespace Production_planning
             }
             finally
             {
+                gridTabPermissions.AlternatingRowsDefaultCellStyle.Alignment = DataGridViewContentAlignment.NotSet;
+                foreach (DataGridViewColumn col in gridTabPermissions.Columns)
+                {
+                    if (col is DataGridViewCheckBoxColumn)
+                    {
+                        col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                    }
+                }
+
                 gridTabPermissions.ResumeLayout();
                 _isLoadingPermissionsMatrix = false;
             }
@@ -5261,12 +5296,17 @@ namespace Production_planning
             {
                 Name = roleCode,
                 HeaderText = headerText,
-                Width = 140,
+                Width = 150,
                 ReadOnly = false
             };
+
+            // Жестко фиксируем выравнивание по центру и для заголовка, и для самих ячеек с галочками
             col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
             gridTabPermissions.Columns.Add(col);
         }
+
         private void gridTabPermissions_CurrentCellDirtyStateChanged(object sender, EventArgs e)
         {
             if (gridTabPermissions.IsCurrentCellDirty && gridTabPermissions.CurrentCell is DataGridViewCheckBoxCell)
