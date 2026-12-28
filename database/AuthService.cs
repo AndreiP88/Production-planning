@@ -369,5 +369,97 @@ namespace Production_planning
             }
         }
 
+        /// <summary>
+        /// Загружает список всех учётных записей для таблицы модерации (заявки на подтверждение — первыми)
+        /// </summary>
+        public async Task<List<UserManagementItemModel>> GetAllUsersForModerationAsync()
+        {
+            const string sql = @"
+        SELECT 
+            u.id AS Id,
+            u.login AS Login,
+            u.employee_id AS EmployeeId,
+            e.full_name AS EmployeeFullName,
+            p.name AS PositionName,
+            COALESCE(p.system_role, 'worker') AS SystemRole,
+            u.account_status AS AccountStatus,
+            u.is_superadmin AS IsSuperAdmin,
+            u.created_at AS CreatedAt,
+            u.last_login_at AS LastLoginAt
+        FROM users u
+        LEFT JOIN employees e ON u.employee_id = e.id
+        LEFT JOIN employee_position_assignments epa ON epa.id = (
+            SELECT id FROM employee_position_assignments 
+            WHERE employee_id = e.id AND valid_from <= CURDATE() 
+            ORDER BY valid_from DESC, id DESC LIMIT 1
+        )
+        LEFT JOIN positions p ON epa.position_id = p.id
+        ORDER BY 
+            CASE u.account_status 
+                WHEN 'pending' THEN 1 
+                WHEN 'active' THEN 2 
+                ELSE 3 
+            END ASC,
+            u.created_at DESC;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                var result = await conn.QueryAsync<UserManagementItemModel>(sql);
+                return result.ToList();
+            }
+        }
+
+        /// <summary>
+        /// Изменяет статус учётной записи ('active' или 'blocked'). При блокировке сбрасывает токен автовхода.
+        /// </summary>
+        public async Task<bool> SetUserAccountStatusAsync(ulong targetUserId, string newStatus)
+        {
+            string sql = newStatus == "blocked"
+                ? "UPDATE users SET account_status = @Status, remember_token_hash = NULL, remember_expires_at = NULL WHERE id = @Id;"
+                : "UPDATE users SET account_status = @Status WHERE id = @Id;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int rows = await conn.ExecuteAsync(sql, new { Status = newStatus, Id = targetUserId });
+                return rows > 0;
+            }
+        }
+
+        /// <summary>
+        /// Принудительный сброс пароля администратором (без проверки старого пароля)
+        /// </summary>
+        public async Task<bool> AdminResetPasswordAsync(ulong targetUserId, string newPassword)
+        {
+            string newSalt = PasswordHelper.GenerateSalt();
+            string newHash = PasswordHelper.HashPassword(newPassword, newSalt);
+
+            const string sql = @"
+        UPDATE users 
+        SET password_hash = @Hash, 
+            salt = @Salt,
+            remember_token_hash = NULL,
+            remember_expires_at = NULL
+        WHERE id = @Id;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int rows = await conn.ExecuteAsync(sql, new { Hash = newHash, Salt = newSalt, Id = targetUserId });
+                return rows > 0;
+            }
+        }
+
+        /// <summary>
+        /// Удаление учётной записи
+        /// </summary>
+        public async Task<bool> DeleteUserAccountAsync(ulong targetUserId)
+        {
+            const string sql = "DELETE FROM users WHERE id = @Id AND is_superadmin = 0;";
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int rows = await conn.ExecuteAsync(sql, new { Id = targetUserId });
+                return rows > 0;
+            }
+        }
+
     }
 }
