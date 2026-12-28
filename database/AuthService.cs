@@ -352,7 +352,7 @@ namespace Production_planning
             // Суперадмин видит все вкладки без ограничений
             if (UserSession.IsSuperAdmin)
             {
-                return new List<string> { "tabPage3", "tabPage4", "tabPage5", "tabPage6", "tabPage7" };
+                return new List<string> { "tabPage3", "tabPage4", "tabPage5", "tabPage6", "tabPage7", "tabPage8", "tabPage9" };
             }
 
             string currentRole = !UserSession.IsAuthenticated ? "guest" : UserSession.SystemRole;

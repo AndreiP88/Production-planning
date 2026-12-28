@@ -5317,7 +5317,7 @@ namespace Production_planning
 
             try
             {
-                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7 };
+                TabPage[] allExtraTabs = { tabPage3, tabPage4, tabPage5, tabPage6, tabPage7, tabPage8, tabPage9 };
 
                 // Запоминаем исходные ключи до удаления
                 var keys = allExtraTabs.ToDictionary(t => t, t => t.ImageKey);
