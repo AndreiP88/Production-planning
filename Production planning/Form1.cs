@@ -60,6 +60,7 @@ namespace Production_planning
         private Dictionary<int, DataGridViewCellStyle> _cellStyles = new Dictionary<int, DataGridViewCellStyle>();
         private Dictionary<int, DataGridViewCellStyle> _sharedStyles = new Dictionary<int, DataGridViewCellStyle>();
         private List<UserManagementItemModel> _usersModerationList = new List<UserManagementItemModel>();
+        private List<DraftOverrideItemModel> _draftsList = new List<DraftOverrideItemModel>();
         private int _lastSelectedRowIndex = -1;
         private int _lastSelectedColumnIndex = -1;
         private int _firstVisibleRowIndex = -1;
@@ -1954,7 +1955,11 @@ namespace Production_planning
             {
                 await LoadUsersModerationGridAsync();
             }
-            
+
+            if (page == tabPage8)
+            {
+                await LoadDraftsGridAsync();
+            }
         }
 
         
@@ -5836,6 +5841,221 @@ namespace Production_planning
 
                     // Цвет текста выделения делаем контрастным (черным)
                     e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
+                }
+            }
+        }
+
+
+        // =========================================================================
+        // ЧЕРНОВИКИ НАЗНАЧЕНИЙ
+        // =========================================================================
+        private async Task LoadDraftsGridAsync()
+        {
+            try
+            {
+                var service = new EmployeeManagementService(parameter.GetMySQLConnectionString());
+                _draftsList = await service.GetAllDraftOverridesAsync();
+
+                gridDrafts.DefaultCellStyle.SelectionBackColor = gridDrafts.DefaultCellStyle.BackColor;
+                gridDrafts.DefaultCellStyle.SelectionForeColor = gridDrafts.DefaultCellStyle.ForeColor;
+                gridDrafts.AllowUserToResizeRows = false;
+                gridDrafts.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+
+                gridDrafts.SuspendLayout();
+                gridDrafts.Rows.Clear();
+                gridDrafts.Columns.Clear();
+
+                gridDrafts.Columns.Add("Number", "№");
+                gridDrafts.Columns.Add("Date", "Дата");
+                gridDrafts.Columns.Add("Shift", "Смена");
+                gridDrafts.Columns.Add("Employee", "Сотрудник");
+                gridDrafts.Columns.Add("Equip", "Рабочее место");
+                gridDrafts.Columns.Add("Type", "Тип корректировки");
+                gridDrafts.Columns.Add("Comment", "Комментарий мастера");
+
+                int rowFirst = gridDrafts.Rows.Add();
+
+                gridDrafts.Rows[rowFirst].Height = 40;
+
+                GridHelper.MergeCells(gridDrafts, "№", rowFirst, 0, 1, 1, Color.Gray, Color.White, gridDrafts.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridDrafts, "Дата", rowFirst, 1, 1, 1, Color.Gray, Color.White, gridDrafts.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridDrafts, "Смена", rowFirst, 2, 1, 1, Color.Gray, Color.White, gridDrafts.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridDrafts, "Сотрудник", rowFirst, 3, 1, 1, Color.Gray, Color.White, gridDrafts.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridDrafts, "Рабочее место", rowFirst, 4, 1, 1, Color.Gray, Color.White, gridDrafts.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridDrafts, "Тип корректировки", rowFirst, 5, 1, 1, Color.Gray, Color.White, gridDrafts.Font, StringAlignment.Center, StringAlignment.Center);
+                GridHelper.MergeCells(gridDrafts, "Комментарий мастера", rowFirst, 6, 1, 1, Color.Gray, Color.White, gridDrafts.Font, StringAlignment.Center, StringAlignment.Center);
+
+                gridDrafts.Columns["Number"].Width = 20;
+                gridDrafts.Columns["Date"].Width = 95;
+                gridDrafts.Columns["Shift"].Width = 120;
+                gridDrafts.Columns["Employee"].Width = 210;
+                gridDrafts.Columns["Equip"].Width = 200;
+                gridDrafts.Columns["Type"].Width = 400;
+                gridDrafts.Columns["Comment"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+
+                gridDrafts.AlternatingRowsDefaultCellStyle = gridDrafts.DefaultCellStyle;
+                gridDrafts.RowHeadersVisible = false;
+                gridDrafts.AllowUserToAddRows = false;
+                gridDrafts.AllowUserToResizeRows = false;
+                gridDrafts.ReadOnly = true;
+                gridDrafts.MultiSelect = true; // Разрешаем массовое выделение строк!
+                gridDrafts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+                foreach (var item in _draftsList)
+                {
+                    int rowIndex = gridDrafts.Rows.Add();
+                    var row = gridDrafts.Rows[rowIndex];
+
+                    gridDrafts.Rows[rowIndex].Height = 30;
+
+                    GridHelper.MergeCells(gridDrafts, rowIndex.ToString(), rowIndex, 0, 1, 1, Color.Gray, Color.White, gridDrafts.Font, StringAlignment.Center, StringAlignment.Center);
+
+                    row.Tag = item.Id;
+                    row.Cells["Date"].Value = item.OverrideDate.ToString("dd.MM.yyyy");
+                    row.Cells["Shift"].Value = item.ShiftName;
+                    row.Cells["Employee"].Value = item.EmployeeFullName;
+                    row.Cells["Equip"].Value = item.EquipmentName;
+                    row.Cells["Type"].Value = item.ActionTypeDisplay;
+                    row.Cells["Comment"].Value = item.Comment;
+
+                    // Отмены подсвечиваем мягким розовым оттенком, назначения — желтым
+                    row.DefaultCellStyle.BackColor = item.ActionTypeDisplay.StartsWith("Отмена")
+                        ? Color.FromArgb(255, 235, 238)
+                        : Color.FromArgb(255, 253, 231);
+                }
+
+                // Обновляем заголовок вкладки со счётчиком активных черновиков
+                tabPage8.Text = _draftsList.Count > 0
+                    ? $"Черновики назначений ({_draftsList.Count})"
+                    : "Черновики назначений";
+
+                gridDrafts.ClearSelection();
+                UpdateDraftsActionButtons();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки черновиков: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                gridDrafts.ResumeLayout();
+            }
+        }
+        private void UpdateDraftsActionButtons()
+        {
+            int selectedCount = gridDrafts.SelectedRows.Count;
+            bool hasSelection = selectedCount > 0;
+
+            // Утверждать может ТОЛЬКО Начальник / Диспетчер / Суперадмин
+            btnApproveDrafts.Visible = UserSession.IsChief;
+            btnApproveDrafts.Enabled = UserSession.IsChief && hasSelection;
+            btnApproveDrafts.Text = selectedCount > 1 ? $"Утвердить ({selectedCount})" : "Утвердить";
+
+            // Отклонять/удалять могут и Диспетчер, и Мастер (если хочет отозвать свой черновик)
+            btnRejectDrafts.Enabled = UserSession.CanAssignStaff && hasSelection;
+            btnRejectDrafts.Text = selectedCount > 1 ? $"Отклонить ({selectedCount})" : "Отклонить";
+        }
+
+        private List<ulong> GetSelectedDraftIds()
+        {
+            var ids = new List<ulong>();
+            foreach (DataGridViewRow row in gridDrafts.SelectedRows)
+            {
+                if (row.Tag is ulong id)
+                {
+                    ids.Add(id);
+                }
+            }
+            return ids;
+        }
+        private void gridDrafts_SelectionChanged(object sender, EventArgs e)
+        {
+            UpdateDraftsActionButtons();
+        }
+
+        private async void btnApproveDrafts_Click(object sender, EventArgs e)
+        {
+            var ids = GetSelectedDraftIds();
+            if (ids.Count == 0) return;
+
+            var confirm = MessageBox.Show(
+                $"Утвердить выбранные назначения ({ids.Count} шт.)? Они сразу попадут в рабочий план и табель.",
+                "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+            if (confirm != DialogResult.Yes) return;
+
+            var service = new EmployeeManagementService(parameter.GetMySQLConnectionString());
+            if (await service.ApproveDraftsBatchAsync(ids))
+            {
+                await LoadDraftsGridAsync();
+            }
+        }
+
+        private async void btnRejectDrafts_Click(object sender, EventArgs e)
+        {
+            var ids = GetSelectedDraftIds();
+            if (ids.Count == 0) return;
+
+            var confirm = MessageBox.Show(
+                $"Отклонить и удалить выбранные черновики ({ids.Count} шт.)?",
+                "Отклонение черновиков", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+            if (confirm != DialogResult.Yes) return;
+
+            var service = new EmployeeManagementService(parameter.GetMySQLConnectionString());
+            if (await service.RejectDraftsBatchAsync(ids))
+            {
+                await LoadDraftsGridAsync();
+            }
+        }
+
+        private async void btnRefreshDrafts_Click(object sender, EventArgs e)
+        {
+            await LoadDraftsGridAsync();
+        }
+
+        private void gridDrafts_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            // Игнорируем только клики по шапке таблицы (индекс -1)
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            // Перерисовываем таблицу, чтобы рамки обновились сразу при клике с Ctrl/Shift
+            ((DataGridView)sender).Invalidate();
+        }
+
+        private void gridDrafts_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            // Применяем ко ВСЕМ колонкам строки (убрали ограничение e.ColumnIndex >= 4)
+            if ((e.State & DataGridViewElementStates.Selected) != 0)
+            {
+                // Подменяем синий фон выделения на родной цвет строки (желтый или розовый)
+                Color rowBackColor = e.CellStyle.BackColor.IsEmpty ? Color.White : e.CellStyle.BackColor;
+                e.CellStyle.SelectionBackColor = rowBackColor;
+                e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
+            }
+        }
+
+        private void gridDrafts_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            var grid = (DataGridView)sender;
+
+            // Проверяем, входит ли рисуемая строка в число ВЫДЕЛЕННЫХ (работает для 1, 2, 5... строк!)
+            if (grid.Rows[e.RowIndex].Selected)
+            {
+                Rectangle bounds = new Rectangle(
+                    e.RowBounds.Left,
+                    e.RowBounds.Top,
+                    e.RowBounds.Width - 1,
+                    e.RowBounds.Height - 1
+                );
+
+                using (Pen pen = new Pen(Color.Orange, 2))
+                {
+                    e.Graphics.DrawRectangle(pen, bounds);
                 }
             }
         }

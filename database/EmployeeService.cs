@@ -1737,5 +1737,129 @@ namespace Production_planning
                 return rows > 0;
             }
         }
+
+        /// <summary>
+        /// Загружает все черновики назначений, переводов и отмен (status < 2) с подробной детализацией
+        /// </summary>
+        public async Task<List<DraftOverrideItemModel>> GetAllDraftOverridesAsync()
+        {
+            const string sql = @"
+                SELECT 
+                    ovr.id AS Id,
+                    ovr.override_date AS OverrideDate,
+                    sd.name AS ShiftName,
+                    e.full_name AS EmployeeFullName,
+                    COALESCE(eq.name, '—') AS EquipmentName,
+            
+                    CASE 
+                        -- 1. Отмена смены
+                        WHEN ovr.is_cancellation = 1 THEN 'Отмена смены'
+                
+                        -- 2. Перевод в ДРУГУЮ смену (указываем исходную смену и родной станок)
+                        WHEN ovr.parent_plan_shift_id IS NOT NULL AND ovr.parent_plan_shift_id != ovr.shift_id 
+                            THEN CONCAT(
+                                'Перевод (с ', COALESCE(sd_parent.name, '?'),
+                                CASE WHEN eq_base.name IS NOT NULL THEN CONCAT(', ', eq_base.name) ELSE '' END,
+                                ')'
+                            )
+                
+                        -- 3. Вызов во время отсутствия (подставляем название из absence_types)
+                        WHEN abt.name IS NOT NULL 
+                            THEN CONCAT('Доп. смена (', abt.name, ')')
+                
+                        -- 4. Перевод на другое рабочее место в рамках СВОЕЙ смены (указываем исходный станок)
+                        WHEN EXISTS (
+                            SELECT 1 
+                            FROM employee_schedule_assignments esa
+                            JOIN schedule_templates st ON esa.template_id = st.id
+                            JOIN schedule_cycles sc ON st.cycle_id = sc.id
+                            JOIN schedule_cycle_items sci ON sci.cycle_id = sc.id 
+                                AND sci.day_number = (((DATEDIFF(ovr.override_date, st.base_date) % sc.cycle_length) + sc.cycle_length) % sc.cycle_length + 1)
+                            WHERE esa.id = (
+                                SELECT id FROM employee_schedule_assignments 
+                                WHERE employee_id = ovr.employee_id AND valid_from <= ovr.override_date 
+                                ORDER BY valid_from DESC, id DESC LIMIT 1
+                            )
+                            AND sci.shift_id = ovr.shift_id
+                        ) THEN CONCAT(
+                            'Перевод на др. раб. место',
+                            CASE WHEN eq_base.name IS NOT NULL THEN CONCAT(' (с ', eq_base.name, ')') ELSE '' END
+                        )
+                
+                        -- 5. Обычная дополнительная смена (выход в выходной или сверхурочно)
+                        ELSE 'Дополнительная смена'
+                    END AS ActionTypeDisplay,
+
+                    ovr.comment AS Comment
+                FROM schedule_overrides ovr
+                JOIN employees e ON ovr.employee_id = e.id
+                JOIN shift_definitions sd ON ovr.shift_id = sd.id
+                LEFT JOIN shift_definitions sd_parent ON ovr.parent_plan_shift_id = sd_parent.id
+                LEFT JOIN equipment eq ON ovr.equipment_id = eq.id
+
+                -- Подтягиваем активное отсутствие на дату черновика (если есть)
+                LEFT JOIN absences a ON a.id = (
+                    SELECT id FROM absences 
+                    WHERE employee_id = ovr.employee_id 
+                      AND ovr.override_date >= start_date 
+                      AND (end_date IS NULL OR ovr.override_date <= end_date)
+                    ORDER BY start_date DESC LIMIT 1
+                )
+                LEFT JOIN absence_types abt ON a.type_id = abt.id
+
+                -- Подтягиваем штатное рабочее место сотрудника на дату черновика
+                LEFT JOIN employee_equipment_assignments eea ON eea.id = (
+                    SELECT id FROM employee_equipment_assignments 
+                    WHERE employee_id = ovr.employee_id 
+                      AND valid_from <= ovr.override_date 
+                    ORDER BY valid_from DESC, id DESC LIMIT 1
+                )
+                LEFT JOIN equipment eq_base ON eea.equipment_id = eq_base.id
+
+                WHERE ovr.status < 2
+                ORDER BY ovr.override_date ASC, sd.shift_number ASC, e.full_name ASC;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                var result = await conn.QueryAsync<DraftOverrideItemModel>(sql);
+                return result.ToList();
+            }
+        }
+
+
+        /// <summary>
+        /// Утверждает список черновиков (переводит status в 2)
+        /// </summary>
+        public async Task<bool> ApproveDraftsBatchAsync(IEnumerable<ulong> overrideIds)
+        {
+            var ids = overrideIds?.ToList();
+            if (ids == null || ids.Count == 0) return false;
+
+            const string sql = "UPDATE schedule_overrides SET status = 2 WHERE id IN @Ids;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int rows = await conn.ExecuteAsync(sql, new { Ids = ids });
+                return rows > 0;
+            }
+        }
+
+        /// <summary>
+        /// Отклоняет (удаляет) выбранные черновики
+        /// </summary>
+        public async Task<bool> RejectDraftsBatchAsync(IEnumerable<ulong> overrideIds)
+        {
+            var ids = overrideIds?.ToList();
+            if (ids == null || ids.Count == 0) return false;
+
+            const string sql = "DELETE FROM schedule_overrides WHERE id IN @Ids AND status < 2;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                int rows = await conn.ExecuteAsync(sql, new { Ids = ids });
+                return rows > 0;
+            }
+        }
+
     }
 }

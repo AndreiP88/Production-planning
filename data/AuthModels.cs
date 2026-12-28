@@ -87,5 +87,16 @@ namespace data
         public bool MasterAllowed { get; set; }
         public bool ChiefAllowed { get; set; }
     }
+    public class DraftOverrideItemModel
+    {
+        public ulong Id { get; set; }
+        public DateTime OverrideDate { get; set; }
+        public string ShiftName { get; set; }
+        public string EmployeeFullName { get; set; }
+        public string EquipmentName { get; set; }
+        public string ActionTypeDisplay { get; set; } // Перевод, доп. смена, отмена и т.д.
+        public string Comment { get; set; }
+        public string CreatedByName { get; set; }     // Кто создал заявку (если поле есть в БД)
+    }
 
 }
