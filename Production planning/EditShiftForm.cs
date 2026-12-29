@@ -33,6 +33,7 @@ namespace Production_planning
         private async void EditShiftForm_LoadAsync(object sender, EventArgs e)
         {
             //ConnectionParameter parameter = new ConnectionParameter();
+            btnManageEquipment.Enabled = UserSession.IsChief;
 
             try
             {

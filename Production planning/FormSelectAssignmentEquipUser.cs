@@ -131,8 +131,17 @@ namespace Production_planning
 
                 if (equipStatus.IsCancelled)
                 {
+                    if (!UserSession.IsChief)
+                    {
+                        MessageBox.Show(
+                            $"На {_date:dd.MM.yyyy} ({newShiftName}) работа «{newEquipmentName}» ОТМЕНЕНА.\n\n" +
+                            "Восстановить работу и назначить персонал может только Начальник или Диспетчер.",
+                            "Недостаточно прав", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
                     var askRestore = MessageBox.Show(
-                        $"На {_date:dd.MM.yyyy} ({newShiftName}) работа «{newEquipmentName}» ОТМЕНЕНА.\n\n" +
+                        $"На {_date:dd.MM.yyyy} ({newShiftName}) работа станка «{newEquipmentName}» ОТМЕНЕНА.\n\n" +
                         "Восстановить работу и назначить сотрудника?",
                         "Смена отменена", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
@@ -141,6 +150,15 @@ namespace Production_planning
                 }
                 else if (equipStatus.StaffingMode == "manual_only" && !equipStatus.EdpId.HasValue)
                 {
+                    if (!UserSession.IsChief)
+                    {
+                        MessageBox.Show(
+                            $"Рабочее место «{newEquipmentName}» работает по ручному назначению, и смена на {_date:dd.MM.yyyy} ({newShiftName}) ещё НЕ АКТИВИРОВАНА.\n\n" +
+                            "Активировать смену может только Начальник или Диспетчер.",
+                            "Недостаточно прав", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
                     var askManual = MessageBox.Show(
                         $"Рабочее место «{newEquipmentName}» работает по ручному назначению, и смена на {_date:dd.MM.yyyy} ({newShiftName}) ещё НЕ АКТИВИРОВАНА.\n\n" +
                         "Активировать смену и назначить сотрудника?",
@@ -151,8 +169,17 @@ namespace Production_planning
                 }
                 else if (!equipStatus.IsWorkingByPlan && !equipStatus.EdpId.HasValue)
                 {
+                    if (!UserSession.IsChief)
+                    {
+                        MessageBox.Show(
+                            $"По графику «{newEquipmentName}» в эту смену ({_date:dd.MM.yyyy}, {newShiftName}) не работает.\n\n" +
+                            "Активировать внеплановую смену может только Начальник или Диспетчер.",
+                            "Недостаточно прав", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
                     var askOffPlan = MessageBox.Show(
-                        $"По графику рабочее место «{newEquipmentName}» в эту смену ({_date:dd.MM.yyyy}, {newShiftName}) не работает.\n\n" +
+                        $"По графику «{newEquipmentName}» в эту смену ({_date:dd.MM.yyyy}, {newShiftName}) не работает.\n\n" +
                         "Активировать внеплановую смену и назначить сотрудника?",
                         "Вне графика", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
@@ -160,6 +187,7 @@ namespace Production_planning
                     needActivateEquipment = true;
                 }
             }
+
 
             // -----------------------------------------------------------------
             // 1. ОПРЕДЕЛЕНИЕ ПАРАМЕТРОВ ПЕРЕВОДА / НАЗНАЧЕНИЯ ПО РЕЖИМУ ФОРМЫ
@@ -263,17 +291,19 @@ namespace Production_planning
             }
 
             // -----------------------------------------------------------------
-            // 2. АКТИВАЦИЯ СТАНКА (ЕСЛИ НУЖНО) И СОХРАНЕНИЕ ЗАПИСИ В БД
+            // 2. АКТИВАЦИЯ СТАНКА (ТОЛЬКО ДЛЯ НАЧАЛЬНИКА/ДИСПЕТЧЕРА) И СОХРАНЕНИЕ В БД
             // -----------------------------------------------------------------
             try
             {
                 buttonAdd.Enabled = false;
 
-                if (needActivateEquipment && equipStatus != null)
+                if (needActivateEquipment && equipStatus != null && UserSession.IsChief)
                 {
                     await reportEquip.ActivateEquipmentShiftAsync(targetEquipId, _date, targetShiftId, equipStatus.EdpId);
                 }
 
+                // Внутри SaveEmployeeTransferAsync статус автоматически подставится из UserSession.DefaultOverrideStatus
+                // (1 - Черновик для Мастера, 2 - Утверждено для Начальника/Диспетчера)
                 bool isSaved = await report.SaveEmployeeTransferAsync(
                     _userId,
                     targetEquipId,
@@ -286,6 +316,13 @@ namespace Production_planning
 
                 if (isSaved)
                 {
+                    if (UserSession.IsMaster)
+                    {
+                        MessageBox.Show(
+                            "Назначение сохранено со статусом «Черновик» и отправлено на утверждение диспетчеру.",
+                            "Черновик создан", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+
                     this.DialogResult = DialogResult.OK;
                     this.Close();
                 }
@@ -298,6 +335,7 @@ namespace Production_planning
             {
                 buttonAdd.Enabled = true;
             }
+
         }
 
 
