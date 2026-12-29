@@ -618,17 +618,17 @@ namespace Production_planning
         /// <returns>True, если строка была успешно удалена; иначе False</returns>
         public async Task<bool> DeleteOverrideByIdAsync(ulong overrideId)
         {
-            // Защита: если пришел 0 (значит, оверрайда нет, человек в графике), в базу не идем
             if (overrideId == 0) return false;
 
-            const string sql = "DELETE FROM schedule_overrides WHERE id = @Id;";
+            // Начальник/Диспетчер может удалить любую запись.
+            // Мастер может удалить ТОЛЬКО неутверждённый черновик (status < 2)!
+            string sql = UserSession.IsChief
+                ? "DELETE FROM schedule_overrides WHERE id = @Id;"
+                : "DELETE FROM schedule_overrides WHERE id = @Id AND status < 2;";
 
             using (var conn = new MySqlConnection(_connectionString))
             {
-                // ExecuteAsync возвращает количество строк, которые затронул запрос
                 int affectedRows = await conn.ExecuteAsync(sql, new { Id = overrideId });
-
-                // Если affectedRows > 0, значит, запись реально существовала и удалилась
                 return affectedRows > 0;
             }
         }

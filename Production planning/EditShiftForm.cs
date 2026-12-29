@@ -34,6 +34,7 @@ namespace Production_planning
         {
             //ConnectionParameter parameter = new ConnectionParameter();
             btnManageEquipment.Enabled = UserSession.IsChief;
+            buttonAssignApprove.Visible = UserSession.IsChief;
 
             try
             {
@@ -339,6 +340,9 @@ namespace Production_planning
             gridViewUserOverride.Columns.Clear();
             gridViewUserOverride.Rows.Clear();
 
+            gridViewUserSchedule.AlternatingRowsDefaultCellStyle = gridViewUserSchedule.DefaultCellStyle;
+            gridViewUserOverride.AlternatingRowsDefaultCellStyle = gridViewUserOverride.DefaultCellStyle;
+
             if (card == null) return;
 
             // Настраиваем структуру колонок для двух DataGridView (вспомогательный метод ниже)
@@ -365,7 +369,7 @@ namespace Production_planning
 
                     // 2. Добавляем строку в верхнюю таблицу плана [2026-09-01]
                     int rowIndex = gridViewUserSchedule.Rows.Add(employee.EmployeeName, finalStatusText);
-                    gridViewUserSchedule.Rows[rowIndex].DefaultCellStyle.Font = new Font("Microsoft Sans Serif", 9, FontStyle.Regular);
+                    //gridViewUserSchedule.Rows[rowIndex].DefaultCellStyle.Font = new Font("Microsoft Sans Serif", 9, FontStyle.Regular);
 
                     // Упаковываем комбинированный тег (ID_сотрудника;ID_оверрайда) [2026-09-04]
                     ulong overrideId = employee.PlanOverrideId ?? 0;
@@ -421,7 +425,7 @@ namespace Production_planning
                 {
                     // Добавляем строку (ФИО, статус по умолчанию)
                     int rowIndex = gridViewUserOverride.Rows.Add(approved.EmployeeName, "Замена (Утверждено)");
-                    gridViewUserOverride.Rows[rowIndex].DefaultCellStyle.Font = new Font("Microsoft Sans Serif", 9, FontStyle.Regular);
+                    //gridViewUserOverride.Rows[rowIndex].DefaultCellStyle.Font = new Font("Microsoft Sans Serif", 9, FontStyle.Regular);
                     gridViewUserOverride.Rows[rowIndex].Tag = approved.OverrideId; // Храним ID оверрайда для удаления
 
                     // 🌟 НАША НОВАЯ ПРОВЕРКА: Если станок остановили, а ручная замена уже была назначена
@@ -672,28 +676,19 @@ namespace Production_planning
             if (gridViewUserOverride.CurrentRow == null || gridViewUserOverride.CurrentRow.Tag == null)
             {
                 buttonAssignReturn.Enabled = false;
+                
                 return;
             }
             else
             {
-                buttonAssignReturn.Enabled = true;
+                var selectedRow = gridViewUserOverride.CurrentRow;
+                bool isDraft = _shiftCard.DraftStaff.Any(d => d.OverrideId == (ulong)selectedRow.Tag);
+
+                buttonAssignReturn.Enabled = UserSession.IsChief || (UserSession.IsMaster && isDraft);
+                buttonAssignApprove.Enabled = UserSession.IsChief && isDraft;
+                //buttonAssignReturn.Enabled = true;
                 return;
             }
-
-            // 2. Извлекаем текст статуса из второй колонки (индекс 1) [2026-08-31, 2026-09-05]
-            string currentStatusText = gridViewUserOverride.CurrentRow.Cells[1].Value?.ToString() ?? string.Empty;
-
-            // 3. БИЗНЕС-ПРАВИЛО: Кнопка активна ТОЛЬКО для ручных замен или черновиков
-            // Если строка содержит "По графику" или "Без рабочего места" — удалять тут нечего, это базовый план!
-            /*if (currentStatusText.Contains("По графику") || currentStatusText.Contains("Без рабочего места"))
-            {
-                buttonAssignReturn.Enabled = false; // Блокируем кнопку удаления
-            }
-            else
-            {
-                // Если статус содержит "Замена" или "Черновик" — разрешаем удаление оверрайда! [2026-09-05]
-                buttonAssignReturn.Enabled = true; // Активируем кнопку
-            }*/
         }
 
         private async void buttonScheduleShiftCancel_Click(object sender, EventArgs e)
@@ -936,6 +931,56 @@ namespace Production_planning
         private void gridViewUserSchedule_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
+        }
+
+        private async void buttonAssignApprove_Click(object sender, EventArgs e)
+        {
+            // Проверяем права (на всякий случай) и наличие выделенной строки в таблице "Назначено"
+            if (!UserSession.IsChief || gridViewUserOverride.CurrentRow == null) return;
+
+            // Извлекаем данные выбранной строки (подставьте ваш способ хранения объекта/ID в Tag)
+            var draft = _shiftCard.DraftStaff.FirstOrDefault(d => d.OverrideId == (ulong)gridViewUserOverride.CurrentRow.Tag);
+
+            if (draft == null)
+            {
+                MessageBox.Show("Выберите черновик назначения для утверждения.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                $"Утвердить назначение сотрудника «{draft.EmployeeName}» на эту смену?",
+                "Подтверждение",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (confirm != DialogResult.Yes) return;
+
+            try
+            {
+                buttonAssignApprove.Enabled = false;
+
+                var service = new EmployeeManagementService(parameter.GetMySQLConnectionString());
+                // Используем ваш существующий метод массового утверждения для одного ID
+                bool isApproved = await service.ApproveDraftsBatchAsync(new[] { draft.OverrideId });
+
+                if (isApproved)
+                {
+                    // Перезагружаем данные карточки смены, чтобы строка перешла в статус "Утверждено"
+                    await RefreshCardDataAsync();
+                }
+                else
+                {
+                    MessageBox.Show("Не удалось утвердить назначение.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка при утверждении: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                gridViewUserOverride_SelectionChanged(null, null);
+            }
         }
     }
 }
