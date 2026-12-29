@@ -772,15 +772,14 @@ namespace Production_planning
             }
         }
         public async Task<bool> SaveEmployeeTransferAsync(
-            ulong employeeId,
-            ulong targetEquipmentId,
-            ulong targetShiftId,
-            DateTime transferDate,
-            string comment,
-            bool isCrossShiftTransfer = false, // 🌟 Флаг: перевод в ДРУГУЮ смену
-            int? parentPlanShiftId = null)      // 🌟 ID исходной плановой смены
+    ulong employeeId,
+    ulong targetEquipmentId,
+    ulong targetShiftId,
+    DateTime transferDate,
+    string comment,
+    bool isCrossShiftTransfer = false,
+    int? parentPlanShiftId = null)
         {
-            // Строим чистый SQL-запрос для вставки записи перевода (оверрайда)
             const string sql = @"
                 INSERT INTO schedule_overrides (
                     employee_id, 
@@ -790,14 +789,14 @@ namespace Production_planning
                     status, 
                     is_cancellation, 
                     comment,
-                    parent_plan_shift_id -- Новое поле связи смен
+                    parent_plan_shift_id
                 ) VALUES (
                     @EmployeeId, 
                     @EquipmentId, 
                     @ShiftId, 
                     @TransferDate, 
-                    2, -- Статус: 2 (Утверждено сразу)
-                    0, -- Отмена: 0 (Это назначение, а не удаление смены)
+                    @Status,          -- Теперь подставляется 1 (для Мастера) или 2 (для Диспетчера)
+                    0, 
                     @Comment,
                     @ParentPlanShiftId
                 );";
@@ -808,22 +807,16 @@ namespace Production_planning
                 {
                     await conn.OpenAsync();
 
-                    // Логика определения parent_plan_shift_id перед отправкой в базу:
                     int? dbParentShiftId = null;
 
                     if (isCrossShiftTransfer && parentPlanShiftId.HasValue)
                     {
-                        // Сценарий 1: Межсменный перевод (например, с 1-й на 2-ю)
                         dbParentShiftId = parentPlanShiftId.Value;
                     }
                     else if (!isCrossShiftTransfer)
                     {
-                        // Сценарий 2: Перевод внутри одной и той же смены (как было раньше)
-                        // Чтобы старый станок автоматически погас, исходная смена совпадает с целевой
                         dbParentShiftId = (int?)targetShiftId;
                     }
-                    // Сценарий 3: Если это просто СВЕРХУРОЧНЫЙ ВЫХОД (доп. смена), 
-                    // то dbParentShiftId останется NULL (базовый план не пострадает)
 
                     var parameters = new
                     {
@@ -831,6 +824,7 @@ namespace Production_planning
                         EquipmentId = targetEquipmentId,
                         ShiftId = targetShiftId,
                         TransferDate = transferDate.Date,
+                        Status = UserSession.DefaultOverrideStatus,
                         Comment = string.IsNullOrWhiteSpace(comment) ? (object)DBNull.Value : comment,
                         ParentPlanShiftId = dbParentShiftId.HasValue ? (object)dbParentShiftId.Value : DBNull.Value
                     };
@@ -845,6 +839,7 @@ namespace Production_planning
                 return false;
             }
         }
+
 
         // =========================================================================
         // РАЗДЕЛ 2: ДОБАВЛЕНИЕ, РЕДАКТИРОВАНИЕ, ПЕРИОДЫ НАЙМА/УВОЛЬНЕНИЯ

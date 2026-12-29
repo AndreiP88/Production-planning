@@ -2152,6 +2152,17 @@ namespace Production_planning
 
         private async void dataGridPlanning_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
+            if (!UserSession.CanAssignStaff)
+            {
+                /*MessageBox.Show(
+                    "Просмотр и редактирование карточки смены доступны только Мастеру, Начальнику или Диспетчеру.\n" +
+                    "Пожалуйста, авторизуйтесь под соответствующей учётной записью.",
+                    "Доступ ограничен",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);*/
+                return;
+            }
+
             if (e.RowIndex >= 2 && e.ColumnIndex >= 2)
             {
                 var cell = dataGridPlanning.Rows[e.RowIndex].Cells[e.ColumnIndex];
