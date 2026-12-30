@@ -3635,6 +3635,8 @@ namespace Production_planning
 
         private async void listBoxUsers_MouseDoubleClick(object sender, MouseEventArgs e)
         {
+            if (!UserSession.IsChief) return;
+
             //await ViewFullUserCard();
             await EditUser();
         }
