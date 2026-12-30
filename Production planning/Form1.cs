@@ -3890,27 +3890,16 @@ namespace Production_planning
             // Игнорируем клики по шапке таблицы (индекс -1)
             if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
 
+            var grid = (DataGridView)sender;
+
             // 1. Если кликнули по первой строке (индекс 0) — запрещаем её выделять
             if (e.RowIndex == 0)
             {
-                gridViewAbsence.ClearSelection();
+                grid.ClearSelection();
                 return;
             }
 
-            // 2. Если кликнули по ячейкам дней (индекс столбца >= 4)
-            if (e.ColumnIndex >= 4)
-            {
-                // Очищаем старое выделение
-                gridViewAbsence.ClearSelection();
-
-                // Принудительно выделяем ТОЛЬКО текстовую часть КЛИКНУТОЙ строки (e.RowIndex)
-                for (int i = 0; i < 4; i++)
-                {
-                    gridViewAbsence.Rows[e.RowIndex].Cells[i].Selected = true;
-                }
-            }
-
-            gridViewAbsence.Invalidate();
+            grid.Invalidate();
         }
         private void gridViewAbsence_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
         {
@@ -3936,36 +3925,24 @@ namespace Production_planning
                 }
             }
         }
-
-        private void gridViewAbsence_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        private void gridViewAbsence_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            // 1. Проверяем, что клик был в рабочей области:
-            // Игнорируем шапку (e.RowIndex < 0 или e.ColumnIndex < 0)
-            // Игнорируем первые 2 верхние строки (0 и 1)
-            // Игнорируем первые 2 левых столбца (0 и 1)
-            if (e.RowIndex >= 1 && e.ColumnIndex < 5)
+            // Игнорируем шапку таблицы и пустые строки
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+
+            // Находим ячейки, у которых задан кастомный цвет (например, колонка "Цвет индикатора" или дни в плане)
+            // Укажите здесь индекс или имя вашей цветной колонки (например, "Color" или индекс >= 4 для дней)
+            if (e.ColumnIndex == 3 || e.ColumnIndex >= 4)
             {
-                // 2. Определяем целевую строку и колонку для сбора данных.
-                // Если кликнули по объединенному блоку, данные привязаны к его "мастер-ячейке" (началу блока).
-                int targetRow = e.RowIndex;
-                int targetCol = e.ColumnIndex;
-
-                if (gridViewAbsence.Rows[e.RowIndex].Cells[e.ColumnIndex] is BiMergedCell clickedCell)
+                // 🌟 ГЛАВНЫЙ СЕКРЕТ: Если ячейка выделена, мы принудительно заставляем WinForms
+                // использовать её оригинальный BackColor вместо системного SelectionBackColor!
+                if ((e.State & DataGridViewElementStates.Selected) != 0)
                 {
-                    targetRow = clickedCell.TopRow;
-                    targetCol = clickedCell.LeftColumn;
-                }
+                    // Задаем цвет фона выделения равным её собственному цвету ячейки
+                    e.CellStyle.SelectionBackColor = e.CellStyle.BackColor;
 
-                // Получаем содержимое столбца с индексом 1 для этой строки (Номер смены)
-                object rowName = gridViewAbsence.Rows[targetRow].Tag;
-                int id = rowName != null ? Convert.ToInt32(rowName) : -1;
-
-                FormAddAbsence form = new FormAddAbsence(1, id);
-                DialogResult = form.ShowDialog();
-
-                if (DialogResult == DialogResult.OK)
-                {
-                    DateChange();
+                    // Цвет текста выделения делаем контрастным (черным)
+                    e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
                 }
             }
         }
@@ -4435,19 +4412,6 @@ namespace Production_planning
                 return;
             }
 
-            /*// 2. Если кликнули по ячейкам дней (индекс столбца >= 4)
-            if (e.ColumnIndex >= 4)
-            {
-                // Очищаем старое выделение
-                grid.ClearSelection();
-
-                // Принудительно выделяем ТОЛЬКО текстовую часть КЛИКНУТОЙ строки (e.RowIndex)
-                for (int i = 0; i < 4; i++)
-                {
-                    grid.Rows[e.RowIndex].Cells[i].Selected = true;
-                }
-            }*/
-
             grid.Invalidate();
         }
 
@@ -4458,7 +4422,7 @@ namespace Production_planning
 
             // Находим ячейки, у которых задан кастомный цвет (например, колонка "Цвет индикатора" или дни в плане)
             // Укажите здесь индекс или имя вашей цветной колонки (например, "Color" или индекс >= 4 для дней)
-            if (e.ColumnIndex == 3 || e.ColumnIndex >= 4)
+            if (e.ColumnIndex == 3 || e.ColumnIndex >= 33)
             {
                 // 🌟 ГЛАВНЫЙ СЕКРЕТ: Если ячейка выделена, мы принудительно заставляем WinForms
                 // использовать её оригинальный BackColor вместо системного SelectionBackColor!
@@ -4497,30 +4461,6 @@ namespace Production_planning
                         await LoadAbsenceTypesGridAsync();
                     }
                 }
-
-
-                /*// 2. Определяем целевую строку и колонку для сбора данных.
-                // Если кликнули по объединенному блоку, данные привязаны к его "мастер-ячейке" (началу блока).
-                int targetRow = e.RowIndex;
-                int targetCol = e.ColumnIndex;
-
-                if (grid.Rows[e.RowIndex].Cells[e.ColumnIndex] is BiMergedCell clickedCell)
-                {
-                    targetRow = clickedCell.TopRow;
-                    targetCol = clickedCell.LeftColumn;
-                }
-
-                // Получаем содержимое столбца с индексом 1 для этой строки (Номер смены)
-                object rowName = grid.Rows[targetRow].Tag;
-                int id = rowName != null ? Convert.ToInt32(rowName) : -1;
-
-                FormAddAbsence form = new FormAddAbsence(1, id);
-                DialogResult = form.ShowDialog();
-
-                if (DialogResult == DialogResult.OK)
-                {
-                    DateChange();
-                }*/
             }
         }
 
@@ -6071,5 +6011,6 @@ namespace Production_planning
             }
         }
 
+        
     }
 }
