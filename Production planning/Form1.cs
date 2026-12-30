@@ -2218,7 +2218,7 @@ namespace Production_planning
         private void InitGridContextMenu()
         {
             _gridContextMenu = new ContextMenuStrip();
-            var itemComment = new ToolStripMenuItem("💬 Добавить / изменить комментарий к ячейке...");
+            var itemComment = new ToolStripMenuItem("💬 Добавить / изменить комментарий");
             itemComment.Click += async (s, e) => await EditCurrentCellCommentAsync();
             _gridContextMenu.Items.Add(itemComment);
             dataGridPlanning.ContextMenuStrip = _gridContextMenu;
