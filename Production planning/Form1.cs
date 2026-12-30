@@ -3347,15 +3347,25 @@ namespace Production_planning
                 return;
             }
 
-            btnToggleOverrideStatus.Enabled = true;
+            bool isDraft = selected.Status < 2;
 
-            if (selected.Status < 2)
+            if (UserSession.IsChief)
             {
-                btnToggleOverrideStatus.Text = "Утвердить назначение";
+                // Начальник / Диспетчер может и утверждать черновики, и отменять утверждённые назначения
+                btnToggleOverrideStatus.Enabled = true;
+                btnToggleOverrideStatus.Text = isDraft ? "Утвердить назначение" : "Отменить назначение";
+            }
+            else if (UserSession.IsMaster)
+            {
+                // Мастер может отменить ТОЛЬКО неутверждённый черновик (status < 2)
+                btnToggleOverrideStatus.Enabled = isDraft;
+                btnToggleOverrideStatus.Text = isDraft ? "Отменить черновик" : "Утверждено (нет прав)";
             }
             else
             {
-                btnToggleOverrideStatus.Text = "Отменить назначение";
+                // Для остальных ролей кнопка заблокирована
+                btnToggleOverrideStatus.Enabled = false;
+                btnToggleOverrideStatus.Text = "Нет прав";
             }
         }
         private void gridEmployeeOverrides_SelectionChanged(object sender, EventArgs e)
@@ -3368,7 +3378,6 @@ namespace Production_planning
             if (gridEmployeeOverrides.CurrentRow?.Tag == null) return;
 
             ConnectionParameter parameter = new ConnectionParameter();
-
             EmployeeManagementService employeeService = new EmployeeManagementService(parameter.GetMySQLConnectionString());
 
             ulong id = (ulong)gridEmployeeOverrides.CurrentRow.Tag;
@@ -3379,21 +3388,44 @@ namespace Production_planning
             int cacheIndex = _employeeShortsIndexes[listBoxUsers.SelectedIndex];
             ulong currentUserId = employeeShorts[cacheIndex].Id;
 
-            if (selected.Status < 2)
+            bool isDraft = selected.Status < 2;
+
+            if (UserSession.IsChief)
             {
-                // Утверждаем черновик
-                if (await employeeService.ApproveOverrideAsync(id))
+                if (isDraft)
                 {
-                    await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
-                    await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth); // Обновляем календарь
+                    // Начальник / Диспетчер утверждает черновик
+                    if (await employeeService.ApproveOverrideAsync(id))
+                    {
+                        await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
+                        await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth);
+                    }
+                }
+                else
+                {
+                    // Начальник / Диспетчер отменяет утвержденное назначение
+                    var confirm = MessageBox.Show(
+                        $"Вы уверены, что хотите отменить утвержденную запись на {selected.OverrideDate:dd.MM.yyyy} ({selected.ShiftName})?",
+                        "Отмена назначения",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                    if (confirm == DialogResult.Yes)
+                    {
+                        if (await employeeService.DeleteOverrideAsync(id))
+                        {
+                            await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
+                            await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth);
+                        }
+                    }
                 }
             }
-            else
+            else if (UserSession.IsMaster && isDraft)
             {
-                // Спрашиваем подтверждение перед отменой утвержденного назначения
+                // Мастер может удалить ТОЛЬКО неутверждённый черновик
                 var confirm = MessageBox.Show(
-                    $"Вы уверены, что хотите отменить утвержденную запись на {selected.OverrideDate:dd.MM.yyyy} ({selected.ShiftName})?",
-                    "Отмена назначения",
+                    $"Вы уверены, что хотите отменить черновик на {selected.OverrideDate:dd.MM.yyyy} ({selected.ShiftName})?",
+                    "Отмена черновика",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
 
@@ -3402,7 +3434,7 @@ namespace Production_planning
                     if (await employeeService.DeleteOverrideAsync(id))
                     {
                         await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
-                        await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth); // Обновляем календарь
+                        await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth);
                     }
                 }
             }
