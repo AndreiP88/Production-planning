@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using data;
 using data.Models;
 using MySqlConnector;
 using System;
@@ -83,6 +84,35 @@ namespace database
             {
                 var list = await conn.QueryAsync<StatusColorStyle>(sql);
                 return list.ToDictionary(x => x.StatusCode);
+            }
+        }
+        public async Task SaveCellCommentAsync(DateTime date, ulong equipmentId, ulong shiftId, string rowType, string commentText)
+        {
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                if (string.IsNullOrWhiteSpace(commentText))
+                {
+                    await conn.ExecuteAsync(@"
+                DELETE FROM shift_cell_comments 
+                WHERE target_date = @Date AND equipment_id = @EqId AND shift_id = @ShiftId AND row_type = @RowType;",
+                        new { Date = date.Date, EqId = equipmentId, ShiftId = shiftId, RowType = rowType });
+                }
+                else
+                {
+                    await conn.ExecuteAsync(@"
+                INSERT INTO shift_cell_comments (target_date, equipment_id, shift_id, row_type, comment_text, updated_by_user_id)
+                VALUES (@Date, @EqId, @ShiftId, @RowType, @Text, @UserId)
+                ON DUPLICATE KEY UPDATE comment_text = @Text, updated_by_user_id = @UserId;",
+                        new
+                        {
+                            Date = date.Date,
+                            EqId = equipmentId,
+                            ShiftId = shiftId,
+                            RowType = rowType,
+                            Text = commentText.Trim(),
+                            UserId = UserSession.IsAuthenticated ? (object)UserSession.UserId : DBNull.Value
+                        });
+                }
             }
         }
 

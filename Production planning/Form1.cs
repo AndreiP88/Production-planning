@@ -29,6 +29,7 @@ namespace Production_planning
         public Form1()
         {
             InitializeComponent();
+            InitGridContextMenu();
 
             PlaceUserControlsInHeader();
 
@@ -1397,52 +1398,70 @@ namespace Production_planning
 
                                 if (currentShiftData != null)
                                 {
-                                    // СТРОКА 1: Сотрудники (ФИО и цифровая раскраска)
+                                    var cellTag = Tuple.Create((ulong)currentEqKey.Id, (ulong)sIdLocal);
+
+                                    // =================================================================
+                                    // СТРОКА 1: Сотрудники + комментарий к персоналу
+                                    // =================================================================
                                     var cell1 = dataGridPlanning.Rows[r1Index].Cells[colName];
-                                    cell1.Value = PrepareCellText(currentShiftData);
+                                    string staffText = PrepareCellText(currentShiftData);
 
-                                    // 🌟 СОХРАНЕНИЕ ИНДЕКСОВ: Записываем связку [ID станка, ID смены] в Tag ячейки сотрудников
-                                    cell1.Tag = Tuple.Create((ulong)currentEqKey.Id, (ulong)sIdLocal);
+                                    if (!string.IsNullOrWhiteSpace(currentShiftData.StaffComment))
+                                    {
+                                        staffText = string.IsNullOrWhiteSpace(staffText)
+                                            ? $"💬 {currentShiftData.StaffComment}"
+                                            : $"{staffText}💬 {currentShiftData.StaffComment}";
+                                        cell1.ToolTipText = currentShiftData.StaffComment;
+                                    }
 
-                                    // Применение готового стиля из кэша формы
+                                    cell1.Value = staffText;
+                                    cell1.Tag = cellTag;
+
                                     if (_sharedStyles.TryGetValue(currentShiftData.StatusCode, out DataGridViewCellStyle targetStyle))
                                     {
                                         cell1.Style = targetStyle;
                                     }
 
-                                    // СТРОКА 2: Расчет наложения временных интервалов заказов MES
+                                    // =================================================================
+                                    // СТРОКА 2: Заказы MES + комментарий к заказам/смене
+                                    // =================================================================
                                     var orderCell = dataGridPlanning.Rows[r2Index].Cells[colName];
+                                    orderCell.Tag = cellTag; // Сохраняем тот же Tag, чтобы клик по строке заказов знал станок и смену!
+
+                                    string orderDisplayText = "—";
 
                                     if (productionJobsList == null)
                                     {
-                                        orderCell.Value = "";
+                                        orderDisplayText = "";
                                         orderCell.Style.ForeColor = Color.IndianRed;
                                     }
-                                    else
+                                    else if (!string.IsNullOrEmpty(currentEqKey.Code) && int.TryParse(currentEqKey.Code, out int externalEquipId))
                                     {
-                                        if (!string.IsNullOrEmpty(currentEqKey.Code) && int.TryParse(currentEqKey.Code, out int externalEquipId))
-                                        {
-                                            DateTime shiftStartDT = dayData.Date.Date.Add(currentShiftData.TimeStart);
-                                            DateTime shiftEndDT = currentShiftData.TimeEnd < currentShiftData.TimeStart
-                                                ? dayData.Date.Date.AddDays(1).Add(currentShiftData.TimeEnd)
-                                                : dayData.Date.Date.Add(currentShiftData.TimeEnd);
+                                        DateTime shiftStartDT = dayData.Date.Date.Add(currentShiftData.TimeStart);
+                                        DateTime shiftEndDT = currentShiftData.TimeEnd < currentShiftData.TimeStart
+                                            ? dayData.Date.Date.AddDays(1).Add(currentShiftData.TimeEnd)
+                                            : dayData.Date.Date.Add(currentShiftData.TimeEnd);
 
-                                            var equipJobs = ordersLookup[externalEquipId];
-                                            var activeJobsInShift = equipJobs
-                                                .Where(j => j.DateBegin < shiftEndDT && j.DateEnd > shiftStartDT)
-                                                .Select(j => new ShortOrderView(j).DisplayText)
-                                                .ToList();
+                                        var equipJobs = ordersLookup[externalEquipId];
+                                        var activeJobsInShift = equipJobs
+                                            .Where(j => j.DateBegin < shiftEndDT && j.DateEnd > shiftStartDT)
+                                            .Select(j => new ShortOrderView(j).DisplayText)
+                                            .ToList();
 
-                                            if (activeJobsInShift.Count > 0)
-                                                orderCell.Value = string.Join("\n", activeJobsInShift);
-                                            else
-                                                orderCell.Value = "—";
-                                        }
-                                        else
-                                        {
-                                            orderCell.Value = "—";
-                                        }
+                                        if (activeJobsInShift.Count > 0)
+                                            orderDisplayText = string.Join("\n", activeJobsInShift);
                                     }
+
+                                    // Если есть комментарий к второй строке (заказам) — добавляем его!
+                                    if (!string.IsNullOrWhiteSpace(currentShiftData.OrderComment))
+                                    {
+                                        orderDisplayText = (orderDisplayText == "—" || string.IsNullOrWhiteSpace(orderDisplayText))
+                                            ? $"💬 {currentShiftData.OrderComment}"
+                                            : $"{orderDisplayText}\n💬 {currentShiftData.OrderComment}";
+                                        orderCell.ToolTipText = currentShiftData.OrderComment;
+                                    }
+
+                                    orderCell.Value = orderDisplayText;
                                 }
                             }
                         });
@@ -2010,13 +2029,6 @@ namespace Production_planning
             }
         }
 
-        private void materialButton3_Click(object sender, EventArgs e)
-        {
-            string v = dataGridPlanning.Rows[2].Cells[0].Value.ToString();
-
-            MessageBox.Show(v);
-        }
-
         private void dataGridPlanning_SelectionChanged(object sender, EventArgs e)
         {
             // Проверяем каждую ячейку, которую пытается выделить пользователь
@@ -2029,13 +2041,6 @@ namespace Production_planning
                     cell.Selected = false;
                 }
             }
-        }
-
-        private void dataGridPlanning_Scroll(object sender, ScrollEventArgs e)
-        {
-            // Полностью обновляем сетку при скролле, чтобы заставить ячейки
-            // динамически пересчитывать свои новые "первые видимые" координаты.
-            dataGridPlanning.Invalidate();
         }
 
         private void workPlanAreaComboBox_SelectedIndexChanged(object sender, EventArgs e)
@@ -2205,7 +2210,73 @@ namespace Production_planning
             }
         }
 
-        
+        /// <summary>
+        /// 
+        /// </summary>
+        private ContextMenuStrip _gridContextMenu;
+
+        private void InitGridContextMenu()
+        {
+            _gridContextMenu = new ContextMenuStrip();
+            var itemComment = new ToolStripMenuItem("💬 Добавить / изменить комментарий к ячейке...");
+            itemComment.Click += async (s, e) => await EditCurrentCellCommentAsync();
+            _gridContextMenu.Items.Add(itemComment);
+            dataGridPlanning.ContextMenuStrip = _gridContextMenu;
+        }
+        private void dataGridPlanning_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Right && e.RowIndex >= 2 && e.ColumnIndex >= 2)
+            {
+                if (_gridContextMenu == null) InitGridContextMenu();
+
+                dataGridPlanning.ClearSelection();
+                dataGridPlanning.CurrentCell = dataGridPlanning.Rows[e.RowIndex].Cells[e.ColumnIndex];
+                dataGridPlanning.Rows[e.RowIndex].Cells[e.ColumnIndex].Selected = true;
+
+                _gridContextMenu.Enabled = UserSession.CanAssignStaff;
+            }
+        }
+        private async Task EditCurrentCellCommentAsync()
+        {
+            if (!UserSession.CanAssignStaff) return;
+
+            var cell = dataGridPlanning.CurrentCell;
+            if (cell == null || cell.RowIndex < 2 || cell.ColumnIndex < 2) return;
+            if (!(cell.Tag is Tuple<ulong, ulong> tag)) return;
+
+            ulong equipId = tag.Item1;
+            ulong shiftId = tag.Item2;
+
+            // Берём дату прямо из HeaderText выбранной колонки (как при открытии EditShiftForm)
+            string columnNameDate = dataGridPlanning.Columns[cell.ColumnIndex].HeaderText;
+            DateTime targetDate = Convert.ToDateTime(columnNameDate).Date;
+
+            // Чётные строки (2, 4, 6...) — верхняя строка персонала, нечётные (3, 5, 7...) — нижняя строка заказов
+            string rowType = (cell.RowIndex % 2 == 0) ? "staff" : "order";
+            string title = rowType == "staff" ? "Комментарий к персоналу" : "Комментарий к заказам / смене";
+
+            string currentComment = cell.ToolTipText ?? "";
+            string newComment = Microsoft.VisualBasic.Interaction.InputBox(
+                $"Введите комментарий на {targetDate:dd.MM.yyyy}:\n(Оставьте поле пустым и нажмите ОК, чтобы удалить комментарий)",
+                title,
+                currentComment);
+
+            // Если пользователь нажал "Отмена" или ничего не менял — выходим
+            if (newComment == currentComment) return;
+
+            var service = new ReportStaffing(parameter.GetMySQLConnectionString());
+            await service.SaveCellCommentAsync(targetDate, equipId, shiftId, rowType, newComment);
+
+            // Перестраиваем сетку шахматки для месяца из этой колонки и текущего участка
+            DateTime monthStart = new DateTime(targetDate.Year, targetDate.Month, 1);
+            int areaId = Convert.ToInt32(planComboBoxAreas.SelectedValue); // Подставьте ваш способ получения ID участка
+            await BuildPivotGrid(monthStart, areaId);
+        }
+
+
+
+
+
 
         private async Task EditSiftDefinition()
         {
@@ -6054,6 +6125,5 @@ namespace Production_planning
             }
         }
 
-        
     }
 }
