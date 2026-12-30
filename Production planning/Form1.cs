@@ -1936,6 +1936,7 @@ namespace Production_planning
 
             if (page == tabPage4)
             {
+                SetVisibleButtonsEmployeePage();
                 await UpdateUsersShortInfo();
                 await LoadPositions();
                 await LoadUserListToListBox();
@@ -2804,6 +2805,14 @@ namespace Production_planning
             }
         }
 
+        private void SetVisibleButtonsEmployeePage()
+        {
+            materialButtonUserAdd.Visible = UserSession.IsChief;
+            materialButtonUserViewFullCard.Visible = UserSession.IsChief;
+            buttonUserAbsenceAdd.Visible = UserSession.IsChief;
+
+            btnToggleOverrideAdd.Visible = UserSession.CanAssignStaff;
+        }
         private async Task LoadUserListToListBox()
         {
             listBoxUsers.Items.Clear();
