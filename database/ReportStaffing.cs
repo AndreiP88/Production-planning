@@ -63,7 +63,9 @@ namespace database
                                     PlannedStaff = SplitCsv(s.PlanAndStatuses),
                                     Assignments = SplitCsv(s.Assignments),
                                     Drafts = SplitCsv(s.Drafts),
-                                    FinalStaff = SplitCsv(s.ApprovedFact)
+                                    FinalStaff = SplitCsv(s.ApprovedFact),
+                                    StaffComment = s.StaffComment,
+                                    OrderComment = s.OrderComment
                                 }).ToList()
                             }).ToList()
                     })

@@ -1,17 +1,17 @@
 /*
  Navicat Premium Dump SQL
 
- Source Server         : localhost_3309
+ Source Server         : local
  Source Server Type    : MySQL
- Source Server Version : 80046 (8.0.46)
+ Source Server Version : 80400 (8.4.0)
  Source Host           : localhost:3309
  Source Schema         : workplan
 
  Target Server Type    : MySQL
- Target Server Version : 80046 (8.0.46)
+ Target Server Version : 80400 (8.4.0)
  File Encoding         : 65001
 
- Date: 28/12/2026 06:16:25
+ Date: 31/12/2026 00:57:11
 */
 
 SET NAMES utf8mb4;
@@ -79,7 +79,7 @@ INSERT INTO `absences` VALUES (21, 21, 1, '2026-11-23', '2026-11-30');
 INSERT INTO `absences` VALUES (22, 8, 3, '2026-11-26', '2026-11-26');
 INSERT INTO `absences` VALUES (23, 18, 2, '2026-12-10', '2026-12-23');
 INSERT INTO `absences` VALUES (24, 36, 2, '2026-12-04', '2026-12-17');
-INSERT INTO `absences` VALUES (25, 7, 1, '2026-12-14', NULL);
+INSERT INTO `absences` VALUES (25, 7, 1, '2026-12-14', '2026-12-28');
 INSERT INTO `absences` VALUES (26, 1, 3, '2026-12-18', '2026-12-18');
 INSERT INTO `absences` VALUES (27, 21, 1, '2026-12-24', NULL);
 
@@ -662,7 +662,7 @@ INSERT INTO `equipment_daily_plan` VALUES (271, 5, '2026-12-20', 2, 1);
 INSERT INTO `equipment_daily_plan` VALUES (272, 5, '2026-12-21', 2, 1);
 INSERT INTO `equipment_daily_plan` VALUES (273, 7, '2026-12-22', 1, 0);
 INSERT INTO `equipment_daily_plan` VALUES (274, 3, '2026-12-18', 1, 1);
-INSERT INTO `equipment_daily_plan` VALUES (275, 4, '2026-12-24', 2, 1);
+INSERT INTO `equipment_daily_plan` VALUES (275, 4, '2026-12-24', 2, 0);
 INSERT INTO `equipment_daily_plan` VALUES (276, 3, '2026-12-24', 2, 1);
 INSERT INTO `equipment_daily_plan` VALUES (277, 3, '2026-12-25', 1, 1);
 
@@ -813,7 +813,7 @@ CREATE TABLE `role_tab_permissions`  (
   `is_allowed` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 - показывать вкладку, 0 - скрывать',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_role_tab`(`role_code` ASC, `tab_name` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 29 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 29 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of role_tab_permissions
@@ -842,7 +842,7 @@ INSERT INTO `role_tab_permissions` VALUES (21, 'master', 'tabPage9', 'Инфор
 INSERT INTO `role_tab_permissions` VALUES (22, 'chief', 'tabPage3', 'Отсутствия', 1);
 INSERT INTO `role_tab_permissions` VALUES (23, 'chief', 'tabPage4', 'Сотрудники', 1);
 INSERT INTO `role_tab_permissions` VALUES (24, 'chief', 'tabPage5', 'Рабочие места', 1);
-INSERT INTO `role_tab_permissions` VALUES (25, 'chief', 'tabPage6', 'Параметры', 1);
+INSERT INTO `role_tab_permissions` VALUES (25, 'chief', 'tabPage6', 'Параметры', 0);
 INSERT INTO `role_tab_permissions` VALUES (26, 'chief', 'tabPage7', 'Пользователи', 1);
 INSERT INTO `role_tab_permissions` VALUES (27, 'chief', 'tabPage8', 'Черновики назначений', 1);
 INSERT INTO `role_tab_permissions` VALUES (28, 'chief', 'tabPage9', 'Информация', 1);
@@ -928,7 +928,7 @@ CREATE TABLE `schedule_overrides`  (
   UNIQUE INDEX `employee_id`(`employee_id` ASC, `override_date` ASC, `shift_id` ASC) USING BTREE,
   INDEX `fk_overrides_parent_shift`(`parent_plan_shift_id` ASC) USING BTREE,
   CONSTRAINT `fk_overrides_parent_shift` FOREIGN KEY (`parent_plan_shift_id`) REFERENCES `shift_definitions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 452 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 469 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of schedule_overrides
@@ -940,7 +940,6 @@ INSERT INTO `schedule_overrides` VALUES (5, 3, '2026-05-02', 2, 2, 2, NULL, 0, N
 INSERT INTO `schedule_overrides` VALUES (9, 4, '2026-05-02', 1, 1, 2, NULL, 0, NULL);
 INSERT INTO `schedule_overrides` VALUES (10, 2, '2026-05-05', 2, 2, 2, NULL, 0, NULL);
 INSERT INTO `schedule_overrides` VALUES (11, 4, '2026-05-07', 1, 2, 2, 'Нет работы', 0, NULL);
-INSERT INTO `schedule_overrides` VALUES (12, 2, '2026-05-07', 1, 1, 0, NULL, 0, NULL);
 INSERT INTO `schedule_overrides` VALUES (15, 4, '2026-05-07', 2, 1, 2, NULL, 0, NULL);
 INSERT INTO `schedule_overrides` VALUES (22, 3, '2026-05-02', 1, NULL, 2, 'Отмена мастером в карточке смены', 1, NULL);
 INSERT INTO `schedule_overrides` VALUES (26, 16, '2026-09-04', 3, 6, 2, 'ввва', 0, NULL);
@@ -1214,6 +1213,12 @@ INSERT INTO `schedule_overrides` VALUES (447, 22, '2026-12-25', 1, 2, 2, NULL, 0
 INSERT INTO `schedule_overrides` VALUES (448, 7, '2026-12-25', 1, 4, 2, NULL, 0, 1);
 INSERT INTO `schedule_overrides` VALUES (450, 7, '2026-12-27', 1, 3, 2, NULL, 0, NULL);
 INSERT INTO `schedule_overrides` VALUES (451, 7, '2026-12-26', 1, 3, 2, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (452, 18, '2026-12-24', 2, 4, 2, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (453, 6, '2026-12-28', 2, 2, 2, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (454, 7, '2026-12-28', 1, 4, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (455, 1, '2026-12-30', 1, 1, 2, NULL, 0, 1);
+INSERT INTO `schedule_overrides` VALUES (466, 2, '2026-12-31', 1, 1, 1, NULL, 0, 2);
+INSERT INTO `schedule_overrides` VALUES (468, 21, '2026-12-30', 1, 4, 1, NULL, 0, NULL);
 
 -- ----------------------------
 -- Table structure for schedule_templates
@@ -1242,6 +1247,27 @@ INSERT INTO `schedule_templates` VALUES (7, 'Рабочее место (2 сме
 INSERT INTO `schedule_templates` VALUES (8, 'Дневные, 12 часов', 5, 'equipment', '2010-01-01');
 INSERT INTO `schedule_templates` VALUES (10, '3 смены круглосуточно', 10, 'equipment', '2026-05-31');
 INSERT INTO `schedule_templates` VALUES (11, 'Пятидневка', 3, 'universal', '2009-12-28');
+
+-- ----------------------------
+-- Table structure for shift_cell_comments
+-- ----------------------------
+DROP TABLE IF EXISTS `shift_cell_comments`;
+CREATE TABLE `shift_cell_comments`  (
+  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `target_date` date NOT NULL COMMENT 'Дата смены',
+  `equipment_id` int UNSIGNED NOT NULL COMMENT 'ID рабочего места',
+  `shift_id` int UNSIGNED NOT NULL COMMENT 'ID смены',
+  `row_type` enum('staff','order') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'staff - строка сотрудников, order - вторая строка (заказы/примечания)',
+  `comment_text` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Текст комментария',
+  `updated_by_user_id` bigint UNSIGNED NULL DEFAULT NULL COMMENT 'Кто оставил комментарий',
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_cell_comment`(`target_date` ASC, `equipment_id` ASC, `shift_id` ASC, `row_type` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of shift_cell_comments
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for shift_definitions
@@ -1318,10 +1344,10 @@ CREATE TABLE `users`  (
 -- ----------------------------
 -- Records of users
 -- ----------------------------
-INSERT INTO `users` VALUES (1, 'admin', 'C8S2hyYJ80kSz88IrGGCdCF4WKqqfFCKZ7ti8phU2S4=', 'eESVWqdidNN2Qcz1WyylJvKsOA/ZjRt6IRxpH9jw30o=', NULL, 'active', 1, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-28 06:08:02', '6tCxSGU5ZHI2pDwrb7ob8OWwSuzVLJysokQXEmQq4rY=', '2027-01-27 05:54:52');
-INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-28 01:49:38', NULL, NULL);
-INSERT INTO `users` VALUES (3, 'david', 'sCUwJOZ+Ori6Nc2cegHZc20leU+XttSCYdtlAL4GpaY=', 'QwJv5q9W4WCfi4YeRd9b08OnOKxeO5jgNt24999Wjyk=', 12, 'active', 0, NULL, NULL, NULL, '2026-12-26 23:14:23', '2026-12-28 02:03:51', NULL, NULL);
-INSERT INTO `users` VALUES (4, 'k', 'leP1GJiTsnTOoETRoyxMWHVVIiR51cB1Igs3FDrJQnM=', 'Ju1T1MhxJXMaI5Ko1n6UQXrpTvUdBGa5Xx0WdFpv80Q=', 11, 'active', 0, NULL, NULL, NULL, '2026-12-27 05:29:01', '2026-12-28 02:04:00', NULL, NULL);
+INSERT INTO `users` VALUES (1, 'admin', 'C8S2hyYJ80kSz88IrGGCdCF4WKqqfFCKZ7ti8phU2S4=', 'eESVWqdidNN2Qcz1WyylJvKsOA/ZjRt6IRxpH9jw30o=', NULL, 'active', 1, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-31 00:35:57', NULL, NULL);
+INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-30 23:33:36', 'oUqTwHHj1IqDs3pOpTLQG5SJgPcyWTP+bu7I3r4dWVE=', '2027-01-29 22:52:24');
+INSERT INTO `users` VALUES (3, 'david', 'sCUwJOZ+Ori6Nc2cegHZc20leU+XttSCYdtlAL4GpaY=', 'QwJv5q9W4WCfi4YeRd9b08OnOKxeO5jgNt24999Wjyk=', 12, 'active', 0, NULL, NULL, NULL, '2026-12-26 23:14:23', '2026-12-31 00:40:21', 'gcSGDQhQdXxDqy5dRL6n1DvGg8lMvL2Y34IliYr2JyM=', '2027-01-30 00:40:21');
+INSERT INTO `users` VALUES (4, 'k', 'leP1GJiTsnTOoETRoyxMWHVVIiR51cB1Igs3FDrJQnM=', 'Ju1T1MhxJXMaI5Ko1n6UQXrpTvUdBGa5Xx0WdFpv80Q=', 11, 'active', 0, NULL, NULL, NULL, '2026-12-27 05:29:01', '2026-12-28 08:53:41', 'c6Hb2GwpbupERQ+Q42zl2srtVpfRk5y7J/hgAtApENM=', '2027-01-27 08:53:41');
 
 -- ----------------------------
 -- Table structure for work_areas
@@ -1353,7 +1379,7 @@ INSERT INTO `work_areas` VALUES (9, 'Учатсток фальцовки', '{\"s
 -- ----------------------------
 DROP PROCEDURE IF EXISTS `GetAvailableEmployeesForShift`;
 delimiter ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAvailableEmployeesForShift`(IN p_target_date DATE,
+CREATE PROCEDURE `GetAvailableEmployeesForShift`(IN p_target_date DATE,
     IN p_target_shift_id INT,
     IN p_target_equipment_id INT)
 BEGIN
@@ -1502,7 +1528,7 @@ delimiter ;
 -- ----------------------------
 DROP PROCEDURE IF EXISTS `GetEquipmentShiftCard`;
 delimiter ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetEquipmentShiftCard`(IN p_target_date DATE,
+CREATE PROCEDURE `GetEquipmentShiftCard`(IN p_target_date DATE,
     IN p_target_shift_id INT,
     IN p_target_equipment_id INT)
 BEGIN
@@ -1662,41 +1688,79 @@ BEGIN
         END AS staffing_requirement,
         
         (SELECT active_count FROM ActiveWorkforce) AS active_staff_count,
-        
         CASE WHEN es.is_planned_here = 1 THEN es.employee_id END AS plan_employee_id,
         CASE WHEN es.is_planned_here = 1 THEN es.full_name END AS plan_employee_name,
-        CASE 
-            WHEN es.is_planned_here = 1 AND es.abs_reason IS NOT NULL THEN 1              
-            WHEN es.is_planned_here = 1 AND es.ovr_status = 2 AND es.ovr_is_cancel = 1 THEN 2 
-            WHEN es.is_planned_here = 1 AND es.ovr_status = 2 AND es.ovr_eq_id != p_target_equipment_id THEN 3 
-            WHEN es.is_planned_here = 1 AND EXISTS (SELECT 1 FROM schedule_overrides o6 WHERE o6.employee_id = es.employee_id AND o6.override_date = p_target_date AND o6.status = 2 AND o6.parent_plan_shift_id = tsd.target_shift_id) THEN 4
-            ELSE 0 
-        END AS plan_status_code,
         
-        CASE 
+                CASE 
+            WHEN es.is_planned_here = 1 AND es.abs_reason IS NOT NULL THEN 1 -- Отсутствие (больничный/отпуск)
+            
+            -- Утверждённые изменения (status = 2)
+            WHEN es.is_planned_here = 1 AND es.ovr_status = 2 AND es.ovr_is_cancel = 1 THEN 2 -- Отменена (утверждено)
+            WHEN es.is_planned_here = 1 AND es.ovr_status = 2 AND es.ovr_eq_id != p_target_equipment_id THEN 3 -- Перевод на др. место (утверждено)
+            WHEN es.is_planned_here = 1 AND EXISTS (SELECT 1 FROM schedule_overrides o6 WHERE o6.employee_id = es.employee_id AND o6.override_date = p_target_date AND o6.status = 2 AND o6.parent_plan_shift_id = tsd.target_shift_id) THEN 4 -- Перевод в др. смену (утверждено)
+            
+            -- ЧЕРНОВИКИ изменений (status < 2)
+            WHEN es.is_planned_here = 1 AND es.ovr_status < 2 AND es.ovr_is_cancel = 1 THEN 5 -- Черновик отмены
+            WHEN es.is_planned_here = 1 AND es.ovr_status < 2 AND es.ovr_eq_id != p_target_equipment_id THEN 6 -- Черновик перевода на др. место
+            WHEN es.is_planned_here = 1 AND EXISTS (SELECT 1 FROM schedule_overrides o7 WHERE o7.employee_id = es.employee_id AND o7.override_date = p_target_date AND o7.status < 2 AND o7.parent_plan_shift_id = tsd.target_shift_id) THEN 7 -- Черновик перевода в др. смену
+            
+            ELSE 0 -- В графике (без изменений)
+        END AS plan_status_code,
+
+        
+                CASE 
             WHEN es.is_planned_here = 1 AND es.abs_reason IS NOT NULL THEN CONCAT('❌ ', es.abs_reason)
+            
+            -- 1. Утверждённая отмена смены (status = 2)
             WHEN es.is_planned_here = 1 AND es.ovr_status = 2 AND es.ovr_is_cancel = 1 
                 THEN CONCAT('ОТМЕНЕН (', IFNULL(es.ovr_comment, 'Причина не указана'), ')')
             
+            -- 2. ЧЕРНОВИК ОТМЕНЫ смены мастером (status < 2)
+            WHEN es.is_planned_here = 1 AND es.ovr_status < 2 AND es.ovr_is_cancel = 1 
+                THEN CONCAT('В графике (📝 Отмена', CASE WHEN es.ovr_comment IS NOT NULL THEN CONCAT(': ', es.ovr_comment) ELSE '' END, ')')
+
+            -- 3. Утверждённый перевод на другой станок и другую смену (status = 2)
             WHEN es.is_planned_here = 1 AND EXISTS (SELECT 1 FROM schedule_overrides o_c WHERE o_c.employee_id = es.employee_id AND o_c.override_date = p_target_date AND o_c.status = 2 AND o_c.parent_plan_shift_id = tsd.target_shift_id AND o_c.equipment_id != p_target_equipment_id)
                 THEN CONCAT('➡️ ', 
                             (SELECT name FROM equipment WHERE id = (SELECT equipment_id FROM schedule_overrides WHERE employee_id = es.employee_id AND override_date = p_target_date AND status = 2 AND parent_plan_shift_id = tsd.target_shift_id LIMIT 1)), 
                             ' в ', 
                             (SELECT name FROM shift_definitions WHERE id = (SELECT shift_id FROM schedule_overrides WHERE employee_id = es.employee_id AND override_date = p_target_date AND status = 2 AND parent_plan_shift_id = tsd.target_shift_id LIMIT 1)))
             
+            -- 4. Утверждённый перевод на другую смену на этом же станке (status = 2)
             WHEN es.is_planned_here = 1 AND EXISTS (SELECT 1 FROM schedule_overrides o_s WHERE o_s.employee_id = es.employee_id AND o_s.override_date = p_target_date AND o_s.status = 2 AND o_s.parent_plan_shift_id = tsd.target_shift_id AND o_s.equipment_id = p_target_equipment_id)
                 THEN CONCAT('➡️ ', 
                             (SELECT name FROM shift_definitions WHERE id = (SELECT shift_id FROM schedule_overrides WHERE employee_id = es.employee_id AND override_date = p_target_date AND status = 2 AND parent_plan_shift_id = tsd.target_shift_id LIMIT 1)))
             
+            -- 5. Утверждённый перевод на другой станок в рамках этой же смены (status = 2)
             WHEN es.is_planned_here = 1 AND es.ovr_status = 2 AND es.ovr_eq_id != p_target_equipment_id 
                 THEN CONCAT('➡️ ', (SELECT name FROM equipment WHERE id = es.ovr_eq_id))
+
+            -- 6. ЧЕРНОВИК межсменного перевода на другой станок и другую смену (status < 2)
+            WHEN es.is_planned_here = 1 AND EXISTS (SELECT 1 FROM schedule_overrides o_dc WHERE o_dc.employee_id = es.employee_id AND o_dc.override_date = p_target_date AND o_dc.status < 2 AND o_dc.parent_plan_shift_id = tsd.target_shift_id AND o_dc.equipment_id != p_target_equipment_id)
+                THEN CONCAT('В графике (📝 ', 
+                            (SELECT name FROM equipment WHERE id = (SELECT equipment_id FROM schedule_overrides WHERE employee_id = es.employee_id AND override_date = p_target_date AND status < 2 AND parent_plan_shift_id = tsd.target_shift_id LIMIT 1)), 
+                            ', ', 
+                            (SELECT name FROM shift_definitions WHERE id = (SELECT shift_id FROM schedule_overrides WHERE employee_id = es.employee_id AND override_date = p_target_date AND status < 2 AND parent_plan_shift_id = tsd.target_shift_id LIMIT 1)),
+                            ')')
+
+            -- 7. ЧЕРНОВИК межсменного перевода на другую смену на этом же станке (status < 2)
+            WHEN es.is_planned_here = 1 AND EXISTS (SELECT 1 FROM schedule_overrides o_ds WHERE o_ds.employee_id = es.employee_id AND o_ds.override_date = p_target_date AND o_ds.status < 2 AND o_ds.parent_plan_shift_id = tsd.target_shift_id AND o_ds.equipment_id = p_target_equipment_id)
+                THEN CONCAT('В графике (📝 ', 
+                            (SELECT name FROM shift_definitions WHERE id = (SELECT shift_id FROM schedule_overrides WHERE employee_id = es.employee_id AND override_date = p_target_date AND status < 2 AND parent_plan_shift_id = tsd.target_shift_id LIMIT 1)),
+                            ')')
+
+            -- 8. ЧЕРНОВИК внутрисменного перевода на другой станок (status < 2)
+            WHEN es.is_planned_here = 1 AND es.ovr_status < 2 AND es.ovr_eq_id != p_target_equipment_id 
+                THEN CONCAT('В графике (📝 ', (SELECT name FROM equipment WHERE id = es.ovr_eq_id), ')')
+
+            -- 9. Обычный плановый выход без корректировок
             WHEN es.is_planned_here = 1 THEN 'В графике'
         END AS plan_status,
         
         CASE
             WHEN es.is_planned_here = 1 AND es.ovr_id IS NOT NULL THEN es.ovr_id
             WHEN es.is_planned_here = 1 AND es.ovr_id IS NULL THEN
-                COALESCE((SELECT o_id.id FROM schedule_overrides o_id WHERE o_id.employee_id = es.employee_id AND o_id.override_date = p_target_date AND o_id.status = 2 AND o_id.parent_plan_shift_id = tsd.target_shift_id LIMIT 1), 0)
+                COALESCE((SELECT o_id.id FROM schedule_overrides o_id WHERE o_id.employee_id = es.employee_id AND o_id.override_date = p_target_date AND o_id.parent_plan_shift_id = tsd.target_shift_id ORDER BY o_id.status DESC, o_id.id DESC LIMIT 1), 0)
             ELSE NULL
         END AS plan_override_id,
         
@@ -1742,7 +1806,7 @@ delimiter ;
 -- ----------------------------
 DROP PROCEDURE IF EXISTS `GetEquipmentStaffingForPeriod`;
 delimiter ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetEquipmentStaffingForPeriod`(IN p_start_date DATE,
+CREATE PROCEDURE `GetEquipmentStaffingForPeriod`(IN p_start_date DATE,
     IN p_end_date DATE,
     IN p_equipment_id INT)
 BEGIN
@@ -1871,7 +1935,7 @@ delimiter ;
 -- ----------------------------
 DROP PROCEDURE IF EXISTS `GetEquipmentStaffingReport`;
 delimiter ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetEquipmentStaffingReport`(IN p_start_date DATE,
+CREATE PROCEDURE `GetEquipmentStaffingReport`(IN p_start_date DATE,
     IN p_end_date DATE,
     IN p_target_area_id INT)
 BEGIN
@@ -2028,37 +2092,64 @@ BEGIN
             ELSE 'НУЖНО НАЗНАЧЕНИЕ'
         END AS NeedStatus,
         
-        GROUP_CONCAT(DISTINCT 
+                GROUP_CONCAT(DISTINCT 
             CASE WHEN esl.l_type = 'PLAN' AND esl.eq_id = qs.eq_id AND esl.shift_id = qs.shift_id THEN 
                 CONCAT(esl.full_name, 
                     CASE 
+                        -- 1. Отсутствие (Больничный / Отпуск)
                         WHEN EXISTS (SELECT 1 FROM absences a WHERE a.employee_id = esl.emp_id AND qs.day_date BETWEEN a.start_date AND COALESCE(a.end_date, '2099-12-31')) 
                             THEN (SELECT CONCAT(' (Х ', abt.name, ')') FROM absences abs_in JOIN absence_types abt ON abs_in.type_id = abt.id WHERE abs_in.employee_id = esl.emp_id AND qs.day_date BETWEEN abs_in.start_date AND COALESCE(abs_in.end_date, '2099-12-31') LIMIT 1)
                         
-WHEN EXISTS (SELECT 1 FROM schedule_overrides o_mov WHERE o_mov.employee_id = esl.emp_id AND o_mov.override_date = qs.day_date AND o_mov.status = 2 AND o_mov.is_cancellation = 0 AND ((o_mov.shift_id = qs.shift_id AND o_mov.equipment_id != qs.eq_id) OR o_mov.parent_plan_shift_id = qs.shift_id))
-THEN (
-SELECT
-CASE
-WHEN o_s.equipment_id != qs.eq_id AND o_s.parent_plan_shift_id = qs.shift_id AND o_s.shift_id != qs.shift_id
-THEN CONCAT(' (➡️ ', (SELECT name FROM equipment WHERE id = o_s.equipment_id), ' в ', (SELECT name FROM shift_definitions WHERE id = o_s.shift_id), ')')
-WHEN o_s.equipment_id = qs.eq_id AND o_s.parent_plan_shift_id = qs.shift_id AND o_s.shift_id != qs.shift_id
-THEN CONCAT(' (➡️ ', (SELECT name FROM shift_definitions WHERE id = o_s.shift_id), ')')
-WHEN o_s.equipment_id != qs.eq_id AND o_s.shift_id = qs.shift_id
-THEN CONCAT(' (➡️ ', (SELECT name FROM equipment WHERE id = o_s.equipment_id), ')')
-ELSE ' (➡️ Переведен)'
-END
-FROM schedule_overrides o_s
-WHERE o_s.employee_id = esl.emp_id AND o_s.override_date = qs.day_date AND o_s.status = 2 AND o_s.is_cancellation = 0 AND ((o_s.shift_id = qs.shift_id AND o_s.equipment_id != qs.eq_id) OR o_s.parent_plan_shift_id = qs.shift_id)
-LIMIT 1
-)
-WHEN EXISTS (SELECT 1 FROM schedule_overrides o_c WHERE o_c.employee_id = esl.emp_id AND o_c.override_date = qs.day_date AND o_c.shift_id = qs.shift_id AND o_c.status = 2 AND o_c.is_cancellation = 1)
-THEN ' (Отменен)'
-WHEN qs.is_cancelled = 1 THEN ' (Без рабочего места)'
-ELSE ''
-END
-)
-END
-SEPARATOR ' | ') AS PlanAndStatuses,
+                        -- 2. Утверждённый перевод (status = 2)
+                        WHEN EXISTS (SELECT 1 FROM schedule_overrides o_mov WHERE o_mov.employee_id = esl.emp_id AND o_mov.override_date = qs.day_date AND o_mov.status = 2 AND o_mov.is_cancellation = 0 AND ((o_mov.shift_id = qs.shift_id AND o_mov.equipment_id != qs.eq_id) OR o_mov.parent_plan_shift_id = qs.shift_id))
+                            THEN (
+                                SELECT
+                                    CASE
+                                        WHEN o_s.equipment_id != qs.eq_id AND o_s.parent_plan_shift_id = qs.shift_id AND o_s.shift_id != qs.shift_id
+                                            THEN CONCAT(' (➡️ ', (SELECT name FROM equipment WHERE id = o_s.equipment_id), ' в ', (SELECT name FROM shift_definitions WHERE id = o_s.shift_id), ')')
+                                        WHEN o_s.equipment_id = qs.eq_id AND o_s.parent_plan_shift_id = qs.shift_id AND o_s.shift_id != qs.shift_id
+                                            THEN CONCAT(' (➡️ ', (SELECT name FROM shift_definitions WHERE id = o_s.shift_id), ')')
+                                        WHEN o_s.equipment_id != qs.eq_id AND o_s.shift_id = qs.shift_id
+                                            THEN CONCAT(' (➡️ ', (SELECT name FROM equipment WHERE id = o_s.equipment_id), ')')
+                                        ELSE ' (➡️ Переведен)'
+                                    END
+                                FROM schedule_overrides o_s
+                                WHERE o_s.employee_id = esl.emp_id AND o_s.override_date = qs.day_date AND o_s.status = 2 AND o_s.is_cancellation = 0 AND ((o_s.shift_id = qs.shift_id AND o_s.equipment_id != qs.eq_id) OR o_s.parent_plan_shift_id = qs.shift_id)
+                                LIMIT 1
+                            )
+
+                        -- 3. Утверждённая отмена смены (status = 2)
+                        WHEN EXISTS (SELECT 1 FROM schedule_overrides o_c WHERE o_c.employee_id = esl.emp_id AND o_c.override_date = qs.day_date AND o_c.shift_id = qs.shift_id AND o_c.status = 2 AND o_c.is_cancellation = 1)
+                            THEN ' (Отменен)'
+
+                        -- 4. ЧЕРНОВИК ПЕРЕВОДА мастером (status < 2)
+                        WHEN EXISTS (SELECT 1 FROM schedule_overrides o_dmov WHERE o_dmov.employee_id = esl.emp_id AND o_dmov.override_date = qs.day_date AND o_dmov.status < 2 AND o_dmov.is_cancellation = 0 AND ((o_dmov.shift_id = qs.shift_id AND o_dmov.equipment_id != qs.eq_id) OR o_dmov.parent_plan_shift_id = qs.shift_id))
+                            THEN (
+                                SELECT
+                                    CASE
+                                        WHEN o_ds.equipment_id != qs.eq_id AND o_ds.parent_plan_shift_id = qs.shift_id AND o_ds.shift_id != qs.shift_id
+                                            THEN CONCAT(' (📝 ', (SELECT name FROM equipment WHERE id = o_ds.equipment_id), ' в ', (SELECT name FROM shift_definitions WHERE id = o_ds.shift_id), ')')
+                                        WHEN o_ds.equipment_id = qs.eq_id AND o_ds.parent_plan_shift_id = qs.shift_id AND o_ds.shift_id != qs.shift_id
+                                            THEN CONCAT(' (📝 ', (SELECT name FROM shift_definitions WHERE id = o_ds.shift_id), ')')
+                                        WHEN o_ds.equipment_id != qs.eq_id AND o_ds.shift_id = qs.shift_id
+                                            THEN CONCAT(' (📝 ', (SELECT name FROM equipment WHERE id = o_ds.equipment_id), ')')
+                                        ELSE ' (📝 Перевод)'
+                                    END
+                                FROM schedule_overrides o_ds
+                                WHERE o_ds.employee_id = esl.emp_id AND o_ds.override_date = qs.day_date AND o_ds.status < 2 AND o_ds.is_cancellation = 0 AND ((o_ds.shift_id = qs.shift_id AND o_ds.equipment_id != qs.eq_id) OR o_ds.parent_plan_shift_id = qs.shift_id)
+                                LIMIT 1
+                            )
+
+                        -- 5. ЧЕРНОВИК ОТМЕНЫ мастером (status < 2)
+                        WHEN EXISTS (SELECT 1 FROM schedule_overrides o_dc WHERE o_dc.employee_id = esl.emp_id AND o_dc.override_date = qs.day_date AND o_dc.shift_id = qs.shift_id AND o_dc.status < 2 AND o_dc.is_cancellation = 1)
+                            THEN ' (📝 Отмена)'
+
+                        WHEN qs.is_cancelled = 1 THEN ' (Без рабочего места)'
+                        ELSE ''
+                    END
+                )
+            END
+        SEPARATOR ' | ') AS PlanAndStatuses,
 GROUP_CONCAT(DISTINCT
 CASE WHEN esl.l_type = 'OVR' AND esl.l_status = 2 AND esl.eq_id = qs.eq_id AND esl.shift_id = qs.shift_id AND esl.is_cancellation = 0
 THEN CONCAT('✅ ', esl.full_name,
@@ -2079,7 +2170,14 @@ AND NOT EXISTS (SELECT 1 FROM schedule_overrides o4 WHERE o4.employee_id = esl.e
 AND NOT EXISTS (SELECT 1 FROM schedule_overrides o5 WHERE o5.employee_id = esl.emp_id AND o5.override_date = qs.day_date AND o5.status = 2 AND o5.is_cancellation = 0 AND ((o5.shift_id = qs.shift_id AND o5.equipment_id != qs.eq_id) OR o5.parent_plan_shift_id = qs.shift_id))
 THEN esl.full_name ELSE NULL
 END
-SEPARATOR ', ') AS ApprovedFact
+SEPARATOR ', ') AS ApprovedFact,
+        (SELECT comment_text FROM shift_cell_comments 
+         WHERE target_date = qs.day_date AND equipment_id = qs.eq_id AND shift_id = qs.shift_id AND row_type = 'staff' 
+         LIMIT 1) AS StaffComment,
+
+        (SELECT comment_text FROM shift_cell_comments 
+         WHERE target_date = qs.day_date AND equipment_id = qs.eq_id AND shift_id = qs.shift_id AND row_type = 'order' 
+         LIMIT 1) AS OrderComment
 FROM CombinedGrid qs
 LEFT JOIN EmployeeLinks esl ON qs.day_date = esl.day_date AND qs.shift_id = esl.shift_id
 GROUP BY qs.day_date, qs.eq_id, qs.eq_name, qs.eq_code, qs.shift_id, qs.shift_name,

@@ -21,6 +21,9 @@ namespace data.Models
         public string Assignments { get; set; }
         public string Drafts { get; set; }
         public string ApprovedFact { get; set; }
+        public string StaffComment { get; set; }
+        public string OrderComment { get; set; }
+
     }
 
     // 2. Иерархические модели для удобного отображения в UI
@@ -51,6 +54,8 @@ namespace data.Models
         public List<string> Assignments { get; set; }  // Ручные назначения
         public List<string> Drafts { get; set; }       // Черновики
         public List<string> FinalStaff { get; set; }   // Итоговый факт
+        public string StaffComment { get; set; }
+        public string OrderComment { get; set; }
     }
 
     public class StatusColorStyle
