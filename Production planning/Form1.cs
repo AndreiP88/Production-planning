@@ -2218,9 +2218,15 @@ namespace Production_planning
         private void InitGridContextMenu()
         {
             _gridContextMenu = new ContextMenuStrip();
-            var itemComment = new ToolStripMenuItem("💬 Добавить / изменить комментарий");
+
+            var openShiftCard = new ToolStripMenuItem("Открыть");
+            openShiftCard.Click += async (s, e) => await EditCurrentCellCommentAsync();
+            _gridContextMenu.Items.Add(openShiftCard);
+
+            var itemComment = new ToolStripMenuItem("💬 Комментарий");
             itemComment.Click += async (s, e) => await EditCurrentCellCommentAsync();
             _gridContextMenu.Items.Add(itemComment);
+
             dataGridPlanning.ContextMenuStrip = _gridContextMenu;
         }
         private void dataGridPlanning_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
