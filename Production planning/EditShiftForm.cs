@@ -357,28 +357,25 @@ namespace Production_planning
                 foreach (var employee in card.PlannedStaff)
                 {
                     string finalStatusText = employee.PlanStatus;
-
-                    // Приводим числовой код из базы к нашему строгому Enum [2026-09-09]
                     PlannedEmployeeStatusType statusType = (PlannedEmployeeStatusType)employee.PlanStatusCode;
 
-                    // 1. ЦИФРОВОЕ ПРАВИЛО: Если станок остановлен, а человек здоров (Active) [2026-09-09]
+                    // 1. Если станок остановлен, а человек здоров и не имеет корректировок (Active = 0)
                     if (card.IsEquipmentCancelled && statusType == PlannedEmployeeStatusType.Active)
                     {
                         finalStatusText = "⚠️ Без рабочего места";
                     }
 
-                    // 2. Добавляем строку в верхнюю таблицу плана [2026-09-01]
+                    // 2. Добавляем строку в верхнюю таблицу плана
                     int rowIndex = gridViewUserSchedule.Rows.Add(employee.EmployeeName, finalStatusText);
-                    //gridViewUserSchedule.Rows[rowIndex].DefaultCellStyle.Font = new Font("Microsoft Sans Serif", 9, FontStyle.Regular);
+                    var row = gridViewUserSchedule.Rows[rowIndex];
 
-                    // Упаковываем комбинированный тег (ID_сотрудника;ID_оверрайда) [2026-09-04]
+                    // Упаковываем комбинированный тег (ID_сотрудника;ID_оверрайда)
                     ulong overrideId = employee.PlanOverrideId ?? 0;
-                    gridViewUserSchedule.Rows[rowIndex].Tag = $"{employee.EmployeeId};{overrideId}";
+                    row.Tag = $"{employee.EmployeeId};{overrideId}";
 
-                    // 3. СТРОГАЯ ЦИФРОВАЯ РАСКРАСКА ЦВЕТОВ (БЕЗ ПАРСИНГА СТРОК) [2026-09-09]
-                    var statusCell = gridViewUserSchedule.Rows[rowIndex].Cells[1]; // Вторая колонка — Статус
+                    // 3. СТРОГАЯ ЦИФРОВАЯ РАСКРАСКА ЦВЕТОВ ПО ENUM
+                    var statusCell = row.Cells[1]; // Вторая колонка — Статус
 
-                    // Если сработал алерт остановки станка для здорового человека
                     if (card.IsEquipmentCancelled && statusType == PlannedEmployeeStatusType.Active)
                     {
                         statusCell.Style.ForeColor = Color.DarkOrange;
@@ -386,7 +383,6 @@ namespace Production_planning
                     }
                     else
                     {
-                        // Раскрашиваем строго по системному Enum [2026-09-09]
                         switch (statusType)
                         {
                             case PlannedEmployeeStatusType.Active: // Код 0
@@ -398,12 +394,21 @@ namespace Production_planning
                                 statusCell.Style.Font = new Font(gridViewUserSchedule.Font, FontStyle.Bold);
                                 break;
 
-                            case PlannedEmployeeStatusType.Cancelled: // Код 2
-                                statusCell.Style.ForeColor = Color.DarkOrange; // 🚫 Отмена
+                            case PlannedEmployeeStatusType.Cancelled: // Код 2 (Утверждённая отмена)
+                                statusCell.Style.ForeColor = Color.DarkOrange;
                                 break;
 
-                            case PlannedEmployeeStatusType.Transferred: // Код 3
-                                statusCell.Style.ForeColor = Color.DodgerBlue; // ➡️ Переведен
+                            case PlannedEmployeeStatusType.Transferred:           // Код 3 (Утверждённый перевод внутри смены)
+                            case PlannedEmployeeStatusType.CrossShiftTransferred: // Код 4 (Утверждённый перевод в др. смену)
+                                statusCell.Style.ForeColor = Color.DodgerBlue;
+                                break;
+
+                            case PlannedEmployeeStatusType.DraftCancelled:   // Код 5 (Черновик отмены)
+                            case PlannedEmployeeStatusType.DraftTransferred: // Код 6 (Черновик перевода на др. место)
+                            case PlannedEmployeeStatusType.DraftCrossShift:  // Код 7 (Черновик перевода в др. смену)
+                                row.DefaultCellStyle.BackColor = Color.FromArgb(255, 253, 231); // Мягкий жёлтый фон всей строки
+                                statusCell.Style.ForeColor = Color.DarkGoldenrod;
+                                statusCell.Style.Font = new Font(gridViewUserSchedule.Font, FontStyle.Bold);
                                 break;
                         }
                     }
@@ -640,8 +645,8 @@ namespace Production_planning
             switch (statusCode)
             {
                 case 0: // Active (Сотрудник здоров и в графике)
-                    buttonScheduleShiftCancel.Enabled = true;
-                    buttonScheduleEquipReplace.Enabled = true;
+                    buttonScheduleShiftCancel.Enabled = UserSession.CanAssignStaff;
+                    buttonScheduleEquipReplace.Enabled = UserSession.CanAssignStaff;
                     buttonScheduleReturn.Enabled = false;
                     break;
 
@@ -651,15 +656,25 @@ namespace Production_planning
                     buttonScheduleReturn.Enabled = false;
                     break;
 
-                case 2: // Cancelled (Отмена мастером)
-                case 3: // Transferred (Обычный перевод внутри смены)
-                case 4: // 🌟 НОВОЕ: Перевод в другую смену (Межсменный оверрайд)
-                        // Повторно отменять или переводить нельзя.
+                case 2: // Cancelled (Утверждённая отмена)
+                case 3: // Transferred (Утверждённый перевод внутри смены)
+                case 4: // Перевод в другую смену (Утверждённый)
                     buttonScheduleShiftCancel.Enabled = false;
                     buttonScheduleEquipReplace.Enabled = false;
 
-                    // Кнопка возврата к плану становится активной, так как overrideId (187) > 0!
-                    buttonScheduleReturn.Enabled = overrideId > 0;
+                    // Вернуть утверждённую запись в график может ТОЛЬКО Начальник / Диспетчер!
+                    buttonScheduleReturn.Enabled = UserSession.IsChief && (overrideId > 0);
+                    break;
+
+                case 5: // Черновик отмены
+                case 6: // Черновик перевода внутри смены
+                case 7: // Черновик перевода в другую смену
+                        // Повторно отменять или переводить поверх черновика нельзя
+                    buttonScheduleShiftCancel.Enabled = false;
+                    buttonScheduleEquipReplace.Enabled = false;
+
+                    // Отменить черновик и вернуть в график могут и Мастер, и Начальник!
+                    buttonScheduleReturn.Enabled = UserSession.CanAssignStaff && (overrideId > 0);
                     break;
 
                 default:
@@ -668,6 +683,7 @@ namespace Production_planning
                     buttonScheduleReturn.Enabled = false;
                     break;
             }
+
         }
 
         private void gridViewUserOverride_SelectionChanged(object sender, EventArgs e)

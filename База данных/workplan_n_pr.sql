@@ -1,17 +1,17 @@
 /*
  Navicat Premium Dump SQL
 
- Source Server         : local
+ Source Server         : Local
  Source Server Type    : MySQL
- Source Server Version : 80400 (8.4.0)
+ Source Server Version : 80040 (8.0.40)
  Source Host           : localhost:3309
  Source Schema         : workplan
 
  Target Server Type    : MySQL
- Target Server Version : 80400 (8.4.0)
+ Target Server Version : 80040 (8.0.40)
  File Encoding         : 65001
 
- Date: 30/12/2026 01:22:18
+ Date: 30/12/2026 19:44:16
 */
 
 SET NAMES utf8mb4;
@@ -116,7 +116,7 @@ CREATE TABLE `employee_contacts`  (
   `contact_value` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `emp_contact`(`employee_id` ASC, `contact_type_id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of employee_contacts
@@ -928,7 +928,7 @@ CREATE TABLE `schedule_overrides`  (
   UNIQUE INDEX `employee_id`(`employee_id` ASC, `override_date` ASC, `shift_id` ASC) USING BTREE,
   INDEX `fk_overrides_parent_shift`(`parent_plan_shift_id` ASC) USING BTREE,
   CONSTRAINT `fk_overrides_parent_shift` FOREIGN KEY (`parent_plan_shift_id`) REFERENCES `shift_definitions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 466 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 467 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of schedule_overrides
@@ -1217,8 +1217,7 @@ INSERT INTO `schedule_overrides` VALUES (452, 18, '2026-12-24', 2, 4, 2, NULL, 0
 INSERT INTO `schedule_overrides` VALUES (453, 6, '2026-12-28', 2, 2, 2, NULL, 0, 2);
 INSERT INTO `schedule_overrides` VALUES (454, 7, '2026-12-28', 1, 4, 2, NULL, 0, 1);
 INSERT INTO `schedule_overrides` VALUES (455, 1, '2026-12-30', 1, 1, 2, NULL, 0, 1);
-INSERT INTO `schedule_overrides` VALUES (463, 2, '2026-12-30', 1, 1, 1, NULL, 0, 2);
-INSERT INTO `schedule_overrides` VALUES (465, 2, '2026-12-30', 2, NULL, 1, 'Отмена мастером в карточке смены', 1, NULL);
+INSERT INTO `schedule_overrides` VALUES (466, 2, '2026-12-31', 1, 1, 1, NULL, 0, 2);
 
 -- ----------------------------
 -- Table structure for schedule_templates
@@ -1325,7 +1324,7 @@ CREATE TABLE `users`  (
 -- ----------------------------
 INSERT INTO `users` VALUES (1, 'admin', 'C8S2hyYJ80kSz88IrGGCdCF4WKqqfFCKZ7ti8phU2S4=', 'eESVWqdidNN2Qcz1WyylJvKsOA/ZjRt6IRxpH9jw30o=', NULL, 'active', 1, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-29 23:04:47', 'Vhel/eQeXJx4TrI6xUY8KJ0LhSHCceC+I62hmqhfJxQ=', '2027-01-28 22:40:25');
 INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-30 00:51:20', '6MK2nCIZiMF9AqQnb9BNtigQFcsujJZ4ZKYbUoZzOFM=', '2027-01-29 00:38:26');
-INSERT INTO `users` VALUES (3, 'david', 'sCUwJOZ+Ori6Nc2cegHZc20leU+XttSCYdtlAL4GpaY=', 'QwJv5q9W4WCfi4YeRd9b08OnOKxeO5jgNt24999Wjyk=', 12, 'active', 0, NULL, NULL, NULL, '2026-12-26 23:14:23', '2026-12-30 00:58:34', '/tsHYc4AcjDrSLhGzlGssMhY2FJYAy+3402vMWup54I=', '2027-01-29 00:52:39');
+INSERT INTO `users` VALUES (3, 'david', 'sCUwJOZ+Ori6Nc2cegHZc20leU+XttSCYdtlAL4GpaY=', 'QwJv5q9W4WCfi4YeRd9b08OnOKxeO5jgNt24999Wjyk=', 12, 'active', 0, NULL, NULL, NULL, '2026-12-26 23:14:23', '2026-12-30 19:43:43', 'ueUwbo3TDyrDr3iD6rxrHIQjQL4u0PKsdlC+aAKGZL8=', '2027-01-29 10:46:09');
 INSERT INTO `users` VALUES (4, 'k', 'leP1GJiTsnTOoETRoyxMWHVVIiR51cB1Igs3FDrJQnM=', 'Ju1T1MhxJXMaI5Ko1n6UQXrpTvUdBGa5Xx0WdFpv80Q=', 11, 'active', 0, NULL, NULL, NULL, '2026-12-27 05:29:01', '2026-12-28 08:53:41', 'c6Hb2GwpbupERQ+Q42zl2srtVpfRk5y7J/hgAtApENM=', '2027-01-27 08:53:41');
 
 -- ----------------------------
@@ -1667,16 +1666,25 @@ BEGIN
         END AS staffing_requirement,
         
         (SELECT active_count FROM ActiveWorkforce) AS active_staff_count,
-        
         CASE WHEN es.is_planned_here = 1 THEN es.employee_id END AS plan_employee_id,
         CASE WHEN es.is_planned_here = 1 THEN es.full_name END AS plan_employee_name,
-        CASE 
-            WHEN es.is_planned_here = 1 AND es.abs_reason IS NOT NULL THEN 1              
-            WHEN es.is_planned_here = 1 AND es.ovr_status = 2 AND es.ovr_is_cancel = 1 THEN 2 
-            WHEN es.is_planned_here = 1 AND es.ovr_status = 2 AND es.ovr_eq_id != p_target_equipment_id THEN 3 
-            WHEN es.is_planned_here = 1 AND EXISTS (SELECT 1 FROM schedule_overrides o6 WHERE o6.employee_id = es.employee_id AND o6.override_date = p_target_date AND o6.status = 2 AND o6.parent_plan_shift_id = tsd.target_shift_id) THEN 4
-            ELSE 0 
+        
+                CASE 
+            WHEN es.is_planned_here = 1 AND es.abs_reason IS NOT NULL THEN 1 -- Отсутствие (больничный/отпуск)
+            
+            -- Утверждённые изменения (status = 2)
+            WHEN es.is_planned_here = 1 AND es.ovr_status = 2 AND es.ovr_is_cancel = 1 THEN 2 -- Отменена (утверждено)
+            WHEN es.is_planned_here = 1 AND es.ovr_status = 2 AND es.ovr_eq_id != p_target_equipment_id THEN 3 -- Перевод на др. место (утверждено)
+            WHEN es.is_planned_here = 1 AND EXISTS (SELECT 1 FROM schedule_overrides o6 WHERE o6.employee_id = es.employee_id AND o6.override_date = p_target_date AND o6.status = 2 AND o6.parent_plan_shift_id = tsd.target_shift_id) THEN 4 -- Перевод в др. смену (утверждено)
+            
+            -- ЧЕРНОВИКИ изменений (status < 2)
+            WHEN es.is_planned_here = 1 AND es.ovr_status < 2 AND es.ovr_is_cancel = 1 THEN 5 -- Черновик отмены
+            WHEN es.is_planned_here = 1 AND es.ovr_status < 2 AND es.ovr_eq_id != p_target_equipment_id THEN 6 -- Черновик перевода на др. место
+            WHEN es.is_planned_here = 1 AND EXISTS (SELECT 1 FROM schedule_overrides o7 WHERE o7.employee_id = es.employee_id AND o7.override_date = p_target_date AND o7.status < 2 AND o7.parent_plan_shift_id = tsd.target_shift_id) THEN 7 -- Черновик перевода в др. смену
+            
+            ELSE 0 -- В графике (без изменений)
         END AS plan_status_code,
+
         
                 CASE 
             WHEN es.is_planned_here = 1 AND es.abs_reason IS NOT NULL THEN CONCAT('❌ ', es.abs_reason)

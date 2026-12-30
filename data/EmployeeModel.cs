@@ -266,10 +266,14 @@ namespace data
 
     public enum PlannedEmployeeStatusType
     {
-        Active = 0,       // ✅ В графике (Здоров и готов к работе)
-        Absence = 1,      // ❌ Больничный / Отпуск / Законное отсутствие
-        Cancelled = 2,    // 🚫 Отмена смены мастером вручную
-        Transferred = 3   // ➡️ Переведен на другое оборудование
+        Active = 0,                 // ✅ В графике (Здоров и готов к работе)
+        Absence = 1,                // ❌ Больничный / Отпуск / Законное отсутствие
+        Cancelled = 2,              // 🚫 Отмена смены мастером вручную
+        Transferred = 3,            // ➡️ Переведен на другое оборудование
+        CrossShiftTransferred = 4,  // Перевод в др. смену (утверждено)
+        DraftCancelled = 5,         // Черновик отмены
+        DraftTransferred = 6,       // Черновик перевода на др. место
+        DraftCrossShift = 7         // Черновик перевода в др. смену
     }
 
     public class EmployeeCalendarDayModel
