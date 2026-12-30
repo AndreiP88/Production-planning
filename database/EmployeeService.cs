@@ -549,20 +549,26 @@ namespace Production_planning
         }
 
         /// <summary>
-        /// Отменяет (удаляет) утвержденное назначение или черновик
+        /// Точечно удаляет ручное кадровое изменение (оверрайд) из базы данных по его первичному ключу ID
         /// </summary>
-        public async Task<bool> DeleteOverrideAsync(ulong overrideId)
+        /// <param name="overrideId">Уникальный числовой индекс записи из schedule_overrides</param>
+        /// <returns>True, если строка была успешно удалена; иначе False</returns>
+        public async Task<bool> DeleteOverrideByIdAsync(ulong overrideId)
         {
-            const string sql = "DELETE FROM schedule_overrides WHERE id = @Id;";
-            using (var connection = new MySqlConnection(_connectionString))
+            if (overrideId == 0) return false;
+
+            // Начальник/Диспетчер может удалить любую запись.
+            // Мастер может удалить ТОЛЬКО неутверждённый черновик (status < 2)!
+            string sql = UserSession.IsChief
+                ? "DELETE FROM schedule_overrides WHERE id = @Id;"
+                : "DELETE FROM schedule_overrides WHERE id = @Id AND status < 2;";
+
+            using (var conn = new MySqlConnection(_connectionString))
             {
-                return await connection.ExecuteAsync(sql, new { Id = overrideId }) > 0;
+                int affectedRows = await conn.ExecuteAsync(sql, new { Id = overrideId });
+                return affectedRows > 0;
             }
         }
-
-
-
-
         /// <summary>
         /// Получает список всех работающих сотрудников из внешней базы MS SQL Server
         /// </summary>
@@ -611,27 +617,7 @@ namespace Production_planning
             }
         }
 
-        /// <summary>
-        /// Точечно удаляет ручное кадровое изменение (оверрайд) из базы данных по его первичному ключу ID
-        /// </summary>
-        /// <param name="overrideId">Уникальный числовой индекс записи из schedule_overrides</param>
-        /// <returns>True, если строка была успешно удалена; иначе False</returns>
-        public async Task<bool> DeleteOverrideByIdAsync(ulong overrideId)
-        {
-            if (overrideId == 0) return false;
-
-            // Начальник/Диспетчер может удалить любую запись.
-            // Мастер может удалить ТОЛЬКО неутверждённый черновик (status < 2)!
-            string sql = UserSession.IsChief
-                ? "DELETE FROM schedule_overrides WHERE id = @Id;"
-                : "DELETE FROM schedule_overrides WHERE id = @Id AND status < 2;";
-
-            using (var conn = new MySqlConnection(_connectionString))
-            {
-                int affectedRows = await conn.ExecuteAsync(sql, new { Id = overrideId });
-                return affectedRows > 0;
-            }
-        }
+        
         public async Task<bool> SaveEmployeeTransferAsync(
             ulong employeeId,
             ulong targetEquipmentId,

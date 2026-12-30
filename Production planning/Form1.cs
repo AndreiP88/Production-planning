@@ -3412,7 +3412,7 @@ namespace Production_planning
 
                     if (confirm == DialogResult.Yes)
                     {
-                        if (await employeeService.DeleteOverrideAsync(id))
+                        if (await employeeService.DeleteOverrideByIdAsync(id))
                         {
                             await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
                             await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth);
@@ -3431,7 +3431,7 @@ namespace Production_planning
 
                 if (confirm == DialogResult.Yes)
                 {
-                    if (await employeeService.DeleteOverrideAsync(id))
+                    if (await employeeService.DeleteOverrideByIdAsync(id))
                     {
                         await LoadEmployeeOverridesAsync(currentUserId, _currentCalendarMonth);
                         await LoadEmployeeCalendarAsync(currentUserId, _currentCalendarMonth);
