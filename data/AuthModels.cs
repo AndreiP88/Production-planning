@@ -99,4 +99,37 @@ namespace data
         public string CreatedByName { get; set; }     // Кто создал заявку (если поле есть в БД)
     }
 
+    public class UserProfileDetailsModel
+    {
+        public ulong UserId { get; set; }
+        public string Login { get; set; }
+        public ulong? EmployeeId { get; set; }
+        public string EmployeeFullName { get; set; }
+        public string PositionName { get; set; }
+        public string SystemRole { get; set; }
+        public bool IsSuperAdmin { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? LastLoginAt { get; set; }
+        public long? TelegramChatId { get; set; }
+        public string TelegramUsername { get; set; }
+        public string TelegramLinkCode { get; set; }
+        public DateTime? TelegramLinkExpiresAt { get; set; }
+    }
+
+    public class MyUpcomingShiftModel
+    {
+        public DateTime ShiftDate { get; set; }
+        public string ShiftName { get; set; }
+        public TimeSpan TimeStart { get; set; }
+        public TimeSpan TimeEnd { get; set; }
+        public string EquipmentName { get; set; }
+        public string StatusText { get; set; }
+        public bool IsWorking { get; set; }
+    }
+    public class EmployeeComboItem
+    {
+        public ulong Id { get; set; }
+        public string FullName { get; set; }
+    }
+
 }

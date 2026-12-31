@@ -1980,6 +1980,11 @@ namespace Production_planning
             {
                 await LoadDraftsGridAsync();
             }
+
+            if (page == tabPage9)
+            {
+                await LoadMyProfileTabAsync();
+            }
         }
 
         
@@ -4535,6 +4540,31 @@ namespace Production_planning
             grid.Invalidate();
         }
 
+        private void dataGridViewAbsences_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            if (e.RowIndex == 0) return;
+
+            var grid = (DataGridView)sender;
+
+            // ПРОВЕРКА №2: Проверяем, является ли текущая рисуемая строка АКТИВНОЙ (выбранной пользователем)
+            if (grid.CurrentRow != null && grid.CurrentRow.Index == e.RowIndex)
+            {
+                // Берем границы строки с небольшим отступом внутрь, чтобы линия не обрезалась
+                Rectangle bounds = new Rectangle(
+                    e.RowBounds.Left + 0,
+                    e.RowBounds.Top + 0,
+                    e.RowBounds.Width - 1,
+                    e.RowBounds.Height - 1
+                );
+
+                // Рисуем рамку ярким цветом для теста
+                using (Pen pen = new Pen(Color.Orange, 2))
+                {
+                    e.Graphics.DrawRectangle(pen, bounds);
+                }
+            }
+        }
+
         private void dataGridViewAbsences_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
             // Игнорируем шапку таблицы и пустые строки
@@ -4542,7 +4572,7 @@ namespace Production_planning
 
             // Находим ячейки, у которых задан кастомный цвет (например, колонка "Цвет индикатора" или дни в плане)
             // Укажите здесь индекс или имя вашей цветной колонки (например, "Color" или индекс >= 4 для дней)
-            if (e.ColumnIndex == 3 || e.ColumnIndex >= 33)
+            if (e.ColumnIndex == 3 || e.ColumnIndex >= 4)
             {
                 // 🌟 ГЛАВНЫЙ СЕКРЕТ: Если ячейка выделена, мы принудительно заставляем WinForms
                 // использовать её оригинальный BackColor вместо системного SelectionBackColor!
@@ -6131,5 +6161,185 @@ namespace Production_planning
             }
         }
 
+
+
+        // =========================================================================
+        // ЧЕРНОВИКИ НАЗНАЧЕНИЙ
+        // =========================================================================
+        private async Task LoadMyProfileTabAsync()
+        {
+            if (!UserSession.IsAuthenticated) return;
+
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            var profile = await authService.GetUserProfileAsync(UserSession.UserId);
+            if (profile == null) return;
+
+            // 1. Заполняем текстовые поля профиля
+            lblProfileLogin.Text = $"Логин: {profile.Login} (в системе с {profile.CreatedAt:dd.MM.yyyy})";
+
+            string roleRu = profile.IsSuperAdmin ? "Системный администратор (полный доступ)"
+                          : profile.SystemRole == "chief" ? "Начальник / Диспетчер"
+                          : profile.SystemRole == "master" ? "Мастер"
+                          : "Сотрудник (просмотр)";
+            lblProfileRole.Text = $"Роль: {roleRu}\nДолжность: {profile.PositionName ?? "Не указана"}";
+
+            // 2. Заполняем список сотрудников для привязки
+            var employees = await authService.GetAvailableEmployeesForProfileAsync(profile.EmployeeId);
+            comboBoxProfileEmployee.DisplayMember = "FullName";
+            comboBoxProfileEmployee.ValueMember = "Id";
+            comboBoxProfileEmployee.DataSource = employees;
+            comboBoxProfileEmployee.SelectedValue = profile.EmployeeId ?? 0;
+
+            // Разрешаем менять привязку суперадмину, начальнику или если у пользователя ещё не выбран сотрудник
+            bool canChangeLink = UserSession.IsChief || !profile.EmployeeId.HasValue;
+            comboBoxProfileEmployee.Enabled = canChangeLink;
+            btnSaveProfileEmployee.Enabled = canChangeLink;
+
+            // 3. Статус привязки Telegram
+            if (profile.TelegramChatId.HasValue)
+            {
+                lblProfileTelegramStatus.Text = $"Telegram: ✅ Привязан ({profile.TelegramUsername ?? $"ID: {profile.TelegramChatId}"})";
+                lblProfileTelegramStatus.ForeColor = Color.ForestGreen;
+                btnUnlinkTelegram.Visible = true;
+            }
+            else if (!string.IsNullOrEmpty(profile.TelegramLinkCode) && profile.TelegramLinkExpiresAt > DateTime.Now)
+            {
+                lblProfileTelegramStatus.Text = $"Код привязки: {profile.TelegramLinkCode} (действует до {profile.TelegramLinkExpiresAt:HH:mm})\nОтправьте боту команду: /link {profile.TelegramLinkCode}";
+                lblProfileTelegramStatus.ForeColor = Color.DarkOrange;
+                btnUnlinkTelegram.Visible = false;
+            }
+            else
+            {
+                lblProfileTelegramStatus.Text = "Telegram: ❌ Не привязан";
+                lblProfileTelegramStatus.ForeColor = Color.Gray;
+                btnUnlinkTelegram.Visible = false;
+            }
+
+            // 4. Загружаем личный график смен на 14 дней вперёд
+            await LoadMyUpcomingShiftsGridAsync(profile.EmployeeId);
+        }
+
+        private async Task LoadMyUpcomingShiftsGridAsync(ulong? employeeId)
+        {
+            gridMyUpcomingShifts.SuspendLayout();
+            gridMyUpcomingShifts.Rows.Clear();
+            gridMyUpcomingShifts.Columns.Clear();
+
+            gridMyUpcomingShifts.Columns.Add("Date", "Дата");
+            gridMyUpcomingShifts.Columns.Add("Day", "День недели");
+            gridMyUpcomingShifts.Columns.Add("Shift", "Смена");
+            gridMyUpcomingShifts.Columns.Add("Equip", "Рабочее место");
+            gridMyUpcomingShifts.Columns.Add("Status", "Статус");
+
+            gridMyUpcomingShifts.Columns["Date"].Width = 95;
+            gridMyUpcomingShifts.Columns["Day"].Width = 105;
+            gridMyUpcomingShifts.Columns["Shift"].Width = 160;
+            gridMyUpcomingShifts.Columns["Equip"].Width = 170;
+            gridMyUpcomingShifts.Columns["Status"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+
+            gridMyUpcomingShifts.AlternatingRowsDefaultCellStyle = gridMyUpcomingShifts.DefaultCellStyle;
+            gridMyUpcomingShifts.RowHeadersVisible = false;
+            gridMyUpcomingShifts.AllowUserToAddRows = false;
+            gridMyUpcomingShifts.ReadOnly = true;
+            gridMyUpcomingShifts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            if (!employeeId.HasValue || employeeId.Value == 0)
+            {
+                gridMyUpcomingShifts.Rows.Add("—", "—", "Учётная запись не привязана к сотруднику", "—", "—");
+                gridMyUpcomingShifts.ResumeLayout();
+                return;
+            }
+
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            var shifts = await authService.GetEmployeeUpcomingShiftsAsync(employeeId.Value, 35);
+            var ruCulture = new System.Globalization.CultureInfo("ru-RU");
+
+            foreach (var s in shifts)
+            {
+                int idx = gridMyUpcomingShifts.Rows.Add();
+                var row = gridMyUpcomingShifts.Rows[idx];
+
+                string dayName = s.ShiftDate.ToString("dddd", ruCulture);
+                dayName = char.ToUpper(dayName[0]) + dayName.Substring(1);
+
+                string shiftDisplay = s.ShiftName == "Выходной"
+                    ? "Выходной"
+                    : $"{s.ShiftName} ({s.TimeStart:hh\\:mm}–{s.TimeEnd:hh\\:mm})";
+
+                row.Cells["Date"].Value = s.ShiftDate.ToString("dd.MM.yyyy");
+                row.Cells["Day"].Value = dayName;
+                row.Cells["Shift"].Value = shiftDisplay;
+                row.Cells["Equip"].Value = s.IsWorking ? s.EquipmentName : "—";
+                row.Cells["Status"].Value = s.StatusText;
+
+                if (s.StatusText.StartsWith("❌") || s.StatusText.StartsWith("🚫"))
+                {
+                    row.DefaultCellStyle.ForeColor = Color.Firebrick;
+                }
+                else if (s.IsWorking)
+                {
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(232, 245, 233); // Мягкий зелёный для рабочих смен
+                }
+                else
+                {
+                    row.DefaultCellStyle.ForeColor = Color.Gray;
+                }
+            }
+
+            gridMyUpcomingShifts.ClearSelection();
+            gridMyUpcomingShifts.ResumeLayout();
+        }
+
+
+        private async void btnSaveProfileEmployee_Click(object sender, EventArgs e)
+        {
+            if (comboBoxProfileEmployee.SelectedValue == null) return;
+            ulong selectedEmpId = Convert.ToUInt64(comboBoxProfileEmployee.SelectedValue);
+
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            var result = await authService.UpdateLinkedEmployeeAsync(UserSession.UserId, selectedEmpId == 0 ? (ulong?)null : selectedEmpId);
+
+            if (result.IsSuccess)
+            {
+                MessageBox.Show("Привязка сотрудника успешно обновлена!", "Профиль", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ApplyUserPermissions(); // Мгновенно обновляем ФИО и права в шапке и меню!
+                await LoadMyProfileTabAsync();
+            }
+            else
+            {
+                MessageBox.Show(result.ErrorMessage, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void btnProfileChangePassword_Click(object sender, EventArgs e)
+        {
+            using (var authForm = new FormAuth(AuthFormMode.ChangePassword))
+            {
+                authForm.ShowDialog(this);
+            }
+        }
+
+        private async void btnGenerateTelegramCode_Click(object sender, EventArgs e)
+        {
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            string code = await authService.GenerateTelegramLinkCodeAsync(UserSession.UserId);
+
+            // Копируем команду в буфер обмена для удобства пользователя
+            Clipboard.SetText($"/link {code}");
+            await LoadMyProfileTabAsync();
+
+            MessageBox.Show($"Код привязки {code} сгенерирован и скопирован в буфер обмена!\nОтправьте боту команду: /link {code}",
+                "Привязка Telegram", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private async void btnUnlinkTelegram_Click(object sender, EventArgs e)
+        {
+            var confirm = MessageBox.Show("Отвязать аккаунт Telegram от этой учётной записи?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes) return;
+
+            var authService = new AuthService(parameter.GetMySQLConnectionString());
+            await authService.UnlinkTelegramAsync(UserSession.UserId);
+            await LoadMyProfileTabAsync();
+        }
     }
 }

@@ -507,5 +507,230 @@ namespace Production_planning
             }
         }
 
+        /// <summary>
+        /// Загружает подробную информацию о профиле текущего пользователя
+        /// </summary>
+        public async Task<UserProfileDetailsModel> GetUserProfileAsync(ulong userId)
+        {
+            const string sql = @"
+                SELECT 
+                    u.id AS UserId,
+                    u.login AS Login,
+                    u.employee_id AS EmployeeId,
+                    e.full_name AS EmployeeFullName,
+                    p.name AS PositionName,
+                    COALESCE(p.system_role, 'worker') AS SystemRole,
+                    u.is_superadmin AS IsSuperAdmin,
+                    u.created_at AS CreatedAt,
+                    u.last_login_at AS LastLoginAt,
+                    u.telegram_chat_id AS TelegramChatId,
+                    u.telegram_username AS TelegramUsername,
+                    u.telegram_link_code AS TelegramLinkCode,
+                    u.telegram_link_expires_at AS TelegramLinkExpiresAt
+                FROM users u
+                LEFT JOIN employees e ON u.employee_id = e.id
+                LEFT JOIN employee_position_assignments epa ON epa.id = (
+                    SELECT id FROM employee_position_assignments 
+                    WHERE employee_id = e.id AND valid_from <= CURDATE() 
+                    ORDER BY valid_from DESC, id DESC LIMIT 1
+                )
+                LEFT JOIN positions p ON epa.position_id = p.id
+                WHERE u.id = @UserId
+                LIMIT 1;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                return await conn.QueryFirstOrDefaultAsync<UserProfileDetailsModel>(sql, new { UserId = userId });
+            }
+        }
+
+        /// <summary>
+        /// Возвращает список сотрудников для смены привязки (текущий привязанный + все свободные действующие)
+        /// </summary>
+        public async Task<List<EmployeeComboItem>> GetAvailableEmployeesForProfileAsync(ulong? currentEmployeeId)
+        {
+            const string sql = @"
+                SELECT e.id AS Id, e.full_name AS FullName
+                FROM employees e
+                WHERE (
+                    EXISTS (
+                        SELECT 1 FROM employment_periods ep 
+                        WHERE ep.employee_id = e.id 
+                          AND ep.hire_date <= CURDATE() 
+                          AND (ep.fire_date IS NULL OR ep.fire_date >= CURDATE())
+                    )
+                    AND NOT EXISTS (
+                        SELECT 1 FROM users u WHERE u.employee_id = e.id
+                    )
+                )
+                OR e.id = @CurrentEmpId
+                ORDER BY e.full_name ASC;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                var list = (await conn.QueryAsync<EmployeeComboItem>(sql, new { CurrentEmpId = currentEmployeeId ?? 0 })).ToList();
+                // Добавляем пустой пункт сверху для возможности отвязать сотрудника (например, для суперадмина)
+                list.Insert(0, new EmployeeComboItem { Id = 0, FullName = "— Не привязан —" });
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// Изменяет привязанного сотрудника для учётной записи и сразу обновляет текущую сессию UserSession
+        /// </summary>
+        public async Task<AuthResult> UpdateLinkedEmployeeAsync(ulong userId, ulong? newEmployeeId)
+        {
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                await conn.OpenAsync();
+
+                if (newEmployeeId.HasValue && newEmployeeId.Value > 0)
+                {
+                    int taken = await conn.ExecuteScalarAsync<int>(
+                        "SELECT COUNT(1) FROM users WHERE employee_id = @EmpId AND id != @UserId;",
+                        new { EmpId = newEmployeeId.Value, UserId = userId });
+
+                    if (taken > 0)
+                        return new AuthResult { IsSuccess = false, ErrorMessage = "Этот сотрудник уже привязан к другой учётной записи." };
+                }
+
+                await conn.ExecuteAsync(
+                    "UPDATE users SET employee_id = @EmpId WHERE id = @UserId;",
+                    new { EmpId = (newEmployeeId.HasValue && newEmployeeId.Value > 0) ? (object)newEmployeeId.Value : DBNull.Value, UserId = userId });
+
+                // Перечитываем обновлённый профиль и перезапускаем сессию, чтобы права и ФИО в шапке обновились мгновенно
+                var updatedProfile = await GetUserProfileAsync(userId);
+                if (updatedProfile != null)
+                {
+                    UserSession.StartSession(
+                        updatedProfile.UserId,
+                        updatedProfile.Login,
+                        updatedProfile.EmployeeId,
+                        updatedProfile.EmployeeFullName,
+                        updatedProfile.SystemRole,
+                        updatedProfile.IsSuperAdmin
+                    );
+                }
+
+                return new AuthResult { IsSuccess = true };
+            }
+        }
+
+        /// <summary>
+        /// Генерирует одноразовый 6-значный код для привязки Telegram-бота (действует 15 минут)
+        /// </summary>
+        public async Task<string> GenerateTelegramLinkCodeAsync(ulong userId)
+        {
+            string code = new Random().Next(100000, 999999).ToString();
+
+            const string sql = @"
+                UPDATE users 
+                SET telegram_link_code = @Code, 
+                    telegram_link_expires_at = DATE_ADD(NOW(), INTERVAL 15 MINUTE) 
+                WHERE id = @UserId;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                await conn.ExecuteAsync(sql, new { Code = code, UserId = userId });
+                return code;
+            }
+        }
+
+        /// <summary>
+        /// Отвязывает Telegram от учётной записи
+        /// </summary>
+        public async Task UnlinkTelegramAsync(ulong userId)
+        {
+            const string sql = @"
+                UPDATE users 
+                SET telegram_chat_id = NULL, 
+                    telegram_username = NULL, 
+                    telegram_link_code = NULL, 
+                    telegram_link_expires_at = NULL 
+                WHERE id = @UserId;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                await conn.ExecuteAsync(sql, new { UserId = userId });
+            }
+        }
+
+        /// <summary>
+        /// Загружает личный график смен сотрудника на ближайшие N дней с учётом отсутствий и утверждённых переводов
+        /// </summary>
+        public async Task<List<MyUpcomingShiftModel>> GetEmployeeUpcomingShiftsAsync(ulong employeeId, int daysCount = 14)
+        {
+            const string sql = @"
+                WITH RECURSIVE dates AS (
+                    SELECT CURDATE() AS dt
+                    UNION ALL
+                    SELECT dt + INTERVAL 1 DAY FROM dates WHERE dt < DATE_ADD(CURDATE(), INTERVAL @Days DAY)
+                )
+                SELECT 
+                    d.dt AS ShiftDate,
+                    COALESCE(sd_ovr.name, sd_plan.name, 'Выходной') AS ShiftName,
+                    COALESCE(sd_ovr.start_time, sd_plan.start_time, TIME('00:00:00')) AS TimeStart,
+                    COALESCE(sd_ovr.end_time, sd_plan.end_time, TIME('00:00:00')) AS TimeEnd,
+                    COALESCE(eq_ovr.name, eq_plan.name, '—') AS EquipmentName,
+                    CASE 
+                        WHEN abt.name IS NOT NULL THEN CONCAT('❌ ', abt.name)
+                        WHEN ovr_can.id IS NOT NULL THEN '🚫 Смена отменена'
+                        WHEN ovr_work.id IS NOT NULL AND sd_plan.id IS NULL THEN '✅ Дополнительная смена'
+                        WHEN ovr_work.id IS NOT NULL THEN '➡️ Перевод / Замена'
+                        WHEN sd_plan.id IS NOT NULL THEN '✅ По графику'
+                        ELSE 'Выходной'
+                    END AS StatusText,
+                    CASE 
+                        WHEN abt.name IS NULL AND ovr_can.id IS NULL AND (ovr_work.id IS NOT NULL OR sd_plan.id IS NOT NULL) THEN 1 
+                        ELSE 0 
+                    END AS IsWorking
+                FROM dates d
+                -- Плановый график
+                LEFT JOIN employee_schedule_assignments esa ON esa.id = (
+                    SELECT id FROM employee_schedule_assignments 
+                    WHERE employee_id = @EmpId AND valid_from <= d.dt 
+                    ORDER BY valid_from DESC, id DESC LIMIT 1
+                )
+                LEFT JOIN schedule_templates st ON esa.template_id = st.id
+                LEFT JOIN schedule_cycles sc ON st.cycle_id = sc.id
+                LEFT JOIN schedule_cycle_items sci ON sci.cycle_id = sc.id 
+                    AND sci.day_number = (((DATEDIFF(d.dt, st.base_date) % sc.cycle_length) + sc.cycle_length) % sc.cycle_length + 1)
+                LEFT JOIN shift_definitions sd_plan ON sci.shift_id = sd_plan.id
+                LEFT JOIN employee_equipment_assignments eea ON eea.id = (
+                    SELECT id FROM employee_equipment_assignments 
+                    WHERE employee_id = @EmpId AND valid_from <= d.dt 
+                    ORDER BY valid_from DESC, id DESC LIMIT 1
+                )
+                LEFT JOIN equipment eq_plan ON eea.equipment_id = eq_plan.id
+                -- Отсутствия
+                LEFT JOIN absences a ON a.id = (
+                    SELECT id FROM absences 
+                    WHERE employee_id = @EmpId AND d.dt >= start_date AND (end_date IS NULL OR d.dt <= end_date) 
+                    LIMIT 1
+                )
+                LEFT JOIN absence_types abt ON a.type_id = abt.id
+                -- Утверждённая отмена
+                LEFT JOIN schedule_overrides ovr_can ON ovr_can.id = (
+                    SELECT id FROM schedule_overrides 
+                    WHERE employee_id = @EmpId AND override_date = d.dt AND status = 2 AND is_cancellation = 1 
+                    LIMIT 1
+                )
+                -- Утверждённое назначение или перевод
+                LEFT JOIN schedule_overrides ovr_work ON ovr_work.id = (
+                    SELECT id FROM schedule_overrides 
+                    WHERE employee_id = @EmpId AND override_date = d.dt AND status = 2 AND is_cancellation = 0 
+                    ORDER BY id DESC LIMIT 1
+                )
+                LEFT JOIN shift_definitions sd_ovr ON ovr_work.shift_id = sd_ovr.id
+                LEFT JOIN equipment eq_ovr ON ovr_work.equipment_id = eq_ovr.id
+                ORDER BY d.dt ASC;";
+
+            using (var conn = new MySqlConnection(_connectionString))
+            {
+                var result = await conn.QueryAsync<MyUpcomingShiftModel>(sql, new { EmpId = employeeId, Days = daysCount });
+                return result.ToList();
+            }
+        }
+
     }
 }
