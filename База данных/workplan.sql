@@ -11,7 +11,7 @@
  Target Server Version : 80400 (8.4.0)
  File Encoding         : 65001
 
- Date: 31/12/2026 00:57:11
+ Date: 31/12/2026 20:41:01
 */
 
 SET NAMES utf8mb4;
@@ -527,7 +527,7 @@ CREATE TABLE `equipment_daily_plan`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id` ASC) USING BTREE,
   UNIQUE INDEX `equipment_id`(`equipment_id` ASC, `plan_date` ASC, `shift_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 278 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 280 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of equipment_daily_plan
@@ -665,6 +665,8 @@ INSERT INTO `equipment_daily_plan` VALUES (274, 3, '2026-12-18', 1, 1);
 INSERT INTO `equipment_daily_plan` VALUES (275, 4, '2026-12-24', 2, 0);
 INSERT INTO `equipment_daily_plan` VALUES (276, 3, '2026-12-24', 2, 1);
 INSERT INTO `equipment_daily_plan` VALUES (277, 3, '2026-12-25', 1, 1);
+INSERT INTO `equipment_daily_plan` VALUES (278, 13, '2026-12-28', 1, 1);
+INSERT INTO `equipment_daily_plan` VALUES (279, 13, '2026-12-29', 1, 1);
 
 -- ----------------------------
 -- Table structure for equipment_schedule_history
@@ -928,7 +930,7 @@ CREATE TABLE `schedule_overrides`  (
   UNIQUE INDEX `employee_id`(`employee_id` ASC, `override_date` ASC, `shift_id` ASC) USING BTREE,
   INDEX `fk_overrides_parent_shift`(`parent_plan_shift_id` ASC) USING BTREE,
   CONSTRAINT `fk_overrides_parent_shift` FOREIGN KEY (`parent_plan_shift_id`) REFERENCES `shift_definitions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 469 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 470 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of schedule_overrides
@@ -1217,8 +1219,7 @@ INSERT INTO `schedule_overrides` VALUES (452, 18, '2026-12-24', 2, 4, 2, NULL, 0
 INSERT INTO `schedule_overrides` VALUES (453, 6, '2026-12-28', 2, 2, 2, NULL, 0, 2);
 INSERT INTO `schedule_overrides` VALUES (454, 7, '2026-12-28', 1, 4, 2, NULL, 0, 1);
 INSERT INTO `schedule_overrides` VALUES (455, 1, '2026-12-30', 1, 1, 2, NULL, 0, 1);
-INSERT INTO `schedule_overrides` VALUES (466, 2, '2026-12-31', 1, 1, 1, NULL, 0, 2);
-INSERT INTO `schedule_overrides` VALUES (468, 21, '2026-12-30', 1, 4, 1, NULL, 0, NULL);
+INSERT INTO `schedule_overrides` VALUES (469, 7, '2026-12-29', 1, 4, 2, NULL, 0, 1);
 
 -- ----------------------------
 -- Table structure for schedule_templates
@@ -1263,7 +1264,7 @@ CREATE TABLE `shift_cell_comments`  (
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_cell_comment`(`target_date` ASC, `equipment_id` ASC, `shift_id` ASC, `row_type` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of shift_cell_comments
@@ -1330,24 +1331,27 @@ CREATE TABLE `users`  (
   `telegram_id` bigint NULL DEFAULT NULL COMMENT 'Chat ID пользователя в Telegram',
   `telegram_username` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Никнейм в Telegram (@username)',
   `telegram_link_code` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Временный код для привязки ТГ к учетке',
+  `telegram_link_expires_at` datetime NULL DEFAULT NULL COMMENT 'Срок действия кода привязки',
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `last_login_at` datetime NULL DEFAULT NULL,
   `remember_token_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'Хэш токена для авто-входа на ПК',
   `remember_expires_at` datetime NULL DEFAULT NULL COMMENT 'Срок действия авто-входа',
+  `telegram_chat_id` bigint NULL DEFAULT NULL COMMENT 'ID чата пользователя в Telegram',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `login`(`login` ASC) USING BTREE,
   UNIQUE INDEX `employee_id`(`employee_id` ASC) USING BTREE,
   UNIQUE INDEX `telegram_id`(`telegram_id` ASC) USING BTREE,
   CONSTRAINT `fk_users_employee` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of users
 -- ----------------------------
-INSERT INTO `users` VALUES (1, 'admin', 'C8S2hyYJ80kSz88IrGGCdCF4WKqqfFCKZ7ti8phU2S4=', 'eESVWqdidNN2Qcz1WyylJvKsOA/ZjRt6IRxpH9jw30o=', NULL, 'active', 1, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-31 00:35:57', NULL, NULL);
-INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-30 23:33:36', 'oUqTwHHj1IqDs3pOpTLQG5SJgPcyWTP+bu7I3r4dWVE=', '2027-01-29 22:52:24');
-INSERT INTO `users` VALUES (3, 'david', 'sCUwJOZ+Ori6Nc2cegHZc20leU+XttSCYdtlAL4GpaY=', 'QwJv5q9W4WCfi4YeRd9b08OnOKxeO5jgNt24999Wjyk=', 12, 'active', 0, NULL, NULL, NULL, '2026-12-26 23:14:23', '2026-12-31 00:40:21', 'gcSGDQhQdXxDqy5dRL6n1DvGg8lMvL2Y34IliYr2JyM=', '2027-01-30 00:40:21');
-INSERT INTO `users` VALUES (4, 'k', 'leP1GJiTsnTOoETRoyxMWHVVIiR51cB1Igs3FDrJQnM=', 'Ju1T1MhxJXMaI5Ko1n6UQXrpTvUdBGa5Xx0WdFpv80Q=', 11, 'active', 0, NULL, NULL, NULL, '2026-12-27 05:29:01', '2026-12-28 08:53:41', 'c6Hb2GwpbupERQ+Q42zl2srtVpfRk5y7J/hgAtApENM=', '2027-01-27 08:53:41');
+INSERT INTO `users` VALUES (1, 'admin', 'C8S2hyYJ80kSz88IrGGCdCF4WKqqfFCKZ7ti8phU2S4=', 'eESVWqdidNN2Qcz1WyylJvKsOA/ZjRt6IRxpH9jw30o=', NULL, 'active', 1, NULL, NULL, NULL, NULL, '2026-12-21 10:29:28', '2026-12-31 20:32:55', '0QrIaz+pjBc2LLh4OtXMZnVD1AlHDp2cg1gZLLG4WwU=', '2027-01-30 09:10:19', NULL);
+INSERT INTO `users` VALUES (2, 'zol', '90OvhFW0dc0LBmfES1sOejAsRKYwaB7PIV8hjbvjcbQ=', 'ALOe1u8+d4NCkP1gI1bP6wO2onBWNV+I32lfXR51ETk=', 13, 'active', 0, NULL, NULL, NULL, NULL, '2026-12-21 17:15:05', '2026-12-31 20:39:48', '/e2CM2hyiZWM4xCMFzoY6uLNzsJxrBrF6J7yd2MIL6Q=', '2027-01-30 20:39:48', NULL);
+INSERT INTO `users` VALUES (3, 'david', 'sCUwJOZ+Ori6Nc2cegHZc20leU+XttSCYdtlAL4GpaY=', 'QwJv5q9W4WCfi4YeRd9b08OnOKxeO5jgNt24999Wjyk=', 12, 'active', 0, NULL, NULL, NULL, NULL, '2026-12-26 23:14:23', '2026-12-31 01:18:02', 'ze02Dg2qXt/DlHrbwDSr2JnBD8Vi5Y6U4UjGYvaExlg=', '2027-01-30 01:18:02', NULL);
+INSERT INTO `users` VALUES (4, 'k', 'leP1GJiTsnTOoETRoyxMWHVVIiR51cB1Igs3FDrJQnM=', 'Ju1T1MhxJXMaI5Ko1n6UQXrpTvUdBGa5Xx0WdFpv80Q=', 11, 'active', 0, NULL, NULL, NULL, NULL, '2026-12-27 05:29:01', '2026-12-28 08:53:41', 'c6Hb2GwpbupERQ+Q42zl2srtVpfRk5y7J/hgAtApENM=', '2027-01-27 08:53:41', NULL);
+INSERT INTO `users` VALUES (5, 'fox', 'A6pEjrqp0SMA9LcD9IKOaorxx3c6QBxJa7tRY4V6hAM=', 'bR09Mrx1qEhVwI7rjYoOcHl0UGhnhKDpfWFLFVVkPGA=', 1, 'active', 0, NULL, NULL, '977660', '2026-12-31 20:52:52', '2026-12-31 20:33:27', '2026-12-31 20:39:30', '+4+TiwHIjL/L2fFbN5AG1UMSORjw9Ll35dqW9+pnl88=', '2027-01-30 20:34:08', NULL);
 
 -- ----------------------------
 -- Table structure for work_areas
